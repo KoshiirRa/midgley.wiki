@@ -1,0 +1,72 @@
+# 🤖 Multi-Agent Architecture Specifications
+
+The Midgley forecasting system operates an ensemble of 8 specialized, loosely coupled agents that extract qualitative event signals, decay impact vectors over time, forecast base commodity futures, calibrate to localized retail metro regions, simulate counterfactual shocks, log out-of-time predictions, evaluate model errors, and render public web dashboards.
+
+---
+
+## 1. Event, Weather & Social Media Extraction Agent
+* **Modules:** `src/event_analyzer.py`, `src/finlight_feed.py`, `src/noaa_weather.py`, `src/geopolitical_feeds.py`, `src/executive_social_feed.py`, `src/alternative_data_feeds.py`
+* **Primary Role:** Converts raw, unstructured financial headlines, NOAA weather alerts, maritime chokepoints, executive social media posts, options volatility (Cboe OVX), and drilling rig counts into structured numerical impact vectors.
+* **LLM Engine:** Google Gemini 2.5 Flash (`google-genai` SDK) with multi-provider failover (OpenAI `gpt-4o-mini` / Anthropic `claude-3-5-haiku`) and a 100% offline rule-based NLP lexicon fallback.
+* **Quota Safety Valve:** `src/finlight_feed.py` enforces a persistent 150 call/month safety cap ledger at `data/finlight_quota.json` (with a 10 call/day burst limit) out of the 250 free tier API allowance.
+* **Intraday Anomaly Gate:** Fast-path regex trigger gate evaluating headline shock intensity. Tripping threshold: \(|\text{overall\_price\_pressure}| \ge 0.40\) or \(\text{supply\_disruption} \ge 0.50\).
+* **NOAA Weather & `wxs.us` Integration:** Ingests lightweight terminal endpoints from `t.wxs.us` to achieve 90%–95% token savings and 0-token deterministic SPC convective risk mapping (High: 1.0, Moderate: 0.8, Enhanced: 0.6, Slight: 0.4, Marginal: 0.2).
+
+---
+
+## 2. Exponential Memory Fusion Agent
+* **Module:** `src/feature_engineering.py`
+* **Primary Role:** Solves point-shock memory persistence by modeling event decay over 2–3 week horizons.
+* **Decay Function:**
+  \[
+  \text{Memory}_{t} = \text{Memory}_{t-1} \times e^{-\frac{\ln(2)}{t_{1/2}}} + \text{NewShock}_t
+  \]
+  where $t_{1/2} = 5.0\text{ days}$ for macroeconomic/social events and $t_{1/2} = 4.0\text{ days}$ for regional weather/infrastructure shocks.
+
+---
+
+## 3. Quantitative Forecasting Agent
+* **Module:** `src/models.py`
+* **Primary Role:** Fits regularized linear pipelines (`StandardScaler` + `Ridge(alpha=10.0)`) and XGBoost regressors on 80/20 chronological splits.
+* **Benchmark Target:** National Wholesale RBOB Gasoline Futures (`RB=F`).
+* **Directional Hit Rates (v1.4 Finlight-LLM Out-of-Time Test):**
+  - National Model: **60.79% Directional Accuracy** ($0.1069 MAE).
+  - Tulsa Model: **58.15% Directional Accuracy** ($0.1331 MAE).
+  - Cincinnati Model: **58.85% Directional Accuracy** ($0.1245 MAE).
+
+---
+
+## 4. Localized Metro Area Calibration Agents
+* **Module Directory:** `src/locations/`
+* **Primary Role:** Adjust base national wholesale RBOB forecasts to local retail pump pricing, regional rack margins, refinery dynamics, delivery hub logistics, state fuel tax differentials, and local weather/infrastructure alerts.
+* **Locales Supported:**
+  - `src/locations/tulsa/`: Tulsa, OK ($3.89/gal base) & Cushing WTI delivery hub.
+  - `src/locations/newark/`: Newark, DE ($3.35/gal base), PBF Delaware City Refinery (180,000 bpd), C&D Canal Detour alerts (+$0.097/gal rack expansion), Big Stone Anchorage lightering.
+  - `src/locations/cincinnati/`: Cincinnati, OH / Northern KY ($3.45/gal base), Ohio ($0.385) vs Kentucky ($0.260) tax gap ($0.125/gal gap), Marathon Catlettsburg Refinery (291,000 bpd), Mississippi River barge low-water bottlenecks.
+  - `src/locations/greenville/`: Greenville, NC ($3.25/gal base), Colonial Pipeline Line 1/2 Selma/Apex breakout hubs, NC fuel tax ($0.404/gal), Tar River flooding alerts.
+  - `src/locations/charlotte/`: Charlotte, NC ($3.28/gal base), Colonial Paw Creek Petroleum Hub, NC vs SC ($0.288) tax gap ($0.116/gal gap), Catawba River winter ice alerts.
+  - `src/locations/oakland/`: Oakland ($4.95/gal base) & SF Bay Area ($5.05/gal base), PADD 5 West Coast benchmark ($0.953/gal state tax/CARB burden), Chevron Richmond Refinery (245,000 bpd), Hayward Fault seismic risks, PG&E PSPS power shutoff blackout risks.
+
+---
+
+## 5. Synthesis & Scenario Simulator Agent
+* **Module Directory:** `src/locations/<location>/main.py`
+* **Primary Role:** Computes counterfactual "What-If" scenario simulations for refinery outages, seismic quakes, maritime blockades, and weekend executive social media posts.
+
+---
+
+## 6. MLOps Prediction Logging Agent
+* **Module:** `src/prediction_logger.py`
+* **Primary Role:** Maintains persistent 5-day out-of-time prediction history in `data/prediction_history.csv` with target dates calculated as `run_date + 5 days`. Automatically queries `yfinance` to backfill actual ground-truth market prices as target dates arrive.
+
+---
+
+## 7. Model Performance Review & Continuous Feedback Loop Agent
+* **Modules:** `.github/workflows/weekly_model_review.yml`, `src/weekly_issue_reporter.py`, `src/catalog_monitor.py`, `src/arxiv_monitor.py`
+* **Primary Role:** Runs every Saturday morning at 08:00 AM Central / 13:00 UTC on GitHub Actions. Computes rolling MAE, RMSE, and Directional Hit Rates across 30-day, 60-day, and 90-day windows. Self-reviews open GitHub repository issues with Gemini 2.5 Flash, monitors 6 major developer catalog indexes, scrapes arXiv.org for quantitative preprints, and files diagnostic loss signals back into model recalibration.
+
+---
+
+## 8. Public Web Dashboard & Presentation Agent
+* **Module:** `src/dashboard_generator.py`
+* **Primary Role:** Builds responsive, multi-page web applications deployed to GitHub Pages (`docs/`). Renders the **Last Run Intelligence & Impact Audit Component**, historical interactive charts, scenario impact toggles, and live retail pump price cards.
