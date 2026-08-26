@@ -48,10 +48,10 @@ P_{\text{Cincinnati KY}} = P_{\text{Wholesale RBOB}} + \text{Dynamic Rack Margin
 $$
 
 * **Dual-State Tax Differential:** 
-  - Ohio State Motor Fuel Tax ($T_{\text{OH Tax}}$): $0.385/gal
-  - Kentucky State Motor Fuel Tax ($T_{\text{KY Tax}}$): $0.260/gal
+  - Ohio State Motor Fuel Tax: $0.385/gal
+  - Kentucky State Motor Fuel Tax: $0.260/gal
   - Persistent Cross-River Retail Price Differential: ~$0.125/gal
-* **Marine Freight Bottleneck:** Lower Mississippi and Ohio River barge low-water draft restrictions ($\Delta P_{\text{River Draft}}$ at Cairo, IL confluence & Memphis bottlenecks).
+* **Marine Freight Bottleneck:** Lower Mississippi and Ohio River barge low-water draft restrictions (Cairo, IL confluence & Memphis bottlenecks).
 
 ---
 
@@ -64,8 +64,8 @@ $$
 P_{\text{Greenville Retail}} = P_{\text{Wholesale RBOB}} + \text{Dynamic Rack Margin} + T_{\text{NC Tax}} + \Delta P_{\text{Tar River Flood}}
 $$
 
-* **State Tax Rate:** North Carolina Motor Fuel Tax ($T_{\text{NC Tax}} = \$0.404/\text{gal}$ variable formula).
-* **Local Shocks Modeled:** Tar River flooding alerts ($\Delta P_{\text{Tar River Flood}}$ via NOAA NCZ081) & Atlantic hurricane landfall tracks.
+* **State Tax Rate:** North Carolina Motor Fuel Tax ($0.404/gal variable formula).
+* **Local Shocks Modeled:** Tar River flooding alerts via NOAA NCZ081 & Atlantic hurricane landfall tracks.
 
 ---
 
@@ -91,13 +91,13 @@ $$
 P_{\text{Oakland Retail}} = P_{\text{Wholesale RBOB}} + \text{Dynamic Rack Margin} + T_{\text{CARB Burden}} + \Delta P_{\text{Local Hazard}}
 $$
 
-* **Statutory CARB & Tax Burden ($T_{\text{CARB Total Burden}} = \$0.953/\text{gal}$ Total):**
+* **Statutory CARB & Tax Burden ($0.953/gal Total Overhead):**
   - CA State Excise Tax: $0.634/gal
   - Cap-and-Trade Carbon Overhead: ~$0.250/gal
   - LCFS (Low Carbon Fuel Standard) Credit Fee: ~$0.185/gal
   - UST & Local Sales Taxes: ~$0.150/gal
 * **Refining Infrastructure:** Chevron Richmond (245,000 bpd), PBF Martinez, Valero Benicia.
-* **Severe Local Hazard Shocks ($\Delta P_{\text{Local Hazard}}$):** USGS Hayward/San Andreas fault seismic quakes (M ≥ 6.0), CAL FIRE & PG&E Public Safety Power Shutoff (PSPS) refinery blackouts, NOAA PTWC tsunami berth closures.
+* **Severe Local Hazard Shocks:** USGS Hayward/San Andreas fault seismic quakes (M ≥ 6.0), CAL FIRE & PG&E Public Safety Power Shutoff (PSPS) refinery blackouts, NOAA PTWC tsunami berth closures.
 
 ---
 
