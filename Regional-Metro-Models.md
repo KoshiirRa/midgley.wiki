@@ -27,7 +27,7 @@ $$
 * **Calibration Equation:**
 
 $$
-P_{\text{Newark Retail}} = P_{\text{Wholesale RBOB}} + \text{Dynamic Rack Margin}_{\text{Newark}} + \Delta P_{\text{C\&D Detour}}
+P_{\text{Newark Retail}} = P_{\text{Wholesale RBOB}} + \text{Dynamic Rack Margin}_{\text{Newark}} + \Delta P_{\text{Canal Detour}}
 $$
 
 * **Detour Premium Impact:** C&D Canal closure triggers a 300 nm marine detour around Delmarva Peninsula, causing a +$0.097/gal rack margin expansion ($p = 0.00191$).
@@ -88,7 +88,7 @@ $$
 * **Calibration Equation:**
 
 $$
-P_{\text{Oakland / Bay Area Retail}} = P_{\text{Wholesale RBOB}} + \text{Dynamic Rack Margin} + T_{\text{CARB Total Burden}} + \Delta P_{\text{Local Hazard}}
+P_{\text{Oakland Retail}} = P_{\text{Wholesale RBOB}} + \text{Dynamic Rack Margin} + T_{\text{CARB Burden}} + \Delta P_{\text{Local Hazard}}
 $$
 
 * **Statutory CARB & Tax Burden ($T_{\text{CARB Total Burden}} = \$0.953/\text{gal}$ Total):**
