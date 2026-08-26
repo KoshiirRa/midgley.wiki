@@ -1,15 +1,15 @@
 # 📜 Project History & Future Roadmap
 
-This page details the evolution of the **Midgley** forecasting engine from its initial baseline release to the current multi-agent system, along with upcoming milestones.
+This page details the evolution of the **Midgley** forecasting engine from its initial baseline release to the current multi-agent system, along with upcoming milestones and long-term product expansion lineages.
 
 > [!NOTE]
 > **Project & Model Naming Convention:**
 > - **Midgley** (named after Thomas Midgley Jr., chemical engineer & fuel additive pioneer) is the overarching name for the project and multi-agent framework.
-> - **Prediction Model Lineages** are split by refined fuel product (**Regular Model** for 87 octane unleaded gasoline and **Diesel Model** for Ultra-Low Sulfur Diesel), with iterations codenamed after pioneering geologists, chemists, geophysicists, and petroleum scientists.
+> - **Prediction Model Lineages** are split by refined fuel product (**Regular Model**, **Diesel Model**, **Jet Fuel Model**, **AVGAS Model**, **Heavy Fuel Oil Models**, **Alternative Alcohol Models**, and **Gaseous Fuel Models**), with iterations codenamed after pioneering geologists, chemists, geophysicists, and energy scientists.
 
 ---
 
-## 🔬 Petroleum Scientist Model Codename Registry
+## 🔬 Petroleum & Energy Scientist Model Codename Registry
 
 ### ⛽ Regular Gasoline Model Lineage
 
@@ -23,11 +23,41 @@ This page details the evolution of the **Midgley** forecasting engine from its i
 | **Regular Model v1.6 (Future)** | **"Ipatieff"** | **Vladimir Ipatieff** (1867–1952)<br>*Chemist (High-Octane Alkylation)* | PADD 3 Gulf Coast marine export terminal dynamics, Houston/Galveston berth loadings, & Beaumont-Port Arthur refining capacity. |
 | **Regular Model v2.0 (Future)** | **"Hubbert"** | **M. King Hubbert** (1903–1989)<br>*Geophysicist (Peak Oil Curve Modeling)* | Multi-LLM consensus voting engine (Gemini 2.5 Flash + Claude 3.5 Haiku + GPT-4o-mini). |
 
-### 🚛 Diesel & Distillate Model Lineage
+### 🚛 Commercial Diesel & Distillate Lineage
 
 | Model Version | Scientist Codename | Field & Historical Contribution | Key Modeling Breakthrough |
 | :--- | :--- | :--- | :--- |
 | **Diesel Model v1.0 (Future)** | **"Diesel"** | **Rudolf Diesel** (1858–1913)<br>*Thermal Engineer & Compression Engine Inventor* | Ultra-Low Sulfur Diesel (ULSD) retail & wholesale price forecasting, distillate crack spread modeling, & commercial trucking fuel logistics. |
+
+### ✈️ Aviation Fuel Lineages
+
+| Fuel Product | Model Version | Scientist Codename | Field & Contribution | Key Modeling Focus |
+| :--- | :--- | :--- | :--- | :--- |
+| **AVGAS (100LL)** | **AVGAS Model v1.0** | **"Wright"** | **Orville & Wilbur Wright** (1871–1948)<br>*Piston Flight Pioneers* | General aviation 100LL leaded TEL phasedown compliance, airport FBO retail pump margins, & flight training hour demand. |
+| **Jet A / Jet A-1** | **Jet Fuel Model v1.0** | **"Whittle"** | **Sir Frank Whittle** (1907–1996)<br>*Turbojet Engine Inventor* | Commercial & military kerosene jet fuel crack spreads (Gulf Coast & US East Coast), airport pipeline delivery tariffs, & international flight schedules. |
+
+### 🏠 Heating Oil & Heavy Residual Fuel Oil Lineages
+
+| Fuel Product | Model Version | Scientist Codename | Field & Contribution | Key Modeling Focus |
+| :--- | :--- | :--- | :--- | :--- |
+| **No. 2 Fuel Oil** | **Heating Oil Model v1.0** | **"Koppelman"** | **Edward Koppelman** (1927–2004)<br>*Thermal Processing Engineer* | Residential home heating demand (PADD 1 New England & Central Atlantic), NOAA Heating Degree Days (HDD), & NYMEX Heating Oil (`HO=F`). |
+| **No. 4 Fuel Oil** | **Bunker A Model v1.0** | **"Bunker A"** | *Medium Fuel Oil Industry Standard* | Commercial building heating & medium marine vessel fuel oil, industrial boiler demand, & coastal barge shipping tariffs. |
+| **No. 5 Fuel Oil** | **Bunker B Model v1.0** | **"Bunker B"** | *Heavy Industrial Fuel Standard* | Heavy industrial manufacturing power station consumption & utility peak-shaving fuel demand. |
+| **No. 6 Fuel Oil** | **Bunker C Model v1.0** | **"Samuel"** | **Marcus Samuel** (1853–1927)<br>*Bulk Tanker & Maritime Fuel Pioneer* | Heavy residual fuel oil / IMO 2020 0.50% sulfur compliance spreads, Singapore & Rotterdam marine bunkering hubs, VLCC freight rates, & canal congestion. |
+
+### 🌱 Alternative & Renewable Alcohol Fuel Lineages
+
+| Fuel Product | Model Version | Scientist Codename | Field & Contribution | Key Modeling Focus |
+| :--- | :--- | :--- | :--- | :--- |
+| **E85 (Ethanol)** | **E85 Model v1.0** | **"Ford"** | **Henry Ford** (1863–1947)<br>*Automotive Biofuel Advocate* | 85% ethanol flex-fuel blend pricing, CBOT corn futures, Iowa/Illinois ethanol plant crush margins, EPA D6 RIN credit pricing, & Midwest pump margins. |
+| **M85 (Methanol)** | **M85 Model v1.0** | **"Olah"** | **George A. Olah** (1927–2017)<br>*Nobel Laureate ("Methanol Economy")* | 85% methanol blend pricing, natural gas feedstock spot markets, methanol synthesis plant outages, & chemical spot benchmarks. |
+
+### ⚡ Compressed & Liquefied Gaseous Fuel Lineages
+
+| Fuel Product | Model Version | Scientist Codename | Field & Contribution | Key Modeling Focus |
+| :--- | :--- | :--- | :--- | :--- |
+| **CNG** | **CNG Model v1.0** | **"Pickens"** | **T. Boone Pickens** (1928–2019)<br>*Energy Tycoon & Natural Gas Advocate* | Compressed natural gas for municipal transit fleets & heavy trucking, Henry Hub futures (`NG=F`), & compressor station electricity rates. |
+| **LPG** | **LPG Model v1.0** | **"Snelling"** | **Walter O. Snelling** (1880–1965)<br>*Chemist & LPG Inventor* | Liquefied petroleum gas (propane & butane), Mont Belvieu TX / Conway KS NGL storage levels, agricultural grain drying surges, & propane export berth loadings. |
 
 ---
 
@@ -65,24 +95,20 @@ This page details the evolution of the **Midgley** forecasting engine from its i
 
 ---
 
-## 🎯 Future Development Roadmap
+## 🎯 Future Development & Long-Term Roadmap
 
-### Milestone 1: Regular Model v1.5 "Houdry" (Intraday High-Frequency Tick Calibration)
-* *Named in honor of Eugène Houdry, inventor of catalytic cracking.*
-* **Objective:** Expand time-series granularities from daily settlement prices to 15-minute intraday tick updates during market open hours.
-* **Target Model Iteration:** Regular Model v1.5 "Houdry"
+### Near-Term Milestones (Regular Gasoline Model Lineage)
+* **Milestone 1: Regular Model v1.5 "Houdry"** — Intraday 15-minute tick calibration during active commodity trading hours.
+* **Milestone 2: Regular Model v1.6 "Ipatieff"** — PADD 3 Gulf Coast marine export terminal dynamics & waterborne export pricing.
+* **Milestone 3: Regular Model v2.0 "Hubbert"** — Multi-LLM consensus voting engine (Gemini 2.5 Flash + Claude 3.5 Haiku + GPT-4o-mini).
 
-### Milestone 2: Regular Model v1.6 "Ipatieff" (PADD 3 Gulf Coast Export Terminal Dynamics)
-* *Named in honor of Vladimir Ipatieff, pioneer of catalytic alkylation and high-octane fuel synthesis.*
-* **Objective:** Incorporate Houston/Galveston marine export berth loadings, Beaumont-Port Arthur refining capacity, and PADD 3 waterborne export pricing.
-* **Target Model Iteration:** Regular Model v1.6 "Ipatieff"
-
-### Milestone 3: Diesel Model v1.0 "Diesel" (ULSD Price Forecasting & Distillate Crack Spread Modeling)
-* *Named in honor of Rudolf Diesel, thermal engineer and inventor of the compression-ignition engine.*
-* **Objective:** Expand Midgley beyond unleaded gasoline to launch a dedicated Ultra-Low Sulfur Diesel (ULSD) forecasting lineage, modeling distillate crack spreads, heating oil futures, and commercial freight logistics telemetry.
-* **Target Model Lineage:** Diesel Model v1.0 "Diesel"
-
-### Milestone 4: Regular Model v2.0 "Hubbert" (Multi-LLM Consensus Extraction Engine)
-* *Named in honor of M. King Hubbert, geophysicist and pioneer of peak oil curve modeling.*
-* **Objective:** Enable multi-provider parallel voting (Google Gemini 2.5 Flash + Anthropic Claude 3.5 Haiku + OpenAI GPT-4o-mini) for high-impact geopolitical news events.
-* **Target Model Iteration:** Regular Model v2.0 "Hubbert"
+### Long-Term Product Lineage Expansion Milestones
+* **Diesel Model v1.0 "Diesel":** Ultra-Low Sulfur Diesel (ULSD) retail & wholesale price forecasting, distillate crack spreads, and freight logistics.
+* **Jet Fuel Model v1.0 "Whittle":** Jet A / Jet A-1 commercial & military aviation fuel crack spreads and airport pipeline tariffs.
+* **AVGAS Model v1.0 "Wright":** General aviation 100LL leaded TEL phasedown compliance & airport FBO pricing.
+* **Heating Oil Model v1.0 "Koppelman":** No. 2 fuel oil home heating demand, NOAA Heating Degree Days (HDD), & NYMEX `HO=F` futures.
+* **Bunker C Model v1.0 "Samuel":** No. 6 heavy residual fuel oil, IMO 2020 sulfur compliance spreads, & marine bunkering hubs (Singapore/Rotterdam).
+* **E85 Model v1.0 "Ford":** 85% ethanol flex-fuel blend pricing, CBOT corn futures, & EPA D6 RIN credit pricing.
+* **M85 Model v1.0 "Olah":** 85% methanol blend pricing & natural gas feedstock spot markets.
+* **CNG Model v1.0 "Pickens":** Compressed natural gas for municipal transit & heavy trucking fleets.
+* **LPG Model v1.0 "Snelling":** Liquefied petroleum gas (propane & butane) NGL storage levels (Mont Belvieu/Conway) & grain drying demand.
