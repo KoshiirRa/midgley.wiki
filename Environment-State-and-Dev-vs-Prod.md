@@ -29,7 +29,7 @@ This page provides a detailed breakdown of the operational environments for the 
 * **Development (`dev-vm`):** Heavy build chains, full backtesting runs, test suite evaluations, experimental model tuning, systemd daemon testing, and script evaluations are offloaded to `dev-vm`.
 
 ### 2. 24/7 Intraday Polling & Systemd Timers (`dev-vm`)
-* **15-Minute Intraday Checker (`midgley-intraday-polling.timer`):** Runs `scripts/run_local_intraday_polling.sh` every 15 minutes 24/7. Executes zero-cost RSS energy news polling (Google News, NYT, CNBC), evaluates shock thresholds ($|\text{overall\_price\_pressure}| \ge 0.40$ or $\text{supply\_disruption} \ge 0.50$), and automatically revises local forecasts and dashboard state on market anomalies.
+* **15-Minute Intraday Checker (`midgley-intraday-polling.timer`):** Runs `scripts/run_local_intraday_polling.sh` every 15 minutes 24/7. Executes zero-cost RSS energy news polling (Google News, NYT, CNBC), evaluates shock thresholds (**|overall_price_pressure| ≥ 0.40** or **supply_disruption ≥ 0.50**), and automatically revises local forecasts and dashboard state on market anomalies.
 * **Daily Forecast Timer (`midgley-daily-forecast.timer`):** Runs `scripts/run_local_daily_forecast.sh` daily at 02:00 AM Central.
 * **Weekly Review Timer (`midgley-weekly-review.timer`):** Runs `scripts/run_local_weekly_review.sh` every Saturday at 08:00 AM Central.
 * **Web Dashboard Server (`midgley-dev.service`):** Serves the live web dashboard on port 8080 from the `dev` branch.
