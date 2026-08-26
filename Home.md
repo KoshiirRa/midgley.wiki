@@ -11,7 +11,7 @@ Midgley is an **LLM Multi-Agent Time-Series Forecasting Engine** designed to pre
 | Environment | Branch | Host / Platform | Deploy Target | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | **Production** | `main` | GitHub Actions Cloud (`ubuntu-latest`) | GitHub Pages (`docs/`) & `systemd` daemon | 🟢 Active (Daily 02:00 AM Central) |
-| **Development** | `dev` | Dedicated Hypervisor VM `dev-vm` | Pre-releases (`dev-YYYY-MM-DD`) & local API port 8000 | 🟡 Active (Nightly 03:00 AM Central) |
+| **Development** | `dev` | Dedicated Hypervisor VM `dev-vm` | Pre-releases (`dev-YYYY-MM-DD`), Port 8080 Dashboard & Port 8000 API | 🟡 Active (15-min Intraday Polling & Nightly 03:00 AM Central) |
 
 *For complete details on environment differences, see [[Environment-State-and-Dev-vs-Prod]].*
 

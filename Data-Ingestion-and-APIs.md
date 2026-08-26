@@ -55,3 +55,12 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 * **Module:** `src/alternative_data_feeds.py`
 * **Cboe OVX (Oil Volatility Index):** Ingests implied 30-day crude oil volatility to gauge market tail risk.
 * **Baker Hughes Rig Counts:** Tracks US active drilling rig pipeline to measure long-term physical supply trajectory.
+
+---
+
+## 6. 15-Minute Intraday Event Monitor & 24/7 Polling Timer
+* **Modules:** `src/intraday_event_monitor.py` | **Systemd Unit:** `midgley-intraday-polling.timer`
+* **24/7 Polling Loop:** Executes `scripts/run_local_intraday_polling.sh` on `dev-vm` every 15 minutes 24/7.
+* **Zero-Cost RSS Feed Polling (Strategy 2):** Scrapes free energy RSS feeds (Google News, NYT, CNBC) with zero API cost.
+* **Cascading Anomaly Gate (Strategy 1):** Evaluates headline shock intensity via fast-path regex rules (`tariff`, `retaliat`, `opec emergency`, `pipeline halt`, `tornado`). Tripping threshold: **|overall_price_pressure| ≥ 0.40** or **supply_disruption ≥ 0.50**.
+* **Automatic Forecast Revision:** Automatically updates prediction matrices and dashboard state upon detecting major market anomalies.
