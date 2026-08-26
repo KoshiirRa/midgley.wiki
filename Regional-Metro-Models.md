@@ -1,6 +1,6 @@
 # 🗺️ Regional Metro Calibration Models
 
-Midgley calibrates national wholesale RBOB futures (`RB=F`) to regional retail pump prices using modular subpackages located in `src/locations/`. Each regional calibration agent incorporates localized rack margins, delivery hub dynamics, state tax burdens, refining infrastructure, and local weather/seismic alert vectors.
+Midgley calibrates national wholesale RBOB futures (`RB=F`) to regional retail pump prices using modular subpackages located in `src/locations/`. Each regional calibration agent incorporates localized rack margins, delivery hub logistics, state tax burdens, refining infrastructure, and local weather/seismic alert vectors.
 
 ---
 
@@ -24,6 +24,12 @@ $$
 * **PADD Region:** PADD 1B (Central Atlantic)
 * **Refining Infrastructure:** PBF Delaware City Refinery (180,000 bpd capacity)
 * **Delivery & Logistics Corridors:** Delaware Bay deepwater lightering (Big Stone Anchorage) & Chesapeake & Delaware (C&D) Canal barge detour events.
+* **Calibration Equation:**
+
+$$
+P_{\text{Newark Retail}} = P_{\text{Wholesale RBOB}} + \text{Dynamic Rack Margin}_{\text{Newark}} + \Delta P_{\text{C\&D Detour}}
+$$
+
 * **Detour Premium Impact:** C&D Canal closure triggers a 300 nm marine detour around Delmarva Peninsula, causing a +$0.097/gal rack margin expansion ($p = 0.00191$).
 
 ---
@@ -31,25 +37,47 @@ $$
 ### 3. Cincinnati Tri-State Metro Model (`src/locations/cincinnati/`)
 * **PADD Region:** PADD 2 / Tri-State (OH / KY / IN)
 * **Refining Infrastructure:** Marathon Catlettsburg, KY Refinery (291,000 bpd capacity)
+* **Calibration Equations:**
+
+$$
+P_{\text{Cincinnati OH}} = P_{\text{Wholesale RBOB}} + \text{Dynamic Rack Margin} + T_{\text{OH Tax}} + \Delta P_{\text{River Draft}}
+$$
+
+$$
+P_{\text{Cincinnati KY}} = P_{\text{Wholesale RBOB}} + \text{Dynamic Rack Margin} + T_{\text{KY Tax}} + \Delta P_{\text{River Draft}}
+$$
+
 * **Dual-State Tax Differential:** 
-  - Ohio State Motor Fuel Tax: $0.385/gal
-  - Kentucky State Motor Fuel Tax: $0.260/gal
+  - Ohio State Motor Fuel Tax ($T_{\text{OH Tax}}$): $0.385/gal
+  - Kentucky State Motor Fuel Tax ($T_{\text{KY Tax}}$): $0.260/gal
   - Persistent Cross-River Retail Price Differential: ~$0.125/gal
-* **Marine Freight Bottleneck:** Lower Mississippi and Ohio River barge low-water draft restrictions (Cairo, IL confluence & Memphis bottlenecks).
+* **Marine Freight Bottleneck:** Lower Mississippi and Ohio River barge low-water draft restrictions ($\Delta P_{\text{River Draft}}$ at Cairo, IL confluence & Memphis bottlenecks).
 
 ---
 
 ### 4. Greenville Metro Model (`src/locations/greenville/`)
 * **PADD Region:** PADD 1C (Lower Atlantic)
 * **Pipeline Infrastructure:** Colonial Pipeline Line 1 & Line 2 breakout hubs at Selma, NC and Apex, NC.
-* **State Tax Rate:** North Carolina Motor Fuel Tax ($0.404/gal variable formula).
-* **Local Shocks Modeled:** Tar River flooding alerts (NOAA NCZ081) & Atlantic hurricane landfall tracks.
+* **Calibration Equation:**
+
+$$
+P_{\text{Greenville Retail}} = P_{\text{Wholesale RBOB}} + \text{Dynamic Rack Margin} + T_{\text{NC Tax}} + \Delta P_{\text{Tar River Flood}}
+$$
+
+* **State Tax Rate:** North Carolina Motor Fuel Tax ($T_{\text{NC Tax}} = \$0.404/\text{gal}$ variable formula).
+* **Local Shocks Modeled:** Tar River flooding alerts ($\Delta P_{\text{Tar River Flood}}$ via NOAA NCZ081) & Atlantic hurricane landfall tracks.
 
 ---
 
 ### 5. Charlotte Metro Model (`src/locations/charlotte/`)
 * **PADD Region:** PADD 1C (Lower Atlantic)
 * **Distribution Logistics:** Colonial Pipeline Paw Creek Petroleum Distribution Terminal & Plantation Pipeline interconnects.
+* **Calibration Equation:**
+
+$$
+P_{\text{Charlotte Retail}} = P_{\text{Wholesale RBOB}} + \text{Dynamic Rack Margin} + T_{\text{NC Tax}} + \Delta P_{\text{Paw Creek Corridor}}
+$$
+
 * **Cross-Border Tax Gap:** North Carolina ($0.404/gal) vs South Carolina ($0.288/gal) creating a persistent ~$0.116/gal border price jump.
 * **Local Weather Shocks:** Catawba River basin flooding & winter ice storm alerts (NOAA NCZ071).
 
@@ -57,13 +85,19 @@ $$
 
 ### 6. Oakland & SF Bay Area Model (`src/locations/oakland/`)
 * **PADD Region:** PADD 5 (West Coast / High-Cost Benchmark)
-* **Statutory CARB & Tax Burden ($0.953/gal Total):**
+* **Calibration Equation:**
+
+$$
+P_{\text{Oakland / Bay Area Retail}} = P_{\text{Wholesale RBOB}} + \text{Dynamic Rack Margin} + T_{\text{CARB Total Burden}} + \Delta P_{\text{Local Hazard}}
+$$
+
+* **Statutory CARB & Tax Burden ($T_{\text{CARB Total Burden}} = \$0.953/\text{gal}$ Total):**
   - CA State Excise Tax: $0.634/gal
   - Cap-and-Trade Carbon Overhead: ~$0.250/gal
   - LCFS (Low Carbon Fuel Standard) Credit Fee: ~$0.185/gal
   - UST & Local Sales Taxes: ~$0.150/gal
 * **Refining Infrastructure:** Chevron Richmond (245,000 bpd), PBF Martinez, Valero Benicia.
-* **Severe Local Hazard Shocks:** USGS Hayward/San Andreas fault seismic quakes (M ≥ 6.0), CAL FIRE & PG&E Public Safety Power Shutoff (PSPS) refinery blackouts, NOAA PTWC tsunami berth closures.
+* **Severe Local Hazard Shocks ($\Delta P_{\text{Local Hazard}}$):** USGS Hayward/San Andreas fault seismic quakes (M ≥ 6.0), CAL FIRE & PG&E Public Safety Power Shutoff (PSPS) refinery blackouts, NOAA PTWC tsunami berth closures.
 
 ---
 
