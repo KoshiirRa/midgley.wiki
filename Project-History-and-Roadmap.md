@@ -1,16 +1,19 @@
 # 📜 Project History & Future Roadmap
 
-This page details the evolution of the Midgley forecasting framework from its initial baseline release to the current multi-agent system, along with upcoming milestones.
+This page details the evolution of the Midgley forecasting engine from its initial baseline release to the current multi-agent system, along with upcoming milestones.
+
+> [!NOTE]
+> **Versioning Specification:** Version numbers listed on this page (e.g. `v1.0`, `v1.4`, `v1.5`) refer specifically to iterations of the **Quantitative Prediction Model & Estimator Pipeline**, not release versions of the overarching Midgley framework codebase.
 
 ---
 
-## ⏳ Project Evolution & Release History
+## ⏳ Prediction Model Evolution & Version History
 
 ```
-  v1.0 (Baseline) ──────► v1.1 - v1.2 ──────► v1.3 (Multi-Locale) ──────► v1.4 Finlight-LLM (Current)
-  National Wholesale     Tulsa & Newark      Cincinnati, Greenville,      Finlight API Quota Valve,
-  RBOB Futures Ridge     Metro Calibration   Charlotte, Oakland &         Executive Social Weekend Gap,
-  & XGBoost Models       + NOAA Weather      Webhook HMAC Gateway         Catalog & arXiv Monitors
+  Model v1.0 (Baseline) ─► Model v1.1 - v1.2 ──► Model v1.3 (Multi-Locale) ─► Model v1.4 Finlight-LLM (Current)
+  National Wholesale      Tulsa & Newark        Cincinnati, Greenville,       Finlight API Quota Valve,
+  RBOB Futures Ridge      Metro Calibration     Charlotte, Oakland &          Executive Social Weekend Gap,
+  & XGBoost Models        + NOAA Weather        Webhook HMAC Gateway          Catalog & arXiv Monitors
 ```
 
 ### Phase 1: Baseline Architecture (v1.0)
@@ -40,12 +43,12 @@ This page details the evolution of the Midgley forecasting framework from its in
 
 ### Milestone 1: Intraday High-Frequency Tick Calibration
 * **Objective:** Expand time-series granularities from daily settlement prices to 15-minute intraday tick updates during market open hours.
-* **Target Release:** v1.5
+* **Target Model Iteration:** Model v1.5
 
 ### Milestone 2: PADD 3 Gulf Coast Export Terminal Dynamics
 * **Objective:** Incorporate Houston/Galveston marine export berth loadings, Beaumont-Port Arthur refining capacity, and PADD 3 waterborne export pricing.
-* **Target Release:** v1.6
+* **Target Model Iteration:** Model v1.6
 
 ### Milestone 3: Multi-LLM Consensus Extraction Engine
 * **Objective:** Enable multi-provider parallel voting (Google Gemini 2.5 Flash + Anthropic Claude 3.5 Haiku + OpenAI GPT-4o-mini) for high-impact geopolitical news events.
-* **Target Release:** v2.0
+* **Target Model Iteration:** Model v2.0
