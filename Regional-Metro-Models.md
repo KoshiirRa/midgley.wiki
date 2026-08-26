@@ -11,10 +11,12 @@ Midgley calibrates national wholesale RBOB futures (`RB=F`) to regional retail p
 * **Base Retail Pump Price:** $3.890/gal
 * **Key Delivery Hub:** Cushing, OK WTI Futures Delivery Hub
 * **Refining Infrastructure:** West Tulsa HF Sinclair Refinery (125,000 bpd capacity)
-* **Calibration Equation:** 
+* **Calibration Equation:**
+
 $$
 P_{\text{Tulsa Retail}} = P_{\text{Wholesale RBOB}} + \text{Dynamic Rack Margin}_{\text{Tulsa}}
 $$
+
 * **Local Shocks Modeled:** HF Sinclair refinery outages, Cushing pipeline spills, SPC convective tornado outlooks for Pitt/Tulsa counties.
 
 ---

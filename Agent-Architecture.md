@@ -18,10 +18,12 @@ The Midgley forecasting system operates an ensemble of 8 specialized, loosely co
 * **Module:** `src/feature_engineering.py`
 * **Primary Role:** Solves point-shock memory persistence by modeling event decay over 2–3 week horizons.
 * **Decay Function:**
+
 $$
 \text{Memory}_{t} = \text{Memory}_{t-1} \cdot e^{-\frac{\ln(2)}{t_{1/2}}} + \text{NewShock}_t
 $$
-  where $t_{1/2} = 5.0\text{ days}$ for macroeconomic/social events and $t_{1/2} = 4.0\text{ days}$ for regional weather/infrastructure shocks.
+
+* **Half-Life Parameters:** $t_{1/2} = 5.0\text{ days}$ for macroeconomic/social events and $t_{1/2} = 4.0\text{ days}$ for regional weather/infrastructure shocks.
 
 ---
 
