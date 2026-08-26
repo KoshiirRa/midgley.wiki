@@ -31,7 +31,7 @@ $$
 * **Module:** `src/models.py`
 * **Primary Role:** Fits regularized linear pipelines (`StandardScaler` + `Ridge(alpha=10.0)`) and XGBoost regressors on 80/20 chronological splits.
 * **Benchmark Target:** National Wholesale RBOB Gasoline Futures (`RB=F`).
-* **Directional Hit Rates (v1.4 Finlight-LLM Out-of-Time Test):**
+* **Directional Hit Rates (Model v1.4 "Dubbs" Finlight-LLM Out-of-Time Test):**
   - National Model: **60.79% Directional Accuracy** ($0.1069 MAE).
   - Tulsa Model: **58.15% Directional Accuracy** ($0.1331 MAE).
   - Cincinnati Model: **58.85% Directional Accuracy** ($0.1245 MAE).
