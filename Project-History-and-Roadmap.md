@@ -21,6 +21,12 @@ This page details the evolution of the **Midgley** forecasting engine from its i
 | **Model v1.6 (Future)** | **"Ipatieff"** | **Vladimir Ipatieff** (1867–1952)<br>*Chemist (High-Octane Alkylation)* | PADD 3 Gulf Coast marine export terminal dynamics, Houston/Galveston berth loadings, & Beaumont-Port Arthur refining capacity. |
 | **Model v2.0 (Future)** | **"Hubbert"** | **M. King Hubbert** (1903–1989)<br>*Geophysicist (Peak Oil Curve Modeling)* | Multi-LLM consensus voting engine (Gemini 2.5 Flash + Claude 3.5 Haiku + GPT-4o-mini). |
 
+### 🚛 Dedicated Diesel & Distillate Model Lineage
+
+| Model Version | Scientist Codename | Field & Historical Contribution | Key Modeling Breakthrough |
+| :--- | :--- | :--- | :--- |
+| **Diesel Model v1.0 (Future)** | **"Diesel"** | **Rudolf Diesel** (1858–1913)<br>*Thermal Engineer & Compression Engine Inventor* | Ultra-Low Sulfur Diesel (ULSD) retail & wholesale price forecasting, distillate crack spread modeling, & commercial trucking fuel logistics. |
+
 ---
 
 ## ⏳ Prediction Model Evolution & Timeline
@@ -69,7 +75,12 @@ This page details the evolution of the **Midgley** forecasting engine from its i
 * **Objective:** Incorporate Houston/Galveston marine export berth loadings, Beaumont-Port Arthur refining capacity, and PADD 3 waterborne export pricing.
 * **Target Model Iteration:** Model v1.6 "Ipatieff"
 
-### Milestone 3: Model v2.0 "Hubbert" (Multi-LLM Consensus Extraction Engine)
+### Milestone 3: Diesel Model v1.0 "Diesel" (ULSD Price Forecasting & Distillate Crack Spread Modeling)
+* *Named in honor of Rudolf Diesel, thermal engineer and inventor of the compression-ignition engine.*
+* **Objective:** Expand Midgley beyond unleaded gasoline to launch a dedicated Ultra-Low Sulfur Diesel (ULSD) forecasting lineage, modeling distillate crack spreads, heating oil futures, and commercial freight logistics telemetry.
+* **Target Model Lineage:** Diesel Model v1.0 "Diesel"
+
+### Milestone 4: Model v2.0 "Hubbert" (Multi-LLM Consensus Extraction Engine)
 * *Named in honor of M. King Hubbert, geophysicist and pioneer of peak oil curve modeling.*
 * **Objective:** Enable multi-provider parallel voting (Google Gemini 2.5 Flash + Anthropic Claude 3.5 Haiku + OpenAI GPT-4o-mini) for high-impact geopolitical news events.
 * **Target Model Iteration:** Model v2.0 "Hubbert"
