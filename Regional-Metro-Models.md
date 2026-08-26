@@ -8,7 +8,6 @@ Midgley calibrates national wholesale RBOB futures (`RB=F`) to regional retail p
 
 ### 1. Tulsa Metro Model (`src/locations/tulsa/`)
 * **PADD Region:** PADD 2 (Midwest)
-* **Base Retail Pump Price:** $3.890/gal
 * **Key Delivery Hub:** Cushing, OK WTI Futures Delivery Hub
 * **Refining Infrastructure:** West Tulsa HF Sinclair Refinery (125,000 bpd capacity)
 * **Calibration Equation:**
@@ -23,7 +22,6 @@ $$
 
 ### 2. Newark Metro Model (`src/locations/newark/`)
 * **PADD Region:** PADD 1B (Central Atlantic)
-* **Base Retail Pump Price:** $3.350/gal
 * **Refining Infrastructure:** PBF Delaware City Refinery (180,000 bpd capacity)
 * **Delivery & Logistics Corridors:** Delaware Bay deepwater lightering (Big Stone Anchorage) & Chesapeake & Delaware (C&D) Canal barge detour events.
 * **Detour Premium Impact:** C&D Canal closure triggers a 300 nm marine detour around Delmarva Peninsula, causing a +$0.097/gal rack margin expansion ($p = 0.00191$).
@@ -32,7 +30,6 @@ $$
 
 ### 3. Cincinnati Tri-State Metro Model (`src/locations/cincinnati/`)
 * **PADD Region:** PADD 2 / Tri-State (OH / KY / IN)
-* **Base Retail Pump Price:** $3.450/gal
 * **Refining Infrastructure:** Marathon Catlettsburg, KY Refinery (291,000 bpd capacity)
 * **Dual-State Tax Differential:** 
   - Ohio State Motor Fuel Tax: $0.385/gal
@@ -44,7 +41,6 @@ $$
 
 ### 4. Greenville Metro Model (`src/locations/greenville/`)
 * **PADD Region:** PADD 1C (Lower Atlantic)
-* **Base Retail Pump Price:** $3.250/gal
 * **Pipeline Infrastructure:** Colonial Pipeline Line 1 & Line 2 breakout hubs at Selma, NC and Apex, NC.
 * **State Tax Rate:** North Carolina Motor Fuel Tax ($0.404/gal variable formula).
 * **Local Shocks Modeled:** Tar River flooding alerts (NOAA NCZ081) & Atlantic hurricane landfall tracks.
@@ -53,7 +49,6 @@ $$
 
 ### 5. Charlotte Metro Model (`src/locations/charlotte/`)
 * **PADD Region:** PADD 1C (Lower Atlantic)
-* **Base Retail Pump Price:** $3.280/gal
 * **Distribution Logistics:** Colonial Pipeline Paw Creek Petroleum Distribution Terminal & Plantation Pipeline interconnects.
 * **Cross-Border Tax Gap:** North Carolina ($0.404/gal) vs South Carolina ($0.288/gal) creating a persistent ~$0.116/gal border price jump.
 * **Local Weather Shocks:** Catawba River basin flooding & winter ice storm alerts (NOAA NCZ071).
@@ -62,7 +57,6 @@ $$
 
 ### 6. Oakland & SF Bay Area Model (`src/locations/oakland/`)
 * **PADD Region:** PADD 5 (West Coast / High-Cost Benchmark)
-* **Base Retail Pump Price:** Oakland $4.950/gal | 9-County SF Bay Area $5.050/gal
 * **Statutory CARB & Tax Burden ($0.953/gal Total):**
   - CA State Excise Tax: $0.634/gal
   - Cap-and-Trade Carbon Overhead: ~$0.250/gal
@@ -78,7 +72,7 @@ $$
 Whenever a new regional metro model or locale subpackage is introduced to the codebase:
 
 1. **Subpackage Creation:** Create `src/locations/<new_locale>/` with `__init__.py`, `regional.py`, and `main.py`.
-2. **Metadata & Base Pricing:** Define the PADD region, baseline pump price, primary rack delivery hub, and local fuel tax structure.
+2. **Metadata & Live Data Feeds:** Define the PADD region, primary rack delivery hub, and local fuel tax structure.
 3. **Refinery & Logistic Factors:** Incorporate local refinery capacity, pipeline supply lines, or marine shipping bottlenecks.
 4. **Local Hazard Alerts:** Map NOAA weather zipcodes (`wxs.us`) or regional risk vectors (flooding, seismic, ice, power grid).
 5. **Wiki Documentation Update (Mandatory):** Immediately update this page (`Regional-Metro-Models.md`) with the new locale's complete calibration specifications, margin equation, and shock sensitivities.
