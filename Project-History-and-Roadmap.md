@@ -41,8 +41,8 @@ This page details the evolution of the **Midgley** forecasting engine from its i
 | Fuel Product | Model Version | Scientist Codename | Field & Contribution | Key Modeling Focus |
 | :--- | :--- | :--- | :--- | :--- |
 | **No. 2 Fuel Oil** | **Heating Oil Model v1.0** | **"Koppelman"** | **Edward Koppelman** (1927–2004)<br>*Thermal Processing Engineer* | Residential home heating demand (PADD 1 New England & Central Atlantic), NOAA Heating Degree Days (HDD), & NYMEX Heating Oil (`HO=F`). |
-| **No. 4 Fuel Oil** | **Bunker A Model v1.0** | **"Bunker A"** | *Medium Fuel Oil Industry Standard* | Commercial building heating & medium marine vessel fuel oil, industrial boiler demand, & coastal barge shipping tariffs. |
-| **No. 5 Fuel Oil** | **Bunker B Model v1.0** | **"Bunker B"** | *Heavy Industrial Fuel Standard* | Heavy industrial manufacturing power station consumption & utility peak-shaving fuel demand. |
+| **No. 4 Fuel Oil** | **Bunker A Model v1.0** | **"Parsons"** | **Sir Charles Parsons** (1854–1931)<br>*Marine Steam Turbine Inventor* | Commercial building heating & medium marine vessel fuel oil, industrial boiler demand, & coastal barge shipping tariffs. |
+| **No. 5 Fuel Oil** | **Bunker B Model v1.0** | **"Young"** | **James Young** (1811–1883)<br>*Heavy Industrial Oil Refining Pioneer* | Heavy industrial manufacturing power station consumption & utility peak-shaving fuel demand. |
 | **No. 6 Fuel Oil** | **Bunker C Model v1.0** | **"Samuel"** | **Marcus Samuel** (1853–1927)<br>*Bulk Tanker & Maritime Fuel Pioneer* | Heavy residual fuel oil / IMO 2020 0.50% sulfur compliance spreads, Singapore & Rotterdam marine bunkering hubs, VLCC freight rates, & canal congestion. |
 
 ### 🌱 Alternative & Renewable Alcohol Fuel Lineages
