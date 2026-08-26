@@ -24,7 +24,7 @@ $$
 * **Base Retail Pump Price:** $3.350/gal
 * **Refining Infrastructure:** PBF Delaware City Refinery (180,000 bpd capacity)
 * **Delivery & Logistics Corridors:** Delaware Bay deepwater lightering (Big Stone Anchorage) & Chesapeake & Delaware (C&D) Canal barge detour events.
-* **Detour Premium Impact:** C&D Canal closure triggers a 300 nm marine detour around Delmarva Peninsula, causing a $+\$0.097/\text{gal}$ rack margin expansion ($p = 0.00191$).
+* **Detour Premium Impact:** C&D Canal closure triggers a 300 nm marine detour around Delmarva Peninsula, causing a +$0.097/gal rack margin expansion ($p = 0.00191$).
 
 ---
 
@@ -33,9 +33,9 @@ $$
 * **Base Retail Pump Price:** $3.450/gal
 * **Refining Infrastructure:** Marathon Catlettsburg, KY Refinery (291,000 bpd capacity)
 * **Dual-State Tax Differential:** 
-  - Ohio State Motor Fuel Tax: $\$0.385/\text{gal}$
-  - Kentucky State Motor Fuel Tax: $\$0.260/\text{gal}$
-  - Persistent Cross-River Retail Price Differential: $\approx \$0.125/\text{gal}$
+  - Ohio State Motor Fuel Tax: $0.385/gal
+  - Kentucky State Motor Fuel Tax: $0.260/gal
+  - Persistent Cross-River Retail Price Differential: ~$0.125/gal
 * **Marine Freight Bottleneck:** Lower Mississippi and Ohio River barge low-water draft restrictions (Cairo, IL confluence & Memphis bottlenecks).
 
 ---
@@ -53,7 +53,7 @@ $$
 * **PADD Region:** PADD 1C (Lower Atlantic)
 * **Base Retail Pump Price:** $3.280/gal
 * **Distribution Logistics:** Colonial Pipeline Paw Creek Petroleum Distribution Terminal & Plantation Pipeline interconnects.
-* **Cross-Border Tax Gap:** North Carolina ($0.404/gal) vs South Carolina ($0.288/gal) creating a persistent $\approx \$0.116/gal$ border price jump.
+* **Cross-Border Tax Gap:** North Carolina ($0.404/gal) vs South Carolina ($0.288/gal) creating a persistent ~$0.116/gal border price jump.
 * **Local Weather Shocks:** Catawba River basin flooding & winter ice storm alerts (NOAA NCZ071).
 
 ---
@@ -67,7 +67,7 @@ $$
   - LCFS (Low Carbon Fuel Standard) Credit Fee: ~$0.185/gal
   - UST & Local Sales Taxes: ~$0.150/gal
 * **Refining Infrastructure:** Chevron Richmond (245,000 bpd), PBF Martinez, Valero Benicia.
-* **Severe Local Hazard Shocks:** USGS Hayward/San Andreas fault seismic quakes ($M \ge 6.0$), CAL FIRE & PG&E Public Safety Power Shutoff (PSPS) refinery blackouts, NOAA PTWC tsunami berth closures.
+* **Severe Local Hazard Shocks:** USGS Hayward/San Andreas fault seismic quakes (M ≥ 6.0), CAL FIRE & PG&E Public Safety Power Shutoff (PSPS) refinery blackouts, NOAA PTWC tsunami berth closures.
 
 ---
 

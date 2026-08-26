@@ -9,7 +9,7 @@ The Midgley forecasting system operates an ensemble of 8 specialized, loosely co
 * **Primary Role:** Converts raw, unstructured financial headlines, NOAA weather alerts, maritime chokepoints, executive social media posts, options volatility (Cboe OVX), and drilling rig counts into structured numerical impact vectors.
 * **LLM Engine:** Google Gemini 2.5 Flash (`google-genai` SDK) with multi-provider failover (OpenAI `gpt-4o-mini` / Anthropic `claude-3-5-haiku`) and a 100% offline rule-based NLP lexicon fallback.
 * **Quota Safety Valve:** `src/finlight_feed.py` enforces a persistent 150 call/month safety cap ledger at `data/finlight_quota.json` (with a 10 call/day burst limit) out of the 250 free tier API allowance.
-* **Intraday Anomaly Gate:** Fast-path regex trigger gate evaluating headline shock intensity. Tripping threshold: $|\text{overall\_price\_pressure}| \ge 0.40$ or $\text{supply\_disruption} \ge 0.50$.
+* **Intraday Anomaly Gate:** Fast-path regex trigger gate evaluating headline shock intensity. Tripping threshold: **|overall_price_pressure| ≥ 0.40** or **supply_disruption ≥ 0.50**.
 * **NOAA Weather & `wxs.us` Integration:** Ingests lightweight terminal endpoints from `t.wxs.us` to achieve 90%–95% token savings and 0-token deterministic SPC convective risk mapping (High: 1.0, Moderate: 0.8, Enhanced: 0.6, Slight: 0.4, Marginal: 0.2).
 
 ---
@@ -19,7 +19,7 @@ The Midgley forecasting system operates an ensemble of 8 specialized, loosely co
 * **Primary Role:** Solves point-shock memory persistence by modeling event decay over 2–3 week horizons.
 * **Decay Function:**
 $$
-\text{Memory}_{t} = \text{Memory}_{t-1} \times e^{-\frac{\ln(2)}{t_{1/2}}} + \text{NewShock}_t
+\text{Memory}_{t} = \text{Memory}_{t-1} \cdot e^{-\frac{\ln(2)}{t_{1/2}}} + \text{NewShock}_t
 $$
   where $t_{1/2} = 5.0\text{ days}$ for macroeconomic/social events and $t_{1/2} = 4.0\text{ days}$ for regional weather/infrastructure shocks.
 

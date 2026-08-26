@@ -10,27 +10,27 @@ The table below details the calibrated price impact across modeled regions under
 
 | Scenario Description | Affected Region | Modeled Impact ($/gal) | Percentage Impact |
 | :--- | :--- | :--- | :--- |
-| **USGS Hayward Fault $M \ge 6.0$ Seismic Quake & Pipeline Shutoff** | Oakland / SF Bay Area | $+\$0.420/\text{gal}$ | $+8.48\%$ |
-| **PG&E PSPS Red Flag Wildfire Power Shutoff & Blackout** | Oakland / SF Bay Area | $+\$0.350/\text{gal}$ | $+7.07\%$ |
-| **Chevron Richmond Refinery Unplanned Hydrocracker Outage** | Oakland / SF Bay Area | $+\$0.285/\text{gal}$ | $+5.76\%$ |
-| **CARB CaRFG Summer-Blend Transition Compliance Surge** | Oakland / SF Bay Area | $+\$0.220/\text{gal}$ | $+4.44\%$ |
-| **Red Sea / Suez Canal Maritime Rerouting Crisis** | National Wholesale RBOB | $+\$0.201/\text{gal}$ | $+5.32\%$ |
-| **West Tulsa HF Sinclair Refinery EF-3 Tornado Shock** | Tulsa, OK | $+\$0.173/\text{gal}$ | $+4.58\%$ |
-| **Cushing Keystone Pipeline Supply Spill** | Tulsa / National Wholesale | $+\$0.173/\text{gal}$ | $+4.58\%$ |
-| **Marathon Catlettsburg KY Refinery Unplanned Outage** | Cincinnati Tri-State | $+\$0.165/\text{gal}$ | $+4.78\%$ |
-| **NOAA PTWC Pacific Tsunami Berth Closure** | Oakland / West Coast | $+\$0.165/\text{gal}$ | $+3.33\%$ |
-| **Lower Mississippi & Ohio River Low-Water Barge Bottleneck** | Cincinnati / Midwest | $+\$0.145/\text{gal}$ | $+4.20\%$ |
-| **Strait of Hormuz Tanker Blockade (21M bpd flow)** | National Wholesale RBOB | $+\$0.109/\text{gal}$ | $+2.88\%$ |
-| **C&D Canal Detour Event (300 nm Marine Detour)** | Newark, DE | $+\$0.097/\text{gal}$ | $+2.90\%$ |
+| **USGS Hayward Fault M ≥ 6.0 Seismic Quake & Pipeline Shutoff** | Oakland / SF Bay Area | +$0.420/gal | +8.48% |
+| **PG&E PSPS Red Flag Wildfire Power Shutoff & Blackout** | Oakland / SF Bay Area | +$0.350/gal | +7.07% |
+| **Chevron Richmond Refinery Unplanned Hydrocracker Outage** | Oakland / SF Bay Area | +$0.285/gal | +5.76% |
+| **CARB CaRFG Summer-Blend Transition Compliance Surge** | Oakland / SF Bay Area | +$0.220/gal | +4.44% |
+| **Red Sea / Suez Canal Maritime Rerouting Crisis** | National Wholesale RBOB | +$0.201/gal | +5.32% |
+| **West Tulsa HF Sinclair Refinery EF-3 Tornado Shock** | Tulsa, OK | +$0.173/gal | +4.58% |
+| **Cushing Keystone Pipeline Supply Spill** | Tulsa / National Wholesale | +$0.173/gal | +4.58% |
+| **Marathon Catlettsburg KY Refinery Unplanned Outage** | Cincinnati Tri-State | +$0.165/gal | +4.78% |
+| **NOAA PTWC Pacific Tsunami Berth Closure** | Oakland / West Coast | +$0.165/gal | +3.33% |
+| **Lower Mississippi & Ohio River Low-Water Barge Bottleneck** | Cincinnati / Midwest | +$0.145/gal | +4.20% |
+| **Strait of Hormuz Tanker Blockade (21M bpd flow)** | National Wholesale RBOB | +$0.109/gal | +2.88% |
+| **C&D Canal Detour Event (300 nm Marine Detour)** | Newark, DE | +$0.097/gal | +2.90% |
 
 ---
 
 ## 📲 Executive Social Media Weekend Shock Simulations
 
-When executive social media posts occur over the weekend while markets are closed, the simulator applies the **$1.42\times$ Monday Open Gap Multiplier**:
+When executive social media posts occur over the weekend while markets are closed, the simulator applies the **1.42× Monday Open Gap Multiplier**:
 
-* **Weekend OPEC Talkdown Post:** Re-anchors Monday morning wholesale open to $\$3.780/\text{gal}$ ($-\$0.070/\text{gal}$ gap drop).
-* **Weekend Energy Tariff Post:** Re-anchors Monday morning wholesale open to $\$3.780/\text{gal}$ ($+\$0.080/\text{gal}$ gap surge).
+* **Weekend OPEC Talkdown Post:** Re-anchors Monday morning wholesale open to $3.780/gal (-$0.070/gal gap drop).
+* **Weekend Energy Tariff Post:** Re-anchors Monday morning wholesale open to $3.780/gal (+$0.080/gal gap surge).
 
 ---
 
