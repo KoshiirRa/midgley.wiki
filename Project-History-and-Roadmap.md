@@ -49,7 +49,7 @@ This page details the evolution of the **Midgley** forecasting engine from its i
 
 | Fuel Product | Model Version | Scientist Codename | Field & Contribution | Key Modeling Focus |
 | :--- | :--- | :--- | :--- | :--- |
-| **E85 (Ethanol)** | **E85 Model v1.0** | **"Ford"** | **Henry Ford** (1863–1947)<br>*Automotive Biofuel Advocate* | 85% ethanol flex-fuel blend pricing, CBOT corn futures, Iowa/Illinois ethanol plant crush margins, EPA D6 RIN credit pricing, & Midwest pump margins. |
+| **E85 (Ethanol)** | **E85 Model v1.0** | **"Carver"** | **George Washington Carver** (1864–1943)<br>*Agricultural Chemist & Biofuel Pioneer* | 85% ethanol flex-fuel blend pricing, CBOT corn futures, Iowa/Illinois ethanol plant crush margins, EPA D6 RIN credit pricing, & Midwest pump margins. |
 | **M85 (Methanol)** | **M85 Model v1.0** | **"Olah"** | **George A. Olah** (1927–2017)<br>*Nobel Laureate ("Methanol Economy")* | 85% methanol blend pricing, natural gas feedstock spot markets, methanol synthesis plant outages, & chemical spot benchmarks. |
 
 ### ⚡ Compressed & Liquefied Gaseous Fuel Lineages
@@ -108,7 +108,7 @@ This page details the evolution of the **Midgley** forecasting engine from its i
 * **AVGAS Model v1.0 "Wright":** General aviation 100LL leaded TEL phasedown compliance & airport FBO pricing.
 * **Heating Oil Model v1.0 "Koppelman":** No. 2 fuel oil home heating demand, NOAA Heating Degree Days (HDD), & NYMEX `HO=F` futures.
 * **Bunker C Model v1.0 "Samuel":** No. 6 heavy residual fuel oil, IMO 2020 sulfur compliance spreads, & marine bunkering hubs (Singapore/Rotterdam).
-* **E85 Model v1.0 "Ford":** 85% ethanol flex-fuel blend pricing, CBOT corn futures, & EPA D6 RIN credit pricing.
+* **E85 Model v1.0 "Carver":** 85% ethanol flex-fuel blend pricing, CBOT corn futures, & EPA D6 RIN credit pricing.
 * **M85 Model v1.0 "Olah":** 85% methanol blend pricing & natural gas feedstock spot markets.
 * **CNG Model v1.0 "Pickens":** Compressed natural gas for municipal transit & heavy trucking fleets.
 * **LPG Model v1.0 "Snelling":** Liquefied petroleum gas (propane & butane) NGL storage levels (Mont Belvieu/Conway) & grain drying demand.
