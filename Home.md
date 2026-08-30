@@ -94,3 +94,4 @@ Explore the topic guides below:
 5. [[MLOps-and-Continuous-Feedback]]: Out-of-time prediction logging, backfilling actuals, automated Saturday cloud review, issue evaluation, catalog & arXiv scrapers.
 6. [[Project-History-and-Roadmap]]: Evolution from v1.0 to v1.4 Finlight-LLM, major milestones, and future development roadmap.
 7. [[Environment-State-and-Dev-vs-Prod]]: Deep-dive operational matrix comparing Production (`main` / Actions / Pages) and Development (`dev` / `dev-vm` `10.42.42.54`).
+8. [[Self-Hosting]]: Standalone server & VM deployment, 3-tier edge cache setup, LLM discovery prompts, and 7-step guide for adding new metro regions.
