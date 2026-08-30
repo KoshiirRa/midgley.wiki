@@ -86,14 +86,20 @@ This page details the evolution of the **Midgley** forecasting engine from its i
 * Developed lightweight `wxs.us` NOAA terminal ingestion (90%–95% token savings and 0-token SPC risk mapping).
 * Deployed incoming webhook gateway (`POST /api/v1/events/webhook`) with mandatory HMAC-SHA256 signature verification (`X-Midgley-Signature`).
 
-### Phase 4: Regular Model v1.4 "Dubbs" (Finlight-LLM Engine & Automated Monitors - Current)
+### Phase 4: Regular Model v1.4 "Dubbs" (Finlight-LLM Engine & Automated Monitors)
 * *Named in honor of Carbon Petroleum Dubbs, pioneer of industrial thermal petroleum cracking.*
 * Ingested real-time financial energy headlines via `finlight.me` API during active US trading hours.
 * Implemented hard quota safety valve ledger (`data/finlight_quota.json`) enforcing a 150 call/month safety cap.
 * Econometrically validated Executive Social Media Weekend Market Gap Multiplier ($1.42\times$ Monday open volatility).
 * Deployed automated Developer Catalog Monitor (`src/catalog_monitor.py`) across 6 public developer indexes and arXiv Research Paper Monitor (`src/arxiv_monitor.py`).
 
----
+### Phase 5: System Release v0.3.2 (3-Tier Cache Gateway, Edge Deduplication & Decoupled Architecture - Current)
+* Implemented 3-Tier Multi-Tier Cache Gateway (`src/lookup_cache.py`, Issue #108) with Turso Edge SQLite, Cloudflare Worker KV, and Local SQLite fallback.
+* Added `OilPriceAPIDataConnector` (`src/data_ingestion.py`, Issue #128) and `AlphaVantageDataConnector` (Issue #130) with 25 call/day safety valves and market hours gating.
+* Built Universal 50-State Open Data Connector (`src/state_open_data.py`, Issue #141) covering Socrata, U.S. Census State Tax Collections API, and FTA motor fuel indices.
+* Integrated 24-Hour Intraday Headline & URL Edge Cache Deduplication Engine (`src/intraday_event_monitor.py`, Issue #152) to eliminate redundant LLM calls and dashboard rebuilds.
+* Decoupled regional driver metadata into structured JSON storage (`data/regional_metadata/*.json`, Issue #35) and auto-rendered dynamic visual cards across all locale dashboards.
+* Reconciled automated Dependabot updates (PR #137 GitHub Actions v7 & PR #138 Python package requirements).
 
 ## 🎯 Future Development & Long-Term Roadmap
 

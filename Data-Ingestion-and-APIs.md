@@ -64,3 +64,41 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 * **Zero-Cost RSS Feed Polling (Strategy 2):** Scrapes free energy RSS feeds (Google News, NYT, CNBC) with zero API cost.
 * **Cascading Anomaly Gate (Strategy 1):** Evaluates headline shock intensity via fast-path regex rules (`tariff`, `retaliat`, `opec emergency`, `pipeline halt`, `tornado`). Tripping threshold: **|overall_price_pressure| ≥ 0.40** or **supply_disruption ≥ 0.50**.
 * **Automatic Forecast Revision:** Automatically updates prediction matrices and dashboard state upon detecting major market anomalies.
+
+---
+
+## 7. 3-Tier Multi-Tier Cache Gateway
+* **Module:** src/lookup_cache.py (Issue #108)
+* **Architecture:** Cascading 3-tier lookup gateway (global_cache singleton):
+  - **Tier 1 (Turso Edge SQLite):** Ultra-low latency distributed cloud SQLite datastore.
+  - **Tier 2 (Cloudflare Worker KV / R2):** Edge KV cache endpoint.
+  - **Tier 3 (Local SQLite & Fast Dict):** Local disk database (data/lookup_cache.sqlite) + in-memory dictionary.
+* **TTL Policy:** Standardized 24-hour TTL (86,400 seconds) for external data source queries, web scrapers, and LLM extractions.
+
+---
+
+## 8. OilPriceAPI Energy & Petroleum Data Feed
+* **Module:** src/data_ingestion.py (OilPriceAPIDataConnector, Issue #128)
+* **Commodities Monitored:** WTI_USD, BRENT_USD, RBOB_USD, NG_USD, HO_USD, RAL_USD, COAL_USD.
+* **Safety Valve Ledger:** data/oilpriceapi_quota.json enforcing a **25 call/day hard limit**.
+* **Off-Hours Cache & Fallback:** Reuses data/oilpriceapi_cache.json during market off-hours; falls back seamlessly to FALLBACK benchmark mode when unconfigured.
+
+---
+
+## 9. AlphaVantage Financial Data Feed
+* **Module:** src/data_ingestion.py (AlphaVantageDataConnector, Issue #130)
+* **Signals Ingested:** Signal 1 (XLE Energy ETF daily prices & returns) and Signal 2 (RSI/VWAP technical indicators).
+* **Trading Hours Gating & Safety Valve:** is_trading_hours() gating with a 25 call/day quota limit at data/alpha_vantage_quota.json.
+
+---
+
+## 10. Universal 50-State Open Data Connector
+* **Module:** src/state_open_data.py (UniversalStateOpenDataConnector, Issue #141)
+* **Coverage:** Dynamic API resolution across all 50 US States + DC (51 total locales).
+* **Data Sources:** Socrata Open Data portals (data.<state>.gov / data.gov), U.S. Census State Tax Collections API, and FTA motor fuel index tables for state excise tax rates ($/gal), UST fees, and motor fuel sales volume proxies.
+
+---
+
+## 11. Connector Telemetry & System Freshness Logger
+* **Module:** src/telemetry.py & src/api_server.py (GET /api/v1/system/telemetry)
+* **Function:** Logs persistent execution status, freshness, and response latencies for all active connectors in data/connector_telemetry.json. Automatically flags stale feeds (>24 hours) for automated weekly GitHub issue reporting.

@@ -110,3 +110,14 @@ Whenever a new regional metro model or locale subpackage is introduced to the co
 3. **Refinery & Logistic Factors:** Incorporate local refinery capacity, pipeline supply lines, or marine shipping bottlenecks.
 4. **Local Hazard Alerts:** Map NOAA weather zipcodes (`wxs.us`) or regional risk vectors (flooding, seismic, ice, power grid).
 5. **Wiki Documentation Update (Mandatory):** Immediately update this page (`Regional-Metro-Models.md`) with the new locale's complete calibration specifications, margin equation, and shock sensitivities.
+
+
+---
+
+## 🏗️ Decoupled Regional Driver Metadata Architecture (Issue #35)
+
+As of **v0.3.2**, regional driver metadata, refining logistics, tax structures, delivery hub dynamics, and shock scenarios are decoupled from HTML template strings into structured JSON profiles maintained under `data/regional_metadata/<region_id>.json` (e.g. `tulsa_ok.json`, `newark_de.json`, `cincinnati_oh.json`, `greenville_nc.json`, `charlotte_nc.json`, `oakland_ca.json`, `bayarea_ca.json`).
+
+When adding a new regional metro calibration agent:
+1. Create a JSON metadata profile in `data/regional_metadata/<new_region>.json` following the schema defined in `src/regional_metadata.py`.
+2. Import `render_regional_driver_cards_html` from `src.regional_metadata` inside `src/dashboard_generator.py` and bind `{{REGIONAL_CARDS}}` in the locale template.
