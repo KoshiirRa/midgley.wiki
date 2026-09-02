@@ -77,4 +77,4 @@ $$
 
 ## 8. Public Web Dashboard & Presentation Agent
 * **Module:** `src/dashboard_generator.py`
-* **Primary Role:** Builds responsive, multi-page web applications deployed to GitHub Pages (`docs/`). Renders the **Last Run Intelligence & Impact Audit Component**, historical interactive charts, scenario impact toggles, and live retail pump price cards.
+* **Primary Role:** Builds responsive, multi-page web applications deployed to GitHub Pages (`docs/`). Renders the **Last Run Intelligence & Impact Audit Component**, historical interactive charts, scenario impact toggles, live retail pump price cards, and the **Interactive Fill-Up Timing & Estimated Savings Advisor** (`docs/savings.html` & `docs/savings/index.html`) (Issue #91).
