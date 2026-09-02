@@ -116,3 +116,10 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 * **Module:** `src/noaa_weather.py` (`OpenMeteoDegreeDaysConnector`) & `src/feature_engineering.py` (Issue #72)
 * **API Provider:** `api.open-meteo.com/v1/forecast` (100% Free, Keyless REST API)
 * **Function:** Queries 7-day daily maximum, minimum, and mean temperatures across 6 primary refining hubs (West Tulsa OK, Delaware City DE, Catlettsburg KY, Richmond/Martinez CA, Selma NC, Paw Creek NC) to compute Heating Degree Days ($\text{HDD}$), Cooling Degree Days ($\text{CDD}$), `hdd_5d_rolling`, `cdd_5d_rolling`, and wellhead/refinery freeze warning flags ($T_{\text{min}} \le 32.0^\circ\text{F}$).
+
+---
+
+## 14. CFTC Commitment of Traders (COT) Energy Positioning Connector
+* **Module:** `src/data_ingestion.py` (`CFTCDataConnector`) & `src/feature_engineering.py` (Issue #143)
+* **API Provider:** `socrata.cftc.gov/resource/6dca-aqww.json` (100% Free, Keyless REST API)
+* **Function:** Ingests weekly CFTC Commitment of Traders (COT) report positioning for RBOB Gasoline (`067651`) and WTI Crude (`06765A`) to compute Managed Money net speculative positions (`cot_rbob_net_speculative`), 3-year rolling Z-scores (`cot_rbob_zscore_3y`), commercial refiner/producer hedging ratios (`cot_commercial_hedger_ratio`), and 1-week position shifts (`cot_net_position_delta_1w`).
