@@ -36,6 +36,7 @@ $$
 * **Module:** `src/models.py`
 * **Primary Role:** Fits regularized linear pipelines (`StandardScaler` + `Ridge(alpha=10.0)`) and XGBoost regressors on 80/20 chronological splits.
 * **Benchmark Target:** National Wholesale RBOB Gasoline Futures (`RB=F`).
+* **Naive Persistence & Benchmark Comparisons (`evaluate_baseline_comparisons()`) (Issue #43):** Evaluates out-of-time benchmarks for Naive Persistence ($\hat{y}_{t+5} = y_t$) and 5-Day Moving Average ($\hat{y}_{t+5} = \text{MA}_{5d}(y_t)$), calculating model MAE uplift percentage over trivial guesses ($\text{Uplift}_{\text{MAE}} = \frac{\text{MAE}_{\text{Persistence}} - \text{MAE}_{\text{Model}}}{\text{MAE}_{\text{Persistence}}} \times 100\%$).
 * **Directional Hit Rates (Model v1.4 "Dubbs" Finlight-LLM Out-of-Time Test):**
   - National Model: **60.79% Directional Accuracy** ($0.1069 MAE).
   - Tulsa Model: **58.15% Directional Accuracy** ($0.1331 MAE).
