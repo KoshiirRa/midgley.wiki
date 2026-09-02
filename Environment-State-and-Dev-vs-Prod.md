@@ -41,3 +41,8 @@ This page provides a detailed breakdown of the operational environments for the 
 ### 4. Release & Deployment Pipeline
 * **Production:** Direct deployment to GitHub Pages (`docs/`) triggered by the daily schedule or manual workflow dispatch on `main`.
 * **Development:** Nightly automated build (`nightly_dev_release.yml`) generates tag releases formatted as `dev-YYYY-MM-DD` from the `dev` branch.
+
+### 5. System Telemetry & Environment Isolation (`MIDGLEY_ENV`)
+* **Production:** `MIDGLEY_ENV="prod"` automatically attached to all telemetry metrics (`GET /metrics`) and Prometheus counters.
+* **Development:** `MIDGLEY_ENV="dev"` attached to dev telemetry events. Call duplication optimizer (`is_api_call_suppressed_for_environment()`) suppresses non-essential external API calls when cached payloads exist, protecting production quota allowances.
+
