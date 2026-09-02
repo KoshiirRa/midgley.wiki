@@ -102,3 +102,10 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 ## 11. Connector Telemetry & System Freshness Logger
 * **Module:** src/telemetry.py & src/api_server.py (GET /api/v1/system/telemetry)
 * **Function:** Logs persistent execution status, freshness, and response latencies for all active connectors in data/connector_telemetry.json. Automatically flags stale feeds (>24 hours) for automated weekly GitHub issue reporting.
+
+---
+
+## 12. 3-2-1 Refining Crack Spread Feature Engine
+* **Module:** `src/data_ingestion.py` (`HO=F` NYMEX Heating Oil futures) & `src/feature_engineering.py` (Issue #169)
+* **Formula:** $\text{Crack}_{321} (\$/\text{bbl}) = \frac{2 \times (P_{\text{RBOB}} \times 42) + 1 \times (P_{\text{HO}} \times 42) - 3 \times P_{\text{WTI}}}{3}$
+* **Function:** Ingests NYMEX Heating Oil futures alongside RBOB Gasoline and WTI Crude to compute the 3-2-1 refining crack margin and 5-day margin momentum (`crack_spread_321_delta_5d`) to capture refinery yield switching and throughput run cuts.
