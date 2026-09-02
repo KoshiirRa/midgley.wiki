@@ -34,7 +34,8 @@ $$
 
 ## 3. Quantitative Forecasting Agent
 * **Module:** `src/models.py`
-* **Primary Role:** Fits regularized linear pipelines (`StandardScaler` + `Ridge(alpha=10.0)`) and XGBoost regressors on 80/20 chronological splits.
+* **Primary Role:** Fits regularized linear pipelines (`StandardScaler` + `Ridge(alpha=10.0)`), XGBoost regressors, and Multi-Model Stacking Ensemble Regressors on 80/20 chronological splits.
+* **Stacking Ensemble & Quantile Uncertainty Bands (`build_stacking_ensemble_pipeline()`, `compute_quantile_uncertainty_bands()`) (Issue #170):** Combines Ridge ($\alpha=10.0$), ElasticNet ($\alpha=0.1$, $l_1=0.5$), RandomForest, and XGBoost with a `RidgeCV` meta-learner. Generates $P_{10}$ (downside risk), $P_{50}$ (median forecast), and $P_{90}$ (upside risk) quantile prediction bands.
 * **Benchmark Target:** National Wholesale RBOB Gasoline Futures (`RB=F`).
 * **Naive Persistence & Benchmark Comparisons (`evaluate_baseline_comparisons()`) (Issue #43):** Evaluates out-of-time benchmarks for Naive Persistence ($\hat{y}_{t+5} = y_t$) and 5-Day Moving Average ($\hat{y}_{t+5} = \text{MA}_{5d}(y_t)$), calculating model MAE uplift percentage over trivial guesses ($\text{Uplift}_{\text{MAE}} = \frac{\text{MAE}_{\text{Persistence}} - \text{MAE}_{\text{Model}}}{\text{MAE}_{\text{Persistence}}} \times 100\%$).
 * **Directional Hit Rates (Model v1.4 "Dubbs" Finlight-LLM Out-of-Time Test):**
