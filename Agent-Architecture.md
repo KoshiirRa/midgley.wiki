@@ -16,14 +16,19 @@ The Midgley forecasting system operates an ensemble of 8 specialized, loosely co
 
 ## 2. Exponential Memory Fusion Agent
 * **Module:** `src/feature_engineering.py`
-* **Primary Role:** Solves point-shock memory persistence by modeling event decay over 2–3 week horizons.
+* **Primary Role:** Solves point-shock memory persistence by modeling event decay over 2–3 week horizons using dynamic category-specific half-life decay curves (`CATEGORY_HALF_LIVES_DAYS`).
 * **Decay Function:**
 
 $$
-\text{Memory}_{t} = \text{Memory}_{t-1} \cdot e^{-\frac{\ln(2)}{t_{1/2}}} + \text{NewShock}_t
+\text{Memory}_{t} = \text{Memory}_{t-1} \cdot e^{-\frac{\ln(2)}{t_{1/2}(\text{category})}} + \text{NewShock}_t
 $$
 
-* **Half-Life Parameters:** $t_{1/2} = 5.0\text{ days}$ for macroeconomic/social events and $t_{1/2} = 4.0\text{ days}$ for regional weather/infrastructure shocks.
+* **Dynamic Half-Life Parameters ($t_{1/2}$):**
+  - `supply_disruption` (structural physical outages, refinery fires, pipeline shut-ins, hurricane damage): **$t_{1/2} = 14.0\text{ days}$**
+  - `geopolitical_risk` (Hormuz/Suez chokepoints, military conflict, sanctions): **$t_{1/2} = 7.0\text{ days}$**
+  - `opec_action` (OPEC+ production quota policy shifts): **$t_{1/2} = 5.0\text{ days}$**
+  - `demand_sentiment` (macroeconomic indicators, recession fears, driving season demand): **$t_{1/2} = 4.0\text{ days}$**
+  - `overall_price_pressure` (executive social media posts, short-term news sentiment headlines): **$t_{1/2} = 2.5\text{ days}$** (retaining $1.42\times$ weekend open gap volatility multiplier)
 
 ---
 
