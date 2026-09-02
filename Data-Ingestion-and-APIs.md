@@ -109,3 +109,10 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 * **Module:** `src/data_ingestion.py` (`HO=F` NYMEX Heating Oil futures) & `src/feature_engineering.py` (Issue #169)
 * **Formula:** $\text{Crack}_{321} (\$/\text{bbl}) = \frac{2 \times (P_{\text{RBOB}} \times 42) + 1 \times (P_{\text{HO}} \times 42) - 3 \times P_{\text{WTI}}}{3}$
 * **Function:** Ingests NYMEX Heating Oil futures alongside RBOB Gasoline and WTI Crude to compute the 3-2-1 refining crack margin and 5-day margin momentum (`crack_spread_321_delta_5d`) to capture refinery yield switching and throughput run cuts.
+
+---
+
+## 13. Open-Meteo High-Resolution Degree Days Connector
+* **Module:** `src/noaa_weather.py` (`OpenMeteoDegreeDaysConnector`) & `src/feature_engineering.py` (Issue #72)
+* **API Provider:** `api.open-meteo.com/v1/forecast` (100% Free, Keyless REST API)
+* **Function:** Queries 7-day daily maximum, minimum, and mean temperatures across 6 primary refining hubs (West Tulsa OK, Delaware City DE, Catlettsburg KY, Richmond/Martinez CA, Selma NC, Paw Creek NC) to compute Heating Degree Days ($\text{HDD}$), Cooling Degree Days ($\text{CDD}$), `hdd_5d_rolling`, `cdd_5d_rolling`, and wellhead/refinery freeze warning flags ($T_{\text{min}} \le 32.0^\circ\text{F}$).
