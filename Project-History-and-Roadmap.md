@@ -93,7 +93,7 @@ This page details the evolution of the **Midgley** forecasting engine from its i
 * Econometrically validated Executive Social Media Weekend Market Gap Multiplier ($1.42\times$ Monday open volatility).
 * Deployed automated Developer Catalog Monitor (`src/catalog_monitor.py`) across 6 public developer indexes and arXiv Research Paper Monitor (`src/arxiv_monitor.py`).
 
-### Phase 5: System Release v0.3.3 (3-Tier Cache Gateway, Edge Deduplication & Decoupled Architecture - Current)
+### Phase 5: System Release v0.3.3 (3-Tier Cache Gateway, Edge Deduplication & Decoupled Architecture)
 * Exported downloadable run audit JSON payloads (docs/runs/*.json, docs/runs/latest.json, docs/runs/index.json) and integrated dynamic run payload switcher in Technical Breakdown reports.
 * Implemented 3-Tier Multi-Tier Cache Gateway (`src/lookup_cache.py`, Issue #108) with Turso Edge SQLite, Cloudflare Worker KV, and Local SQLite fallback.
 * Added `OilPriceAPIDataConnector` (`src/data_ingestion.py`, Issue #128) and `AlphaVantageDataConnector` (Issue #130) with 25 call/day safety valves and market hours gating.
@@ -101,6 +101,21 @@ This page details the evolution of the **Midgley** forecasting engine from its i
 * Integrated 24-Hour Intraday Headline & URL Edge Cache Deduplication Engine (`src/intraday_event_monitor.py`, Issue #152) to eliminate redundant LLM calls and dashboard rebuilds.
 * Decoupled regional driver metadata into structured JSON storage (`data/regional_metadata/*.json`, Issue #35) and auto-rendered dynamic visual cards across all locale dashboards.
 * Reconciled automated Dependabot updates (PR #137 GitHub Actions v7 & PR #138 Python package requirements).
+
+### Phase 6: System Release v0.3.4 — Sprint 1 Engineering & Security Hardening (#171–#176)
+* **Trading Day Target Alignment (Issue #171):** Aligned prediction logging target dates (`src/prediction_logger.py`) with 5 business trading sessions (`pd.bdate_range`).
+* **CARB Tax Component Reconciliation (Issue #172):** Reconciled Oakland CA tax breakdown components ($0.596 CA excise + $0.185 Cap-and-Trade + $0.084 LCFS + $0.088 Local/UST = $0.953/gal) in `src/locations/oakland/regional.py`.
+* **Fail-Closed API Security (Issue #173):** Enforced fail-closed authentication in `src/api_server.py` for `verify_webhook_signature()` and added authentication dependency checks to `POST /api/v1/events/poll`.
+* **Defensive Market Data Downloads (Issue #174):** Added empty download and column validation in `src/data_ingestion.py` and regional market loaders before `.iloc[-1]` indexing.
+* **Point-in-Time Feature Matrix Integrity (Issue #175):** Added locale-specific weather hub routing and eliminated current-snapshot scalar broadcasting across historical training rows in `src/feature_engineering.py`.
+* **CI Workflow Deployment Safeguards (Issue #176):** Removed `continue-on-error: true` from Cloudflare Worker deploy step in `.github/workflows/deploy_cloudflare_worker.yml`.
+
+### Phase 7: System Release v0.3.5 — Sprint 2 Zero-Cost Physical Research Suite (#177–#181 - Current)
+* **NOAA NHC Tropical Cyclone Advisories (Issue #177):** Built `NHCHurricaneConnector` (`src/nhc_hurricane.py`) for tropical cyclone advisories and Gulf Coast refinery threat scoring.
+* **BSEE Offshore Gulf Production Shut-Ins (Issue #178):** Built `BSEEShutInConnector` (`src/bsee_shutins.py`) for offshore Gulf platform evacuation percentages.
+* **EIA-930 Hourly Electric Grid Stress Monitor (Issue #179):** Built `EIA930GridMonitorConnector` (`src/data_ingestion.py`) for ERCOT, MISO, PJM, and CAISO grid stress near refining hubs.
+* **Expanded EIA Weekly Petroleum Balance (Issue #180):** Expanded `EIADataConnector` (`src/data_ingestion.py`) for product supplied, net production, and inter-PADD pipeline movements.
+* **USACE LPMS Ohio River Lock Delays (Issue #181):** Built `USACELockConnector` (`src/usace_locks.py`) for Markland & McAlpine lock queues and delay hours for Cincinnati regional logistics.
 
 ## 🎯 Future Development & Long-Term Roadmap
 

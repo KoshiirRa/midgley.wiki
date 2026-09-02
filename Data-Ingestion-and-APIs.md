@@ -119,7 +119,44 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 
 ---
 
+---
+
 ## 14. CFTC Commitment of Traders (COT) Energy Positioning Connector
 * **Module:** `src/data_ingestion.py` (`CFTCDataConnector`) & `src/feature_engineering.py` (Issue #143)
 * **API Provider:** `socrata.cftc.gov/resource/6dca-aqww.json` (100% Free, Keyless REST API)
 * **Function:** Ingests weekly CFTC Commitment of Traders (COT) report positioning for RBOB Gasoline (`067651`) and WTI Crude (`06765A`) to compute Managed Money net speculative positions (`cot_rbob_net_speculative`), 3-year rolling Z-scores (`cot_rbob_zscore_3y`), commercial refiner/producer hedging ratios (`cot_commercial_hedger_ratio`), and 1-week position shifts (`cot_net_position_delta_1w`).
+
+---
+
+## 15. NOAA NHC Tropical Cyclone Advisory Connector
+* **Module:** `src/nhc_hurricane.py` (`NHCHurricaneConnector`) & `src/feature_engineering.py` (Issue #177)
+* **API Provider:** `nhc.noaa.gov/index-at.xml` (100% Free, Keyless Public Feed)
+* **Function:** Ingests active Atlantic & Gulf of Mexico tropical storm and hurricane advisories, computes storm proximity threat scores to PADD 3 Gulf Coast refining hubs (Houston/Lake Charles/Beaumont) and Colonial Pipeline Line 1/2 intake terminals, emitting `nhc_hurricane_threat_index`, `nhc_gulf_refinery_exposure_score`, and `nhc_colonial_pipeline_risk_score`.
+
+---
+
+## 16. BSEE Offshore Gulf Production Shut-In Connector
+* **Module:** `src/bsee_shutins.py` (`BSEEShutInConnector`) & `src/feature_engineering.py` (Issue #178)
+* **API Provider:** `bsee.gov/stats-and-facts/spills` (100% Free Public Web Feed)
+* **Function:** Parses daily Bureau of Safety and Environmental Enforcement (BSEE) Gulf of Mexico offshore platform evacuation reports during active tropical storm shut-ins, emitting `bsee_gulf_oil_shutin_pct`, `bsee_gulf_gas_shutin_pct`, and evacuated platform counts.
+
+---
+
+## 17. EIA-930 Hourly Electric Grid Stress Connector
+* **Module:** `src/data_ingestion.py` (`EIA930GridMonitorConnector`) & `src/feature_engineering.py` (Issue #179)
+* **API Provider:** `api.eia.gov/v2/electricity/rto/` (100% Free Open Data API)
+* **Function:** Monitors ERCOT (Texas Gulf), MISO (Midwest/Tulsa), PJM (Mid-Atlantic/Newark), and CAISO (West Coast/Oakland) balancing authority electric grid demand load anomalies near major refining hubs, emitting `grid_stress_load_anomaly_zscore`.
+
+---
+
+## 18. Expanded EIA Weekly Petroleum Balance Connector
+* **Module:** `src/data_ingestion.py` (`EIADataConnector` Expansion) & `src/feature_engineering.py` (Issue #180)
+* **API Provider:** `api.eia.gov/v2/petroleum/` (100% Free Open Data API)
+* **Function:** Expands direct EIA weekly balance ingestion to include motor gasoline product supplied (`/petroleum/cons/wpsup/` implied demand proxy), refiner net finished gasoline production by PADD (`/petroleum/pnp/pnp/`), and inter-PADD pipeline movement volumes.
+
+---
+
+## 19. USACE Lock Performance Monitoring System (LPMS) Connector
+* **Module:** `src/usace_locks.py` (`USACELockConnector`) & `src/feature_engineering.py` (Issue #181)
+* **API Provider:** `iwr.usace.army.mil` (100% Free Public Web Service)
+* **Function:** Monitors commercial barge navigation queues and delay hours at Markland Lock (Ohio River mile 531.5) and McAlpine Lock (Ohio River mile 606.8) affecting Cincinnati regional petroleum barge delivery, emitting `usace_ohio_river_lock_delay_hours` and `usace_cincinnati_barge_bottleneck_index`.

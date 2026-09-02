@@ -5,8 +5,8 @@ The Midgley forecasting system operates an ensemble of 8 specialized, loosely co
 ---
 
 ## 1. Event, Weather & Social Media Extraction Agent
-* **Modules:** `src/event_analyzer.py`, `src/finlight_feed.py`, `src/noaa_weather.py`, `src/geopolitical_feeds.py`, `src/executive_social_feed.py`, `src/alternative_data_feeds.py`
-* **Primary Role:** Converts raw, unstructured financial headlines, NOAA weather alerts, maritime chokepoints, executive social media posts, options volatility (Cboe OVX), and drilling rig counts into structured numerical impact vectors.
+* **Modules:** `src/event_analyzer.py`, `src/finlight_feed.py`, `src/noaa_weather.py`, `src/nhc_hurricane.py`, `src/bsee_shutins.py`, `src/usace_locks.py`, `src/geopolitical_feeds.py`, `src/executive_social_feed.py`, `src/alternative_data_feeds.py`
+* **Primary Role:** Converts raw, unstructured financial headlines, NOAA weather alerts, NOAA NHC Hurricane advisories, BSEE offshore Gulf platform shut-ins, EIA-930 hourly grid stress, expanded EIA weekly petroleum balance series, USACE LPMS Ohio River lock delays, maritime chokepoints, executive social media posts, options volatility (Cboe OVX), and drilling rig counts into structured numerical impact vectors.
 * **LLM Engine:** Google Gemini 2.5 Flash (`google-genai` SDK) with multi-provider failover (OpenAI `gpt-4o-mini` / Anthropic `claude-3-5-haiku`) and a 100% offline rule-based NLP lexicon fallback.
 * **Quota Safety Valve:** `src/finlight_feed.py` enforces a persistent 150 call/month safety cap ledger at `data/finlight_quota.json` (with a 10 call/day burst limit) out of the 250 free tier API allowance.
 * **Intraday Anomaly Gate:** Fast-path regex trigger gate evaluating headline shock intensity. Tripping threshold: **|overall_price_pressure| ≥ 0.40** or **supply_disruption ≥ 0.50**.
