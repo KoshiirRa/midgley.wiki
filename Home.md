@@ -89,7 +89,7 @@ Explore the topic guides below:
 
 1. [[Agent-Architecture]]: Technical specifications for all 8 system agents.
 2. [[Regional-Metro-Models]]: Calibration specs for Tulsa, Newark, Cincinnati, Greenville, Charlotte, and Oakland/Bay Area, plus guidance for adding new regional models.
-3. [[Data-Ingestion-and-APIs]]: `finlight.me` quota safety valve, `wxs.us` token-efficient NOAA ingestion, HMAC incoming webhook security, and alternative data feeds.
+3. [[Data-Ingestion-and-APIs]]: `finlight.me` quota safety valve, `wxs.us` token-efficient NOAA ingestion, HMAC incoming webhook security, TokenTab LLM token accounting, and alternative data feeds.
 4. [[Scenario-Simulator]]: Counterfactual shock matrix for refinery outages, seismic quakes, maritime blockades, and executive social posts.
 5. [[MLOps-and-Continuous-Feedback]]: Out-of-time prediction logging, backfilling actuals, automated Saturday cloud review, issue evaluation, catalog & arXiv scrapers.
 6. [[Project-History-and-Roadmap]]: Evolution from v1.0 to v1.4 Finlight-LLM, major milestones, and future development roadmap.

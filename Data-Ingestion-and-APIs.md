@@ -185,3 +185,20 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
   2. **Tier 2 (State & PADD Fallback):** Resolves state postal code and PADD region, routing 5-day forecast through the nearest calibrated PADD model (e.g. CA ZIPs $ightarrow$ `Oakland_CA` CARB model; NY/NJ/PA $ightarrow$ `Newark_DE` PADD 1B) and applying state fuel excise tax burdens.
   3. **Tier 3 (Live Station Ingestion):** Queries GasBuddy GraphQL API by ZIP code (`fetch_gasbuddy_prices_by_zip`) for local station prices.
   4. **Tier 4 (Resolution Metadata & Telemetry):** Injects explicit `zip_code_resolution` dictionary into API responses and logs unmapped lookups to `data/unmapped_zip_telemetry.json`.
+
+
+---
+
+## 7. TokenTab Local LLM Token Accounting & Provider Cost Ledger (Issue #189)
+* **Module:** `src/tokentab_accounting.py`
+* **Purpose:** Itemized local cost auditing and token accounting for LLM extraction and news feed calls.
+* **Rate Cards (USD per 1M Tokens):**
+  - **Gemini 2.5 Flash:** $0.075 input / $0.300 output
+  - **OpenAI GPT-4o-mini:** $0.150 input / $0.600 output
+  - **Anthropic Claude-3.5-Haiku:** $0.800 input / $4.000 output
+  - **Finlight REST API:** $0.000 (Free Tier call tracking)
+  - **Offline Lexicon:** $0.000 / 0 tokens
+* **Persistent Ledger:** Appends atomic JSON records to `data/token_usage_ledger.json`.
+* **Budget Safety Warnings:** Evaluates cumulative monthly spend vs. `$10.00` budget cap and daily token count vs. `100,000` token safety threshold, returning warning/critical alerts.
+* **REST API Endpoint (`GET /api/v1/system/token-costs`):** Exposes total tokens, provider cost breakdowns, daily trends, and active budget warning alerts.
+* **Telemetry Dashboard Integration:** Embeds LLM expenditure and budget warning cards on `docs/telemetry.html`.
