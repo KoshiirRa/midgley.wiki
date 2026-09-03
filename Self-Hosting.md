@@ -478,12 +478,23 @@ LOCALE_PRICE_KEYS["chicago"] = "Chicago_IL"
 LOCALE_RUNNERS["chicago"] = run_chicago_pipeline
 ```
 
-### Step 6: Connect UI Presentation & Visual Cards (`src/dashboard_generator.py`)
+### Step 6: Register Webhook Locale Routing & Infrastructure Keywords (`src/intraday_event_monitor.py`)
+Update `resolve_target_locales()` and `TRIGGER_KEYWORDS` in `src/intraday_event_monitor.py` to register the new region's name, primary refining hubs, pipelines, and logistics keywords:
+```python
+# Add regional trigger keywords to TRIGGER_KEYWORDS
+TRIGGER_KEYWORDS.extend(["chicago", "whiting refinery", "joliet refinery", "miso grid"])
+
+# In resolve_target_locales(headline: str):
+if any(k in text for k in ["chicago", "whiting refinery", "joliet refinery", "illinois"]):
+    targets.add("Chicago")
+```
+
+### Step 7: Connect UI Presentation & Visual Cards (`src/dashboard_generator.py`)
 1. Add `CHICAGO_PATH = os.path.join(DOCS_DIR, "chicago.html")` and `build_chicago_html()` in `src/dashboard_generator.py`.
 2. Ensure `render_regional_driver_cards_html('chicago_il')` is invoked in the template to render standardized visual cards automatically from `data/regional_metadata/chicago_il.json`.
 3. Add the navigation link to the **Metro Areas** dropdown menu in `get_nav_header()`.
 
-### Step 7: Connect MLOps Prediction Tracker & Backfilling (`src/prediction_logger.py`)
+### Step 8: Connect MLOps Prediction Tracker & Backfilling (`src/prediction_logger.py`)
 Update `src/prediction_logger.py` to include `"Chicago_IL"` in target price columns and historical test-split backfilling (`backfill_new_region_history`).
 
 ---

@@ -125,6 +125,7 @@ Whenever a new regional metro model or locale subpackage is introduced to the co
 3. **Refinery & Logistic Factors:** Incorporate local refinery capacity, pipeline supply lines, or marine shipping bottlenecks.
 4. **Local Hazard Alerts:** Map NOAA weather zipcodes (`wxs.us`) or regional risk vectors (flooding, seismic, ice, power grid).
 5. **Wiki Documentation Update (Mandatory):** Immediately update this page (`Regional-Metro-Models.md`) with the new locale's complete calibration specifications, margin equation, and shock sensitivities.
+6. **Webhook Locale Routing Registration:** Update `resolve_target_locales()` and `TRIGGER_KEYWORDS` in `src/intraday_event_monitor.py` to register the new region's name, primary refining hubs, pipelines, and logistics keywords so Strategy 4 incoming webhooks route relevant breaking news alerts directly to the new regional calibration agent (see [[Incoming-Webhook-Formatting-Guide]]).
 
 
 ---
@@ -136,3 +137,4 @@ As of **v0.3.3**, regional driver metadata, refining logistics, tax structures, 
 When adding a new regional metro calibration agent:
 1. Create a JSON metadata profile in `data/regional_metadata/<new_region>.json` following the schema defined in `src/regional_metadata.py`.
 2. Import `render_regional_driver_cards_html` from `src.regional_metadata` inside `src/dashboard_generator.py` and bind `{{REGIONAL_CARDS}}` in the locale template.
+3. Register the region's keywords in `src/intraday_event_monitor.py` for Strategy 4 incoming webhook target locale resolution.

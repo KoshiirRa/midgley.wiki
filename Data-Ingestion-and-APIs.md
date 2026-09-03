@@ -25,20 +25,15 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 
 ---
 
-## 3. Incoming Intraday Webhook Gateway
+## 3. Incoming Intraday Webhook Gateway & Payload Transformers (Issue #78)
 * **Module:** `src/api_server.py` (`POST /api/v1/events/webhook`) & `src/intraday_event_monitor.py`
-* **Purpose:** Allows external automation platforms (Zapier, IFTTT, RSS monitors) to push real-time event alerts directly into Midgley.
+* **Purpose:** Enables external automation platforms (Zapier, IFTTT, TradingView, Google Alerts) to push real-time event alerts directly into Midgley.
+* **Automatic Payload Transformers:** Accepts flexible JSON payload fields (`headline` $\leftarrow$ `title` / `text` / `summary` / `tweet_content` & `url` $\leftarrow$ `link` / `article_url`).
+* **Locale Target Routing Matrix:** Automatically scans incoming headlines via `resolve_target_locales()` to route anomaly revisions directly to affected regional metro agents (`Tulsa`, `Newark`, `Cincinnati`, `Greenville`, `Charlotte`, `Oakland`, `Port_St_Lucie`, `National`).
 * **HMAC Security Validation:**
   - Enforces HMAC-SHA256 signature verification via the `X-Midgley-Signature` header whenever `MIDGLEY_WEBHOOK_SECRET` is set in the environment.
   - Unauthorized or tampered requests are rejected immediately with HTTP 401.
-* **Payload Schema:**
-  ```json
-  {
-    "headline": "OPEC+ announces surprise production cut of 500k bpd",
-    "url": "https://example.com/article",
-    "source": "Google Alerts"
-  }
-  ```
+* **Documentation & Recipes:** For complete formatting instructions, payload alias matrices, and provider setup recipes, see [[Incoming-Webhook-Formatting-Guide]].
 
 ---
 
