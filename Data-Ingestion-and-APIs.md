@@ -18,7 +18,7 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 ## 2. NOAA Weather Ingestion via Lightweight `wxs.us`
 * **Module:** `src/noaa_weather.py`
 * **Provider:** Lightweight terminal REST API (`t.wxs.us/location?format=json`) querying NWS alerts and SPC (Storm Prediction Center) convective outlooks.
-* **Zipcode Targets:** `74101` (Tulsa), `19711` (Newark), `45202` (Cincinnati), `27834` (Greenville), `28202` (Charlotte), `94612` (Oakland).
+* **Zipcode Targets:** `74101` (Tulsa), `19711` (Newark), `45202` (Cincinnati), `27834` (Greenville), `28202` (Charlotte), `34952` (Port St. Lucie), `94612` (Oakland).
 * **Token Efficiency:** Achieves **90%–95% token savings** by pre-filtering raw text bulletins into ~150–300 tokens.
 * **0-Token SPC Risk Mapping:** Maps categorical convective risks deterministically in Python without requiring LLM tokens:
   - `HIGH`: 1.0 | `MDT`: 0.8 | `ENH`: 0.6 | `SLGT`: 0.4 | `MRGL`: 0.2 | `NONE`: 0.0

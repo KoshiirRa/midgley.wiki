@@ -17,9 +17,12 @@ The table below details the calibrated price impact across modeled regions under
 | **Red Sea / Suez Canal Maritime Rerouting Crisis** | National Wholesale RBOB | +$0.201/gal | +5.32% |
 | **West Tulsa HF Sinclair Refinery EF-3 Tornado Shock** | Tulsa, OK | +$0.173/gal | +4.58% |
 | **Cushing Keystone Pipeline Supply Spill** | Tulsa / National Wholesale | +$0.173/gal | +4.58% |
+| **Port Everglades Terminal Deluge & Rack Halt** | Port St. Lucie | +$0.175/gal | +4.58% |
+| **Category 3 Atlantic Hurricane Landfall & Port Closure** | Port St. Lucie | +$0.175/gal | +4.58% |
 | **Marathon Catlettsburg KY Refinery Unplanned Outage** | Cincinnati Tri-State | +$0.165/gal | +4.78% |
 | **NOAA PTWC Pacific Tsunami Berth Closure** | Oakland / West Coast | +$0.165/gal | +3.33% |
 | **Lower Mississippi & Ohio River Low-Water Barge Bottleneck** | Cincinnati / Midwest | +$0.145/gal | +4.20% |
+| **Straits of Florida Tanker Transit Bottleneck** | Port St. Lucie | +$0.110/gal | +2.88% |
 | **Strait of Hormuz Tanker Blockade (21M bpd flow)** | National Wholesale RBOB | +$0.109/gal | +2.88% |
 | **C&D Canal Detour Event (300 nm Marine Detour)** | Newark, DE | +$0.097/gal | +2.90% |
 

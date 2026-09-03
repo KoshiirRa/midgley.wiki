@@ -2,7 +2,7 @@
 
 Welcome to the official **Midgley Framework Wiki**. 
 
-Midgley is an **LLM Multi-Agent Time-Series Forecasting Engine** designed to predict wholesale national RBOB gasoline futures and localized metro pump prices across 6 major US metropolitan markets by fusing unstructured financial news, NOAA weather alerts, maritime chokepoints, executive social media, alternative physical volatility indicators, and local refining dynamics into quantitative estimators.
+Midgley is an **LLM Multi-Agent Time-Series Forecasting Engine** designed to predict wholesale national RBOB gasoline futures and localized metro pump prices across 7 major US regional metro markets by fusing unstructured financial news, NOAA weather alerts, maritime chokepoints, executive social media, alternative physical volatility indicators, and local refining dynamics into quantitative estimators.
 
 ---
 
@@ -52,7 +52,7 @@ Midgley is an **LLM Multi-Agent Time-Series Forecasting Engine** designed to pre
                ┌─────────────────────────────────────────────────────────────┐                   │
                │         4. LOCALIZED METRO AREA CALIBRATION AGENTS          │                   │
                │  • Tulsa  • Newark  • Cincinnati  • Greenville              │                   │
-               │  • Charlotte  • Oakland / SF Bay Area                       │                   │
+               │  • Charlotte  • Port St. Lucie  • Oakland / SF Bay Area     │                   │
                └──────────────────────────────┬──────────────────────────────┘                   │
                                               │ Localized Metro Forecasts                        │
                                               ▼                                                  │

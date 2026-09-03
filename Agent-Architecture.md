@@ -54,6 +54,7 @@ $$
   - `src/locations/cincinnati/`: Cincinnati, OH / Northern KY ($3.45/gal base), Ohio ($0.385) vs Kentucky ($0.260) tax gap ($0.125/gal gap), Marathon Catlettsburg Refinery (291,000 bpd), Mississippi River barge low-water bottlenecks.
   - `src/locations/greenville/`: Greenville, NC ($3.25/gal base), Colonial Pipeline Line 1/2 Selma/Apex breakout hubs, NC fuel tax ($0.404/gal), Tar River flooding alerts.
   - `src/locations/charlotte/`: Charlotte, NC ($3.28/gal base), Colonial Paw Creek Petroleum Hub, NC vs SC ($0.288) tax gap ($0.116/gal gap), Catawba River winter ice alerts.
+  - `src/locations/port_st_lucie/`: Port St. Lucie, FL ($3.38/gal base), Port Everglades & Port Canaveral waterborne marine barge offloading (0 refineries / 0 pipelines in South FL), FL state/local tax ($0.384/gal), NOAA St. Lucie County hurricane & marine deluge alerts (FLZ147).
   - `src/locations/oakland/`: Oakland ($4.95/gal base) & SF Bay Area ($5.05/gal base), PADD 5 West Coast benchmark ($0.953/gal state tax/CARB burden), Chevron Richmond Refinery (245,000 bpd), Hayward Fault seismic risks, PG&E PSPS power shutoff blackout risks.
 
 ---

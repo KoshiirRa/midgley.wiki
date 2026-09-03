@@ -83,7 +83,22 @@ $$
 
 ---
 
-### 6. Oakland & SF Bay Area Model (`src/locations/oakland/`)
+### 6. Port St. Lucie Metro Model (`src/locations/port_st_lucie/`)
+* **PADD Region:** PADD 1C (Lower Atlantic / Treasure Coast)
+* **Supply Chain Infrastructure:** 100% reliant on waterborne marine tank barges offloading at Port Everglades (Fort Lauderdale) & Port Canaveral (Cape Canaveral) (0 crude oil refineries and 0 interstate refined product pipelines entering South Florida).
+* **Tank-Truck Corridors:** I-95 & Florida's Turnpike tank-truck freight movements.
+* **Calibration Equation:**
+
+$$
+P_{\text{Port St. Lucie Retail}} = P_{\text{Wholesale RBOB}} + \text{Dynamic Rack Margin} + T_{\text{FL Tax}} + \Delta P_{\text{Marine Waterborne}}
+$$
+
+* **State & Local Option Tax Burden:** Florida State Motor Fuel Tax + St. Lucie County local option tax ($0.384/gal state/local; $0.568/gal total with $0.184/gal federal tax).
+* **Local Hazard Shocks:** Port Everglades deluge/flooding rack halts, Category 3+ Atlantic hurricane landfalls & port closures, Straits of Florida marine tanker transit bottlenecks (NOAA FLZ147 / Zip 34952).
+
+---
+
+### 7. Oakland & SF Bay Area Model (`src/locations/oakland/`)
 * **PADD Region:** PADD 5 (West Coast / High-Cost Benchmark)
 * **Calibration Equation:**
 
@@ -116,7 +131,7 @@ Whenever a new regional metro model or locale subpackage is introduced to the co
 
 ## 🏗️ Decoupled Regional Driver Metadata Architecture (Issue #35)
 
-As of **v0.3.3**, regional driver metadata, refining logistics, tax structures, delivery hub dynamics, and shock scenarios are decoupled from HTML template strings into structured JSON profiles maintained under `data/regional_metadata/<region_id>.json` (e.g. `tulsa_ok.json`, `newark_de.json`, `cincinnati_oh.json`, `greenville_nc.json`, `charlotte_nc.json`, `oakland_ca.json`, `bayarea_ca.json`).
+As of **v0.3.3**, regional driver metadata, refining logistics, tax structures, delivery hub dynamics, and shock scenarios are decoupled from HTML template strings into structured JSON profiles maintained under `data/regional_metadata/<region_id>.json` (e.g. `tulsa_ok.json`, `newark_de.json`, `cincinnati_oh.json`, `greenville_nc.json`, `charlotte_nc.json`, `port_st_lucie_fl.json`, `oakland_ca.json`, `bayarea_ca.json`).
 
 When adding a new regional metro calibration agent:
 1. Create a JSON metadata profile in `data/regional_metadata/<new_region>.json` following the schema defined in `src/regional_metadata.py`.
