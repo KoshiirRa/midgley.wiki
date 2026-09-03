@@ -160,3 +160,12 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 * **Module:** `src/usace_locks.py` (`USACELockConnector`) & `src/feature_engineering.py` (Issue #181)
 * **API Provider:** `iwr.usace.army.mil` (100% Free Public Web Service)
 * **Function:** Monitors commercial barge navigation queues and delay hours at Markland Lock (Ohio River mile 531.5) and McAlpine Lock (Ohio River mile 606.8) affecting Cincinnati regional petroleum barge delivery, emitting `usace_ohio_river_lock_delay_hours` and `usace_cincinnati_barge_bottleneck_index`.
+
+---
+
+## 20. REST API Gateways & Endpoints (src/api_server.py)
+* **GET /api/v1/prices/live**: Live retail gas price lookup with 3-tier fallback chain.
+* **GET /api/v1/forecast/predict**: 5-day out-of-time quantitative price prediction with signed component-level feature attributions (eature_attributions) and natural language driver breakdown (driver_breakdown).
+* **GET /api/v1/forecast/scoreboard**: Continuous MLOps rolling model accuracy scoreboard returning 30/60/90-day MAE, RMSE, MAPE, Directional Hit Rate %, Naive Persistence Baseline MAE, and Model MAE Uplift % vs. ground-truth market actuals.
+* **GET /api/v1/combined**: Reconciled current pump price, target forecast, dynamic rack margin, and key driver breakdown.
+* **POST /api/v1/forecast/simulate**: Counterfactual physical, weather, and geopolitical shock scenario simulator.
