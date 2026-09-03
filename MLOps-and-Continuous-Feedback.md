@@ -6,7 +6,8 @@ Midgley maintains persistent prediction tracking and automated model performance
 
 ## 1. MLOps Prediction Logging (src/prediction_logger.py)
 
-* **Out-of-Time Target Calculation:** Every daily run calculates a target evaluation date as un_date + 5 days (e.g. run date 2026-08-24 -> target date 2026-08-29).
+* **Out-of-Time Target Calculation:** Every daily run calculates a target evaluation date as 
+un_date + 5 days (e.g. run date 2026-08-24 -> target date 2026-08-29).
 * **Persistent Ledger (data/prediction_history.csv):** Stores timestamped out-of-time forecasts across all 8 modeled national and metro regions.
 * **Ground-Truth Backfilling:** As target dates mature, ackfill_actual_prices_and_evaluate() queries live market settlement prices from yfinance and fills in actual market prices alongside recorded predictions.
 
@@ -20,6 +21,18 @@ Midgley maintains persistent prediction tracking and automated model performance
   - **Model MAE Uplift (%)**: $\text{Uplift}_{\text{MAE}} = \frac{\text{MAE}_{\text{naive}} - \text{MAE}_{\text{model}}}{\text{MAE}_{\text{naive}}} \times 100$.
 * **REST API Endpoint:** GET /api/v1/forecast/scoreboard?locale=...&window=30
 * **Public Dashboard Integration:** Interactive KPI Cards, Regional Accuracy Matrix, and Recent Completed Forecast Ledger embedded in docs/index.html.
+
+
+### 1.2 Cloud Relational Database Synchronization (sync_predictions_to_cloud(), Issue #82)
+* **Supported Cloud Relational Backends**:
+  - **Turso Edge SQLite**: HTTPS `/v2/pipeline` REST JSON payloads via `TURSO_DATABASE_URL` & `TURSO_AUTH_TOKEN`.
+  - **Cloudflare D1 Edge Workers**: HTTPS REST payloads via `CLOUDFLARE_CACHE_URL` / `workers/cache_worker.ts`.
+  - **Neon Serverless Postgres**: HTTP / Postgres connection URL support (`NEON_DATABASE_URL` / `POSTGRES_URL`).
+* **Automated Table Schema Management**: Automatically executes `CREATE TABLE IF NOT EXISTS prediction_history (...)` DDL statements and record upserts.
+* **100% Offline Fallback**: Operates defensively in background try/except blocks so local CSV logging (`data/prediction_history.csv`) remains fully functional with zero downtime when offline or when cloud credentials are empty.
+* **REST API Status & Manual Sync Endpoints**:
+  - `POST /api/v1/forecast/cloud-sync`: Manually triggers out-of-time prediction history cloud synchronization.
+  - `GET /api/v1/forecast/cloud-status`: Returns active cloud database sync providers, primary store, fallback store, and total local record counts.
 
 ---
 

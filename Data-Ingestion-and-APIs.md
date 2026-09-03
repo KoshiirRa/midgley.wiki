@@ -165,7 +165,12 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 
 ## 20. REST API Gateways & Endpoints (src/api_server.py)
 * **GET /api/v1/prices/live**: Live retail gas price lookup with 3-tier fallback chain.
-* **GET /api/v1/forecast/predict**: 5-day out-of-time quantitative price prediction with signed component-level feature attributions (eature_attributions) and natural language driver breakdown (driver_breakdown).
+* **GET /api/v1/forecast/predict**: 5-day out-of-time quantitative price prediction with signed component-level feature attributions (`feature_attributions`) and natural language driver breakdown (`driver_breakdown`).
 * **GET /api/v1/forecast/scoreboard**: Continuous MLOps rolling model accuracy scoreboard returning 30/60/90-day MAE, RMSE, MAPE, Directional Hit Rate %, Naive Persistence Baseline MAE, and Model MAE Uplift % vs. ground-truth market actuals.
 * **GET /api/v1/combined**: Reconciled current pump price, target forecast, dynamic rack margin, and key driver breakdown.
+* **GET /api/v1/locales**: Dynamic discovery of all supported locale codes (`tulsa`, `newark`, `cincinnati`, `greenville`, `charlotte`, `oakland`, `port_st_lucie`, `bayarea`, `national`), `region_id`, PADD region, statutory fuel tax burdens, refining hub logistics, and metadata profiles loaded via `src/regional_metadata.py` (Issue #48).
+* **POST /api/v1/forecast/batch**: Multi-region batch forecast API accepting JSON requests (`{"locales": ["tulsa", "oakland", "cincinnati"], "days": 5}`) and returning combined forecasts in a single HTTP response (Issue #48).
+* **POST /api/v1/combined/batch**: Multi-region batch combined API accepting JSON requests (`{"locales": ["tulsa", "newark", "port_st_lucie"]}`) and returning combined live pump prices, forecasts, feature attributions, and provenance metadata (Issue #48).
+* **POST /api/v1/forecast/cloud-sync**: Triggers out-of-time prediction history synchronization to cloud relational databases (Turso Edge SQLite, Cloudflare D1 Edge Workers, Neon Postgres) (Issue #82).
+* **GET /api/v1/forecast/cloud-status**: Returns active cloud prediction database providers, local CSV fallback state, and total record counts (Issue #82).
 * **POST /api/v1/forecast/simulate**: Counterfactual physical, weather, and geopolitical shock scenario simulator.
