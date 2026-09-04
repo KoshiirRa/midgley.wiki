@@ -9,7 +9,7 @@ The Midgley forecasting system operates an ensemble of 8 specialized, loosely co
 * **Primary Role:** Converts raw, unstructured financial headlines, NOAA weather alerts, NOAA NHC Hurricane advisories, BSEE offshore Gulf platform shut-ins, EIA-930 hourly grid stress, expanded EIA weekly petroleum balance series, USACE LPMS Ohio River lock delays, maritime chokepoints, executive social media posts, options volatility (Cboe OVX), and drilling rig counts into structured numerical impact vectors.
 * **LLM Engine:** Google Gemini 2.5 Flash (`google-genai` SDK) with multi-provider failover (OpenAI `gpt-4o-mini` / Anthropic `claude-3-5-haiku`) and a 100% offline rule-based NLP lexicon fallback.
 * **Quota Safety Valve:** `src/finlight_feed.py` enforces a persistent 150 call/month safety cap ledger at `data/finlight_quota.json` (with a 10 call/day burst limit) out of the 250 free tier API allowance.
-* **Intraday Anomaly Gate:** Fast-path regex trigger gate evaluating headline shock intensity. Tripping threshold: **|overall_price_pressure| ≥ 0.40** or **supply_disruption ≥ 0.50**.
+* **Intraday Anomaly Gate & Cloudflare Queues Buffer:** Fast-path regex trigger gate evaluating headline shock intensity (**|overall_price_pressure| ≥ 0.40** or **supply_disruption ≥ 0.50**). Integrated with Cloudflare Queues (`intraday-event-queue` producer/consumer with DLQ `intraday-event-dlq` - Issue #194) to buffer high-frequency headline bursts and incoming webhooks asynchronously before origin execution.
 * **NOAA Weather & `wxs.us` Integration:** Ingests lightweight terminal endpoints from `t.wxs.us` to achieve 90%–95% token savings and 0-token deterministic SPC convective risk mapping (High: 1.0, Moderate: 0.8, Enhanced: 0.6, Slight: 0.4, Marginal: 0.2).
 
 ---

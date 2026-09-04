@@ -215,3 +215,12 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
   - **Method B (Admin REST API - `/api/v1/admin/keys`):** Programmatic key management endpoints (`POST`, `GET`, `DELETE`) protected by `MIDGLEY_ADMIN_SECRET` environment variable (`X-Admin-Secret` header).
 * **Cloudflare D1 Decoupled Edge Architecture:** Edge workers (`workers/cache_worker.ts`) bind directly to Cloudflare D1 (`midgley-cache-d1`) for edge key/cache verification without relying on calls to home infrastructure.
 
+---
+
+## 23. Cloudflare Queues Edge Event Buffer & Batch Consumer Endpoint (Issue #194)
+* **Module:** `workers/intraday_monitor_worker.ts`, `wrangler.toml`, `src/api_server.py`
+* **Function:** Asynchronous edge message queue buffering high-frequency headline anomaly detections and incoming webhooks to prevent payload loss during market shocks.
+* **Producer & Consumer Bindings:** `INTRADAY_QUEUE` producer (`intraday-event-queue`) and `intraday-event-dlq` dead-letter queue with exponential backoff retry policy (`max_retries = 3`).
+* **Batch Ingestion REST Endpoint:** `POST /api/v1/events/queue-consumer` accepts batch queued event items, performing HMAC-SHA256 signature verification, edge cache deduplication check, fast-path anomaly scoring, and regional forecast updates.
+* **Free Tier Inclusion:** Runs on Workers Free plan (10,000 free operations/day, 24h message retention).
+
