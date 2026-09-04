@@ -197,3 +197,21 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 * **Budget Safety Warnings:** Evaluates cumulative monthly spend vs. `$10.00` budget cap and daily token count vs. `100,000` token safety threshold, returning warning/critical alerts.
 * **REST API Endpoint (`GET /api/v1/system/token-costs`):** Exposes total tokens, provider cost breakdowns, daily trends, and active budget warning alerts.
 * **Telemetry Dashboard Integration:** Embeds LLM expenditure and budget warning cards on `docs/telemetry.html`.
+
+---
+
+## 22. User Authentication, Tiered Access Control & Dual Provisioning Framework (Issue #40)
+* **Module:** `src/key_manager.py`, `scripts/manage_keys.py`, `src/api_server.py` (Issue #40 & #196)
+* **Function:** Restricts REST API endpoints (`/api/v1/prices/*`, `/api/v1/forecast/*`, `/api/v1/combined`, `/api/v1/forecast/simulate`) and MCP transport (`/mcp/sse`, `/mcp/messages`) to authenticated users with salted PBKDF2 SHA-256 token hashing and 30 RPM sliding-window rate limiting.
+* **Authentication Headers:**
+  - `X-API-Key: mg_prod_...`
+  - `Authorization: Bearer mg_prod_...`
+  - `?api_key=mg_prod_...` (query parameter for SSE/browser connections)
+* **Key Access Tiers:**
+  - 👑 **`privileged` tier:** Unlocks full multi-agent LLM inference (Google Gemini 2.5 Flash event analysis, full Stacking Ensemble, and counterfactual shock simulations).
+  - 🛡️ **`basic` tier:** Automatically routes event scoring to zero-cost fallback providers (Tier 3 Rule-Based Lexicon, SPC weather mapping, cached news vectors, standard linear Ridge baseline) to conserve Gemini tokens and Finlight API quotas (Issue #196).
+* **Dual Provisioning Architecture:**
+  - **Method A (CLI Utility - `scripts/manage_keys.py`):** Admin CLI tool supporting `create`, `list`, `revoke`, and `verify` commands directly on the server host.
+  - **Method B (Admin REST API - `/api/v1/admin/keys`):** Programmatic key management endpoints (`POST`, `GET`, `DELETE`) protected by `MIDGLEY_ADMIN_SECRET` environment variable (`X-Admin-Secret` header).
+* **Cloudflare D1 Decoupled Edge Architecture:** Edge workers (`workers/cache_worker.ts`) bind directly to Cloudflare D1 (`midgley-cache-d1`) for edge key/cache verification without relying on calls to home infrastructure.
+
