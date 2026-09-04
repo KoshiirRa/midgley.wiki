@@ -110,12 +110,18 @@ This page details the evolution of the **Midgley** forecasting engine from its i
 * **Point-in-Time Feature Matrix Integrity (Issue #175):** Added locale-specific weather hub routing and eliminated current-snapshot scalar broadcasting across historical training rows in `src/feature_engineering.py`.
 * **CI Workflow Deployment Safeguards (Issue #176):** Removed `continue-on-error: true` from Cloudflare Worker deploy step in `.github/workflows/deploy_cloudflare_worker.yml`.
 
-### Phase 7: System Release v0.3.5 — Sprint 2 Zero-Cost Physical Research Suite (#177–#181 - Current)
+### Phase 7: System Release v0.3.5 — Sprint 2 Zero-Cost Physical Research Suite (#177–#181)
 * **NOAA NHC Tropical Cyclone Advisories (Issue #177):** Built `NHCHurricaneConnector` (`src/nhc_hurricane.py`) for tropical cyclone advisories and Gulf Coast refinery threat scoring.
 * **BSEE Offshore Gulf Production Shut-Ins (Issue #178):** Built `BSEEShutInConnector` (`src/bsee_shutins.py`) for offshore Gulf platform evacuation percentages.
 * **EIA-930 Hourly Electric Grid Stress Monitor (Issue #179):** Built `EIA930GridMonitorConnector` (`src/data_ingestion.py`) for ERCOT, MISO, PJM, and CAISO grid stress near refining hubs.
 * **Expanded EIA Weekly Petroleum Balance (Issue #180):** Expanded `EIADataConnector` (`src/data_ingestion.py`) for product supplied, net production, and inter-PADD pipeline movements.
 * **USACE LPMS Ohio River Lock Delays (Issue #181):** Built `USACELockConnector` (`src/usace_locks.py`) for Markland & McAlpine lock queues and delay hours for Cincinnati regional logistics.
+
+### Phase 8: System Release v0.4.0 — Visual Math, Prometheus Metrics & Zero-Cost Cloud Archiving (#52, #107, #197 - Current)
+* **CodeCogs Visual LaTeX Math UI & Markdown Fallbacks (Issue #52):** Embedded `codecogs_url()` SVG image URLs (`https://latex.codecogs.com/svg.latex?...`) alongside raw LaTeX notation in `docs/technical_breakdown.md` for visual equation rendering across Markdown previews, RSS feeds, and mobile devices.
+* **System Telemetry Prometheus Metrics Exporter (Issue #107):** Exposed `/metrics` and `/api/v1/metrics` in Prometheus text exposition format, tracking TokenTab token consumption, IPASIS security check/block metrics, 3-tier cache hit rates, request counters, and API quota remaining ratios for Grafana observability dashboards.
+* **Zero-Cost Internet Archive Wayback Machine Cloud Archiving (Issue #197):** Built `src/wayback_archiver.py` submitting breaking energy news, OPEC bulletins, and refinery outage URLs to the Internet Archive Save API (`https://web.archive.org/save/{url}`), attaching permanent `archive_url` strings to event results in `data/intraday_events.json` and system logs.
+
 
 ## 🎯 Future Development & Long-Term Roadmap
 

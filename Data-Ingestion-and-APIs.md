@@ -224,10 +224,9 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 
 ---
 
-## 23. Cloudflare Queues Edge Event Buffer & Batch Consumer Endpoint (Issue #194)
-* **Module:** `workers/intraday_monitor_worker.ts`, `wrangler.toml`, `src/api_server.py`
-* **Function:** Asynchronous edge message queue buffering high-frequency headline anomaly detections and incoming webhooks to prevent payload loss during market shocks.
-* **Producer & Consumer Bindings:** `INTRADAY_QUEUE` producer (`intraday-event-queue`) and `intraday-event-dlq` dead-letter queue with exponential backoff retry policy (`max_retries = 3`).
-* **Batch Ingestion REST Endpoint:** `POST /api/v1/events/queue-consumer` accepts batch queued event items, performing HMAC-SHA256 signature verification, edge cache deduplication check, fast-path anomaly scoring, and regional forecast updates.
-* **Free Tier Inclusion:** Runs on Workers Free plan (10,000 free operations/day, 24h message retention).
+## 24. Zero-Cost Wayback Machine Archiver & Prometheus Telemetry Exporter (Issues #107 & #197)
+* **Modules:** `src/wayback_archiver.py`, `src/telemetry.py`, `src/api_server.py`
+* **Wayback Machine Archiver (`src/wayback_archiver.py`):** Automatically submits breaking energy news, OPEC bulletins, and refinery outage URLs to the Internet Archive Save API (`https://web.archive.org/save/{url}`). Stores permanent `archive_url` strings in `data/intraday_events.json` and deduplicates submissions via `data/wayback_archive_cache.json`.
+* **Prometheus Metrics Gateway (`GET /api/v1/metrics` & `GET /metrics`):** Exposes operational telemetry, TokenTab consumption, IPASIS security check/block metrics, 3-tier cache hit rates, request counters, and API quota remaining ratios in Prometheus exposition text format for Grafana dashboards.
+
 
