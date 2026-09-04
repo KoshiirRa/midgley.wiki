@@ -100,6 +100,13 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 
 ---
 
+## 12. Zero-Cost Provider & Basic Tier Telemetry Gateway (Issue #196)
+* **Module:** `src/fallback_telemetry.py` & `src/api_server.py` (`GET /api/v1/telemetry/fallback-status`)
+* **Function:** Logs zero-cost provider routing (`ZeroCostProviderHook`), basic tier API key routing counts, provider distribution (`lexicon`, `kaggle_llm_hook`, `spc_weather`), and estimated LLM token/dollar cost savings in `data/fallback_telemetry.json`.
+* **REST API Endpoint:** `GET /api/v1/telemetry/fallback-status` — Returns live telemetry summary JSON for dashboard consumption.
+
+---
+
 ## 12. 3-2-1 Refining Crack Spread Feature Engine
 * **Module:** `src/data_ingestion.py` (`HO=F` NYMEX Heating Oil futures) & `src/feature_engineering.py` (Issue #169)
 * **Formula:** $\text{Crack}_{321} (\$/\text{bbl}) = \frac{2 \times (P_{\text{RBOB}} \times 42) + 1 \times (P_{\text{HO}} \times 42) - 3 \times P_{\text{WTI}}}{3}$
