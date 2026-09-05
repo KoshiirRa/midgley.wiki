@@ -46,7 +46,10 @@ $$
 
 ---
 
-## 4. Localized Metro Area Calibration Agents
+## 4. Localized Metro Area Calibration Agents & GeoPandas Spatial Engine
+* **Module Directory:** src/locations/ & src/spatial_refinery.py (Issue #95)
+* **Primary Role:** Adjust base national wholesale RBOB forecasts to local retail pump pricing, regional rack margins, refinery dynamics, delivery hub logistics, state fuel tax differentials, and local weather/infrastructure alerts using GeoPandas spatial distance buffering.
+* **GeoPandas Spatial Distance Buffering Engine (src/spatial_refinery.py):** Calculates spatial distance-decay factors (d) = \exp(-d / 150.0)$, multi-ring Web Mercator buffer polygons (25mi, 50mi, 100mi, 250mi, 500mi), capacity-scaled shock propagation factors, and spherical Haversine fallback.
 * **Module Directory:** `src/locations/`
 * **Primary Role:** Adjust base national wholesale RBOB forecasts to local retail pump pricing, regional rack margins, refinery dynamics, delivery hub logistics, state fuel tax differentials, and local weather/infrastructure alerts.
 * **Locales Supported:**

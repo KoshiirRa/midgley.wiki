@@ -138,3 +138,22 @@ When adding a new regional metro calibration agent:
 1. Create a JSON metadata profile in `data/regional_metadata/<new_region>.json` following the schema defined in `src/regional_metadata.py`.
 2. Import `render_regional_driver_cards_html` from `src.regional_metadata` inside `src/dashboard_generator.py` and bind `{{REGIONAL_CARDS}}` in the locale template.
 3. Register the region's keywords in `src/intraday_event_monitor.py` for Strategy 4 incoming webhook target locale resolution.
+
+
+---
+
+## 🗺️ GeoPandas Spatial Distance-Decay & Refinery Buffering Engine (Issue #95)
+
+Midgley integrates **GeoPandas** (geopandas) and **Shapely** (shapely) in src/spatial_refinery.py to calculate spatial distance-decay factors from oil refineries, pipeline corridors, and petroleum marine terminals to regional retail gas station clusters.
+
+### Spatial Engine Features:
+- **WGS84 Point Indexing & Web Mercator Projection (EPSG:3857):** Maps 11 key refining assets (West Tulsa, PBF Delaware City, Marathon Catlettsburg, Chevron Richmond, Valero Benicia, Shell/PBF Martinez, Colonial Pipeline Selma/Paw Creek, Port Everglades, Port Canaveral, Wood River) and metro cluster centroids.
+- **Multi-Ring Spatial Buffer Polygons:** Generates buffer polygon rings (25mi, 50mi, 100mi, 250mi, 500mi) around refining infrastructure.
+- **Exponential Spatial Attenuation:** Computes exponential spatial decay weights:
+
+
+w(d) = \exp\left(-\frac{d}{150.0}\right)
+
+
+- **Refinery Outage Shock Propagation Multiplier ($\Delta P_{\text{shock}}$):** Scales localized price shock impact by refinery capacity ($	ext{bpd}$), outage severity, and spatial distance-decay weight (d)$.
+- **Spherical Haversine Fallback Engine:** Automatically falls back to mathematical Haversine calculations when GeoPandas is uninstalled in lightweight container environments.

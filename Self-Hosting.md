@@ -499,6 +499,38 @@ Update `src/prediction_logger.py` to include `"Chicago_IL"` in target price colu
 
 ---
 
+
+### Step 10: Register GeoPandas Spatial Refinery & Cluster Coordinates (`src/spatial_refinery.py`)
+To register custom refining hubs, pipeline junctions, or new metro cluster coordinates for spatial distance-decay buffering (Issue #95):
+1. Install spatial dependencies: `pip install geopandas>=0.14.0 shapely>=2.0.0`.
+2. Register the refinery/terminal WGS84 (`EPSG:4326`) coordinates and bpd capacity in `REFINERY_DATA` inside `src/spatial_refinery.py`:
+   ```python
+   REFINERY_DATA["Whiting_Refinery"] = {
+       "name": "bp Whiting Refinery",
+       "lat": 41.6811,
+       "lon": -87.4947,
+       "capacity_bpd": 435000,
+       "padd": "PADD 2",
+       "primary_locales": ["Chicago_IL"]
+   }
+   ```
+3. Register the metro cluster centroid in `METRO_CLUSTER_DATA` inside `src/spatial_refinery.py`:
+   ```python
+   METRO_CLUSTER_DATA["Chicago_IL"] = {
+       "name": "Chicago Metro, IL",
+       "lat": 41.8781,
+       "lon": -87.6298,
+       "zip": "60601"
+   }
+   ```
+4. Verify spatial buffering and distance decay calculation:
+   ```python
+   from src.spatial_refinery import get_metro_spatial_refinery_summary
+   summary = get_metro_spatial_refinery_summary("Chicago_IL")
+   ```
+
+---
+
 ## 9. Verification, Health Checks & Diagnostics
 
 To verify your self-hosted Midgley deployment or newly added metro region:
