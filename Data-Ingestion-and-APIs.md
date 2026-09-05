@@ -229,4 +229,12 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 * **Wayback Machine Archiver (`src/wayback_archiver.py`):** Automatically submits breaking energy news, OPEC bulletins, and refinery outage URLs to the Internet Archive Save API (`https://web.archive.org/save/{url}`). Stores permanent `archive_url` strings in `data/intraday_events.json` and deduplicates submissions via `data/wayback_archive_cache.json`.
 * **Prometheus Metrics Gateway (`GET /api/v1/metrics` & `GET /metrics`):** Exposes operational telemetry, TokenTab consumption, IPASIS security check/block metrics, 3-tier cache hit rates, request counters, and API quota remaining ratios in Prometheus exposition text format for Grafana dashboards.
 
+---
+
+## 25. CORE Open-Access Research Paper API (Issue #53)
+* **Module:** `src/core_monitor.py`
+* **API Provider:** [CORE (COnnecting REpositories)](https://core.ac.uk/services/api) (`https://api.core.ac.uk/v3/search/works`)
+* **Function:** Monitors open-access research papers on energy commodity forecasting, refining rack margins, oil market volatility, and time-series machine learning literature.
+* **Authentication & Fallback:** Uses `Authorization: Bearer <CORE_API_KEY>` header with a 10-second timeout limit. Gracefully falls back to empty literature results if the API key is missing or when network errors occur.
+
 
