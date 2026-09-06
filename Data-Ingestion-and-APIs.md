@@ -237,32 +237,50 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 * **Function:** Monitors open-access research papers on energy commodity forecasting, refining rack margins, oil market volatility, and time-series machine learning literature.
 * **Authentication & Fallback:** Uses `Authorization: Bearer <CORE_API_KEY>` header with a 10-second timeout limit. Gracefully falls back to empty literature results if the API key is missing or when network errors occur.
 
+---
 
+## 26. Knowledge Graph & Agent Memory REST Endpoints & MCP Tools (Issue #116)
+* **Modules:** `src/knowledge_graph.py`, `src/api_server.py`, `src/mcp_server.py`
+* **Knowledge Graph REST API Endpoints:**
+  - `GET /api/v1/graph/topology`: Returns complete graph node and edge dictionaries for UI visualization.
+  - `GET /api/v1/graph/subgraph?entity=<name>&depth=2`: Returns 2-hop localized sub-graph context schema (`GraphContextSchema`).
+  - `GET /api/v1/memory/precedents?query=<headline>&top_k=3`: Searches historical shock memories for precedent analogs using TF-IDF + graph distance.
+  - `POST /api/v1/graph/ingest`: Ingests new qualitative event shocks into SQLite memory.
+* **MCP Agent Tools:**
+  - `query_knowledge_graph`: Queries petroleum physical infrastructure, pipelines, and chokepoints.
+  - `retrieve_event_precedents`: Searches agent memory for historical shock analogs and council model agreement metrics.
 
 ---
 
-## 26. USGS Water Data API Telemetry (Issue #56)
-* **Module:** `src/usgs_water_feed.py`
-* **API Service:** USGS Water Services REST API (`https://waterservices.usgs.gov/nwis/iv/?format=json`)
-* **Purpose:** Real-time physical hydrological monitoring across 13 inland river, estuarine, and coastal stations in 6 regional clusters to forecast barge navigation bottlenecks, refinery cooling water thermal curtailments, and marine terminal departure delays.
-* **Core Monitored Parameters:**
-  - `00060`: Streamflow / Discharge (cfs)
-  - `00065`: Gage Height / River Stage (ft)
-  - `00010`: Water Temperature (°C)
-  - `00095`: Specific Conductance (µS/cm at 25°C)
-* **Monitored Station Clusters:**
-  1. `inland_barge`: Mississippi River at Cairo, IL (`03612500`) & Memphis, TN (`07032000`); Ohio River at Cincinnati, OH (`03255000`) & Louisville, KY (`03294500`).
-  2. `gulf_coast`: Houston Ship Channel at San Jacinto Port, TX (`08077637`); Mississippi River at Belle Chasse, LA (`07374525`); Calcasieu River at Lake Charles, LA (`08017044`).
-  3. `bay_area`: Sacramento River at Freeport, CA (`11447650`); Carquinez Strait at Martinez, CA (`11455780`).
-  4. `delaware`: Delaware River at Chester, PA (`01477050`); C&D Canal at Chesapeake City, MD (`01495900`).
-  5. `tulsa`: Arkansas River at Tulsa, OK (`07179000`); Verdigris River near Claremore, OK (`07176000`).
-  6. `florida`: St. Johns River at Jacksonville, FL (`02246500`).
-* **Engineered Composite Risk Indices:**
-  - `hydrological_barge_bottleneck_index` (0.0 to 1.0): Tracks low-water draft restrictions and high-water flood staging across the Mississippi/Ohio inland waterway spine.
-  - `gulf_marine_departure_risk_index` (0.0 to 1.0): Detects high discharge / velocity and extreme surge disrupting tanker/barge departures from PADD 3 Gulf Coast ports to Florida waterborne terminals.
-  - `carquinez_berthing_risk_index` (0.0 to 1.0): Quantifies atmospheric river flood runoff and estuarine salinity intrusion impacting tanker berthing at Richmond, Martinez, and Benicia refineries.
-  - `delaware_refinery_thermal_index` (0.0 to 1.0): Monitors summer cooling water discharge limits ($T > 28^\circ\text{C}$) and estuarine salinity fronts at PBF Delaware City Refinery.
-* **REST API & MCP Tool Integration:**
-  - `GET /api/v1/usgs/water_levels`: Returns clustered station telemetry, computed indices, and physical operational risk flags (`is_barge_draft_restricted`, `is_thermal_curtailment_risk`, `is_gulf_departure_halted`).
-  - MCP Tool: `get_usgs_water_telemetry(cluster: str = "all")`.
-* **Caching & Reliability:** 15-minute lookup caching via SQLite (`data/lookup_cache.sqlite`) with deterministic heuristic fallbacks ensuring 100% offline uptime.
+## 27. USGS Water Data API Telemetry & Inland Navigation Telemetry (Issue #56)
+* **Module:** `src/usgs_water_feed.py` | **REST API:** `GET /api/v1/usgs/water_levels` | **MCP Tool:** `get_usgs_water_telemetry`
+* **API Provider:** USGS Water Services REST API (`waterservices.usgs.gov / api.waterdata.usgs.gov`)
+* **Coverage:** Ingests instantaneous streamflow (`00060`), gage height (`00065`), water temperature (`00010`), and specific conductance (`00095`) across 13 key monitoring stations in 6 hydrological clusters:
+  1. `inland_barge`: Mississippi River at Memphis & Cairo (low-water barge payload draft restrictions).
+  2. `gulf_coast`: Houston Ship Channel, Mississippi River at Baton Rouge/Belle Chasse (salt-wedge intrusion & torrential closures).
+  3. `bay_area`: Carquinez Strait at Martinez & Sacramento River (atmospheric river runoff & tanker berthing delays).
+  4. `delaware`: Delaware River at Chester (PBF Delaware City Refinery cooling water temperature limits).
+  5. `tulsa`: Arkansas River at Tulsa & Verdigris River at Port of Catoosa (refinery flood stages & barge navigation).
+  6. `florida`: St. Lucie Canal (South Florida drainage).
+* **Caching & Fallback:** 15-minute lookup caching (`src/lookup_cache.py`) and zero-outage synthetic baseline fallback.
+
+---
+
+## 28. USGS Earthquake Web Service Telemetry & Seismic Fuel Risk Scoring (Issue #55)
+* **Module:** `src/usgs_seismic.py` | **REST API:** `GET /api/v1/usgs/seismic` | **MCP Tool:** `get_usgs_seismic_telemetry`
+* **API Provider:** USGS Earthquake Hazards Program FDSNWS Web Service (`earthquake.usgs.gov/fdsnws/event/1/query?format=geojson`)
+* **Cost & Credentials:** Zero-cost open public API ($0.00 / mo), 0 credentials required (`is_free_alternative = True`).
+* **Covered Corridors & Critical Energy Assets:**
+  1. `bay_area` (PADD 5): Chevron Richmond (245k bpd), PBF Martinez (157k bpd), Valero Benicia (145k bpd), Kinder Morgan SFPP pipeline system, and Carquinez Strait tanker channel.
+  2. `cushing_ok` (PADD 2): Cushing WTI Crude Oil Storage Terminal (1.5M bpd delivery capacity), HF Sinclair West Tulsa, Phillips 66 Ponca City, and Explorer Pipeline Glenpool junction (monitoring shallow wastewater-induced earthquakes).
+  3. `socal` (PADD 5): Marathon Carson (363k bpd), Chevron El Segundo (269k bpd), PBF Torrance (166k bpd), and Phillips 66 Wilmington.
+  4. `mid_atlantic` (PADD 1B): PBF Delaware City (190k bpd), Phillips 66 Bayway (258k bpd), and Buckeye Pipeline Linden Terminal (Ramapo fault monitoring).
+  5. `new_madrid` (PADD 2): Capline and Mid-Valley pipeline Mississippi/Ohio river crossings, and Valero Memphis.
+* **Proximity Attenuation & Hazard Scoring:**
+  - Evaluates 3D hypocentral distance $R = \sqrt{d^2 + h^2}$ from event hypocenters to critical assets.
+  - Normalizes ground shaking intensity $\text{Risk} = \min\left(1.0, \frac{10^{0.55 \cdot (M - M_{\text{base}})}}{\max(10.0, R)^{1.25}}\right)$ with lower baseline threshold ($M_{\text{base}} = 3.6$) for shallow Mid-Continent induced quakes and $4.2$ for tectonic faults.
+  - Computes composite risk indices (`bay_area_seismic_risk_index`, `cushing_storage_seismic_risk_index`, `composite_seismic_risk_index`) and threshold flags (`is_pipeline_emergency_shutdown_risk` $\ge 0.50$, `is_refinery_inspection_advisory` $\ge 0.25$).
+* **Caching & Zero-Downtime Resilience:** 15-minute lookup caching (`global_cache`), rolling 30-day temporal decay ($t_{1/2} = 4.5\text{ days}$), and deterministic synthetic baseline fallback.
+
+
+
