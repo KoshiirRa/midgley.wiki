@@ -57,12 +57,20 @@ EIA_API_KEY="eia_api_key_here"
 # St. Louis Fed FRED Key (Macro Energy & Retail Index Series)
 FRED_API_KEY="fred_api_key_here"
 
+# CORE Open-Access Research Literature API Key (Weekly Model Review)
+CORE_API_KEY="core_api_key_here"
+
 # Optional Secondary LLM Tier Failovers (Soft-checked)
 OPENAI_API_KEY="sk-proj-..."
 ANTHROPIC_API_KEY="sk-ant-..."
 
 # Security Secret for Incoming Webhook Ingestion Gate (HMAC-SHA256 Validation)
 MIDGLEY_WEBHOOK_SECRET="super-secret-hmac-key-change-me"
+
+# IPASIS API Gateway Security Key & Controls (ipasis.com - 100 req/day free)
+IPASIS_API_KEY="ipasis_c92c28445c93_d65965edd3bfc851770b9573f777e152"
+IPASIS_BLOCK_HIGH_RISK="1"       # Set to 1 to block Tor/Abuse origins with HTTP 403
+MIDGLEY_IP_SECURITY_ENABLED="1"   # Set to 0 to disable IP reputation checking
 
 # Optional OilpriceAPI Integration (25 call/day safety cap)
 OILPRICEAPI_KEY="op_live_..."
@@ -122,8 +130,28 @@ Midgley includes a 3-tier caching system (`src/lookup_cache.py`) that eliminates
 
 ### Option B: Setting Up Cloudflare D1 / Worker (Tier 2 Backup)
 1. Create a Cloudflare D1 database: `npx wrangler d1 create midgley-cache-d1`
-2. Deploy a Cloudflare Worker proxy exposing `/get`, `/set`, `/sync-quota` REST endpoints with Bearer Token authentication.
-3. Set `CLOUDFLARE_CACHE_URL` and `CLOUDFLARE_AUTH_TOKEN` in `.env`.
+2. Deploy the `midgley-cache-worker` proxy ([workers/cache_worker.ts](file:///c:/Users/concentus/Documents/Random%20Ideas%20-%20LLM%20Unleaded%20Gas%20Price%20Prediction%20Modelling/workers/cache_worker.ts)):
+   ```bash
+   npx wrangler deploy --config wrangler.cache.toml
+   ```
+3. Configure optional telemetry & auth secrets for Option A2 (Axiom & Sentry):
+   ```bash
+   npx wrangler secret put SENTRY_DSN --config wrangler.cache.toml
+   npx wrangler secret put AXIOM_TOKEN --config wrangler.cache.toml
+   ```
+4. Set `CLOUDFLARE_CACHE_URL` and `CLOUDFLARE_AUTH_TOKEN` in `.env`.
+
+### Deploying the Intraday RSS Monitoring Worker (`midgley-intraday-monitor`)
+1. Deploy the 15-minute intraday RSS monitor worker ([workers/intraday_monitor_worker.ts](file:///c:/Users/concentus/Documents/Random%20Ideas%20-%20LLM%20Unleaded%20Gas%20Price%20Prediction%20Modelling/workers/intraday_monitor_worker.ts)):
+   ```bash
+   npx wrangler deploy
+   ```
+2. Configure worker secrets:
+   ```bash
+   npx wrangler secret put GH_PAT
+   npx wrangler secret put SENTRY_DSN
+   npx wrangler secret put AXIOM_TOKEN
+   ```
 
 ### Option C: Standalone Local Fallback (Tier 3 Default)
 If no edge credentials are supplied, Midgley defaults to local SQLite persistence at `data/lookup_cache.sqlite` with an in-memory fast dict lookup ($0 cloud infrastructure cost, zero external setup required).
@@ -158,10 +186,15 @@ Test health endpoint:
 curl http://localhost:8000/api/v1/system/quota
 ```
 
-### Step 3: Run Baseline Forecast Pipeline
+### Step 3: Run Baseline Forecast Pipeline & Alpha Factor Mining
 Execute the full multi-region prediction pipeline once:
 ```bash
 python3 -m src.locations.national.main --llm
+```
+
+Mine Qlib symbolic alpha factors and evaluate DDG-DA domain adaptation benchmarks:
+```bash
+python3 -m scripts.benchmark_qlib_rd_agent
 ```
 
 ---
@@ -355,14 +388,15 @@ Research and specify:
    - USACE Locks & Dams: Identify key U.S. Army Corps of Engineers (USACE) Locks and Dams along supplying commercial waterways (e.g., Markland, Meldahl, Lock 27, C&D Canal) that govern barge tow transit times and lock closure risks.
 4. Logistics & Power Grid Risk Factors: Historical vulnerability to pipeline leaks, refinery fires, marine congestion, and electric power grid vulnerability—specifically identifying the EIA-930 Electric Grid Balancing Authority (BA) / RTO (e.g., ERCOT, MISO, PJM, CAISO, SWPP, SOCO, TVA, NYIS, ISNE) powering the supplying refineries and pipeline pump stations.
 5. Metro Centroid & Spatial Buffer Anchor: Representative metro geographic coordinates (WGS84 latitude, longitude), primary 5-digit ZIP code, and approximate pipeline/haul distance (miles) to the primary supplying refinery or distribution rack hub (for GeoPandas spatial distance-decay modeling in `src/spatial_refinery.py`).
+6. Fence-Line Air Quality & Industrial Emissions Monitoring (PurpleAir & OpenAQ): Identify fence-line air quality monitoring networks within a 15 km radius downwind of supplying refineries (e.g. PurpleAir optical sensor groups, OpenAQ municipal stations, EPA AirNow station ID) monitoring PM2.5, PM10, SO2, and NO2 to capture early flaring and unplanned FCC unit outage signals in `src/aqi_feed.py`.
 
 Format the output clearly for integration into a machine learning feature engineering pipeline.
 ```
 
-### Prompt 4: NOAA Weather & Physical Hydrological Risk Discovery
+### Prompt 4: NOAA Weather, Physical Hydrological, Seismic & Air Quality Outage Hazard Discovery
 ```text
 You are an Operational Meteorologist and Physical Risk Analyst.
-I need to map NOAA Weather Service alerts and geophysical threat factors for [TARGET METRO CITY, STATE] (Zipcode: [ZIPCODE]).
+I need to map NOAA Weather Service alerts, hydrological constraints, geophysical threat factors, and industrial air quality flaring indicators for [TARGET METRO CITY, STATE] (Zipcode: [ZIPCODE]).
 
 Identify:
 1. NOAA NWS Forecast Zone Code (e.g., "OKZ060" for Tulsa, "NCZ081" for Greenville).
@@ -370,7 +404,17 @@ Identify:
 3. Cold Weather Freeze / Heat Stress & Degree Days: Sub-zero freeze or extreme summer heat vulnerabilities impacting refinery instrumentation, crude pipelines, or cooling tower thermal compliance; identify baseline Heating Degree Days (HDD) and Cooling Degree Days (CDD) profile.
 4. Hydrological, Coastal & Marine Hazards: Local river gauge flood stages & water temperatures (USGS Water Data API telemetry: streamflow `00060`, gage height `00065`, water temperature `00010`, specific conductance `00095`); exposure to NOAA National Hurricane Center (NHC) tropical cyclone tracks, coastal storm surge, and BSEE offshore crude production shut-in alerts.
    - Candidate USGS Stations & Thresholds: Identify primary 8-digit USGS station site IDs and flood stage thresholds (action stage, flood stage, moderate flood stage in feet) that could disrupt petroleum rack operations, refinery cooling, or barge navigation.
-5. Regional Geophysical & Grid Hazards: CAL FIRE PSPS wildfire power shutoffs, tsunami advisories (NOAA PTWC), or USGS seismic fault lines (identifying active fault names, historical M >= 4.0 / M >= 6.0 quakes, and geographic bounding box for live USGS earthquake monitoring).
+5. Seismic & Earthquake Hazard Corridors (USGS Earthquake Web Service API - fdsnws/event/1/):
+   - Regional Faults & Seismic Clusters: Identify active tectonic fault lines (e.g. Hayward, San Andreas, Ramapo, New Madrid) or wastewater-induced seismicity fault zones (e.g. Oklahoma/Cushing Anadarko & Nemaha fault zones).
+   - Geographic Bounding Box: Define `minlatitude`, `maxlatitude`, `minlongitude`, `maxlongitude` coordinates enclosing the regional refining facilities and key delivery pipelines for live USGS GeoJSON queries (`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson`).
+   - Magnitude Operational Thresholds: Baseline magnitude trigger ($M \ge 3.8$ for shallow induced quakes, $M \ge 4.0$ or $4.5$ for tectonic faults) and catastrophic pipeline trip threshold ($M \ge 6.0$).
+   - Facility Vulnerability Targets: Identify exact GPS coordinates for critical refineries, pipeline pump stations, and crude storage tank farms to evaluate distance attenuation and peak ground shaking impact in `src/usgs_seismic.py`.
+6. Regional Geophysical, Wildfire & Grid Hazards: CAL FIRE PSPS wildfire power shutoffs (Diablo/Santa Ana red flag high-wind shutoffs), tsunami advisories (NOAA PTWC), and electric power grid vulnerability (EIA-930 Balancing Authority).
+7. Fence-Line Air Quality & Industrial Flaring Anomaly Thresholds (PurpleAir, OpenAQ, EPA AirNow - `src/aqi_feed.py`):
+   - Refining Corridor Coordinates & Sensor Buffer: Define center GPS coordinates and 15 km radius bounding box enclosing local supplying refineries for live multi-feed AQI queries.
+   - Pollutant Baseline Profiles: Research typical ambient baseline levels and standard deviations for fine particulates ($\text{PM}_{2.5}$ in $\mu\text{g}/\text{m}^3$) and sulfur dioxide ($\text{SO}_2$ in $\text{ppb}$).
+   - Flaring Outage Anomaly Triggers: Identify statistical $Z$-score thresholds ($Z_{\text{PM2.5}} \ge 3.5$ and $Z_{\text{SO2}} \ge 2.5$) to capture emergency catalytic cracker shutdown flaring while discriminating against ambient wildfire/wood smoke (high $\text{PM}_{2.5}$ with baseline $\text{SO}_2$).
+   - Statutory Summer Blend / RVP Mandates: Identify county-level EPA AirNow monitoring sites and statutory Ozone Non-Attainment action day frequencies triggering Reid Vapor Pressure (RVP) summer blend compliance cutovers.
 ```
 
 ### Prompt 5: Decoupled JSON Metadata Profile Generator Prompt
@@ -468,7 +512,7 @@ __all__ = [
 ```
 
 2. **`src/locations/chicago/regional.py`**:
-Implement `fetch_chicago_market_data()` calibrated to local live pump prices ($3.95/gal base) and `get_chicago_regional_events()` defining regional shock scenarios. If adjacent to inland waterways, refinery cooling intakes, or coastal shipping channels, ingest live hydrological risk telemetry via `get_usgs_water_feed_summary()` (registering any newly discovered 8-digit USGS stations in `USGS_STATIONS` inside `src/usgs_water_feed.py`).
+Implement `fetch_chicago_market_data()` calibrated to local live pump prices ($3.95/gal base) and `get_chicago_regional_events()` defining regional shock scenarios. If adjacent to inland waterways, refinery cooling intakes, or coastal shipping channels, ingest live hydrological risk telemetry via `USGSWaterFeedConnector` (registering any newly discovered 8-digit USGS stations in `USGS_STATIONS` inside `src/usgs_water_feed.py`). If located within an active seismic fault or induced seismicity corridor, ingest live earthquake telemetry via `USGSSeismicConnector` (registering corridor bounding box and facility coordinates in `SEISMIC_CORRIDORS` inside `src/usgs_seismic.py`). If adjacent to supplying refining centers, ingest live fence-line air quality and flaring emissions telemetry via `AQIFeedConnector` (registering corridor bounding box and refinery assets in `AQI_CORRIDORS` inside `src/aqi_feed.py`).
 
 3. **`src/locations/chicago/main.py`**:
 Implement `run_chicago_pipeline(live_pump_price=None, use_llm_api=False, model_type="ridge")` which ingests market data, applies exponential decay feature engineering, fits the Ridge estimator, logs predictions to `data/prediction_history.csv`, and returns forecast metrics.
@@ -518,37 +562,23 @@ if any(k in text for k in ["chicago", "whiting refinery", "joliet refinery", "il
 ### Step 8: Connect MLOps Prediction Tracker & Backfilling (`src/prediction_logger.py`)
 Update `src/prediction_logger.py` to include `"Chicago_IL"` in target price columns and historical test-split backfilling (`backfill_new_region_history`).
 
----
+### Step 9: Update GitHub Wiki Documentation (`KoshiirRa/midgley.wiki`)
+Whenever adding, modifying, or removing data connectors, API feeds, or regional data sources:
+1. Clone the GitHub Wiki repository: `git clone https://github.com/KoshiirRa/midgley.wiki.git`.
+2. Document the new data connector in `Data-Ingestion-and-APIs.md` (class name, module path, API provider, endpoints, cost profile, ingested feature keys) and `Incoming-Webhook-Formatting-Guide.md`.
+3. Update `Regional-Metro-Models.md` with calibration specs and locale routing keywords.
+4. Update `Agent-Architecture.md` under Agent 1 modules list.
+5. Update `Project-History-and-Roadmap.md` under the active release phase.
+6. Commit and push to `origin/master`.
 
-
-### Step 10: Register GeoPandas Spatial Refinery & Cluster Coordinates (`src/spatial_refinery.py`)
-To register custom refining hubs, pipeline junctions, or new metro cluster coordinates for spatial distance-decay buffering (Issue #95):
-1. Install spatial dependencies: `pip install geopandas>=0.14.0 shapely>=2.0.0`.
-2. Register the refinery/terminal WGS84 (`EPSG:4326`) coordinates and bpd capacity in `REFINERY_DATA` inside `src/spatial_refinery.py`:
-   ```python
-   REFINERY_DATA["Whiting_Refinery"] = {
-       "name": "bp Whiting Refinery",
-       "lat": 41.6811,
-       "lon": -87.4947,
-       "capacity_bpd": 435000,
-       "padd": "PADD 2",
-       "primary_locales": ["Chicago_IL"]
-   }
+### Step 10: Modern Neural Forecasting with Nixtla NeuralForecast (Issue #93 Pivot)
+For advanced PyTorch deep learning forecasting benchmarks, Midgley specifies **Nixtla `NeuralForecast`** (`N-BEATSx` / `NHITS` with `MQLoss`), which supersedes legacy unmaintained NeuralProphet (stagnant since `v0.9.0` in June 2024):
+1. Install optional Nixtla dependencies:
+   ```bash
+   pip install neuralforecast torch
    ```
-3. Register the metro cluster centroid in `METRO_CLUSTER_DATA` inside `src/spatial_refinery.py`:
-   ```python
-   METRO_CLUSTER_DATA["Chicago_IL"] = {
-       "name": "Chicago Metro, IL",
-       "lat": 41.8781,
-       "lon": -87.6298,
-       "zip": "60601"
-   }
-   ```
-4. Verify spatial buffering and distance decay calculation:
-   ```python
-   from src.spatial_refinery import get_metro_spatial_refinery_summary
-   summary = get_metro_spatial_refinery_summary("Chicago_IL")
-   ```
+2. **Exogenous Feature Integration**: Nixtla `NeuralForecast` accepts historical exogenous shock vectors (`hist_exog_list=['event_shock_decay_5d', 'crack_spread_321_delta_5d']`) and future calendar features (`futr_exog_list=['is_weekend']`).
+3. **Resiliency**: If `neuralforecast` or `torch` is omitted in lightweight container environments, Midgley defaults to regularized Ridge/XGBoost and Google TimesFM zero-shot fallback estimators with zero runtime downtime.
 
 ---
 
@@ -581,4 +611,4 @@ systemctl --user list-timers --all
 
 ---
 
-*Midgley Version: `v0.3.2` | Engine: Gemini 2.5 Flash + Ridge (α=10.0) | License: Apache 2.0*
+*Midgley Version: `v0.3.3` | Engine: Gemini 2.5 Flash + Ridge (α=10.0) | License: Apache 2.0*
