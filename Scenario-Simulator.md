@@ -25,6 +25,9 @@ The table below details the calibrated price impact across modeled regions under
 | **Straits of Florida Tanker Transit Bottleneck** | Port St. Lucie | +$0.110/gal | +2.88% |
 | **Strait of Hormuz Tanker Blockade (21M bpd flow)** | National Wholesale RBOB | +$0.109/gal | +2.88% |
 | **C&D Canal Detour Event (300 nm Marine Detour)** | Newark, DE | +$0.097/gal | +2.90% |
+| **Houston Ship Channel Marine Fog & Storm Closure** | Port St. Lucie / National | +$0.180/gal | +5.33% |
+| **Carquinez Strait Atmospheric River Deluge & Estuarine Runoff** | Oakland / SF Bay Area | +$0.155/gal | +3.13% |
+| **Summer Refinery Cooling Water Thermal Cutback** | Newark / Midwest | +$0.085/gal | +2.54% |
 
 ---
 

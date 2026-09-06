@@ -348,7 +348,7 @@ I need a detailed logistical breakdown of fuel supply pipelines and refining cap
 Research and specify:
 1. Primary Supplying Refineries: Name, location, operator, and crude processing capacity (in bpd - barrels per day).
 2. Primary Pipeline Corridors: Specific pipeline systems (e.g., Colonial Pipeline Line 1/2, Kinder Morgan SFPP, Explorer Pipeline, Keystone, Enterprise) and major breakout distribution hubs/terminals.
-3. Marine / River Barge Infrastructure: Nearby navigable river channels (e.g., Ohio River, Mississippi River, C&D Canal) or ocean deepwater anchorages subject to low-water restrictions, weather delays, or lightering detours.
+3. Marine / River Barge Infrastructure: Nearby navigable river channels (e.g., Ohio River, Mississippi River, C&D Canal, Houston Ship Channel, Carquinez Strait) or ocean deepwater anchorages subject to USGS low-water restrictions, stage levels, cooling water thermal limits, or lightering detours.
 4. Logistics Risk Factors: Historical vulnerability to pipeline leaks, refinery fires, power grid outages, or barge congestion.
 
 Format the output clearly for integration into a machine learning feature engineering pipeline.

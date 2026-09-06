@@ -23,7 +23,7 @@ $$
 ### 2. Newark Metro Model (`src/locations/newark/`)
 * **PADD Region:** PADD 1B (Central Atlantic)
 * **Refining Infrastructure:** PBF Delaware City Refinery (180,000 bpd capacity)
-* **Delivery & Logistics Corridors:** Delaware Bay deepwater lightering (Big Stone Anchorage) & Chesapeake & Delaware (C&D) Canal barge detour events.
+* **Delivery & Logistics Corridors:** Delaware Bay deepwater lightering (Big Stone Anchorage), USGS Delaware River cooling water temperature thermal limits (`01477050`), estuarine salinity front tracking (`00095`), & Chesapeake & Delaware (C&D) Canal barge detour events.
 * **Calibration Equation:**
 
 $$
@@ -51,7 +51,7 @@ $$
   - Ohio State Motor Fuel Tax: $0.385/gal
   - Kentucky State Motor Fuel Tax: $0.260/gal
   - Persistent Cross-River Retail Price Differential: ~$0.125/gal
-* **Marine Freight Bottleneck:** Lower Mississippi and Ohio River barge low-water draft restrictions (Cairo, IL confluence & Memphis bottlenecks).
+* **Marine Freight Bottleneck:** Lower Mississippi and Ohio River barge low-water draft restrictions monitored via real-time USGS telemetry at Cairo, IL (`03612500`), Memphis, TN (`07032000`), and Cincinnati (`03255000`).
 
 ---
 
@@ -87,6 +87,7 @@ $$
 * **PADD Region:** PADD 1C (Lower Atlantic / Treasure Coast)
 * **Supply Chain Infrastructure:** 100% reliant on waterborne marine tank barges offloading at Port Everglades (Fort Lauderdale) & Port Canaveral (Cape Canaveral) (0 crude oil refineries and 0 interstate refined product pipelines entering South Florida).
 * **Tank-Truck Corridors:** I-95 & Florida's Turnpike tank-truck freight movements.
+* **Hydrological Ingestion:** USGS Gulf Coast marine departure risk telemetry (Houston Ship Channel `08077637`, Belle Chasse `07374525`, Lake Charles `08017044`) and St. Johns River (`02246500`).
 * **Calibration Equation:**
 
 $$
@@ -112,6 +113,7 @@ $$
   - LCFS (Low Carbon Fuel Standard) Credit Fee: ~$0.185/gal
   - UST & Local Sales Taxes: ~$0.150/gal
 * **Refining Infrastructure:** Chevron Richmond (245,000 bpd), PBF Martinez, Valero Benicia.
+* **Estuarine & Hydrological Risk:** USGS Carquinez Strait (`11455780`) specific conductance and Sacramento River runoff (`11447650`) tracking atmospheric river berthing and draft disruptions.
 * **Severe Local Hazard Shocks:** USGS Hayward/San Andreas fault seismic quakes (M ≥ 6.0), CAL FIRE & PG&E Public Safety Power Shutoff (PSPS) refinery blackouts, NOAA PTWC tsunami berth closures.
 
 ---

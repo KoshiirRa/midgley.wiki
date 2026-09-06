@@ -238,3 +238,31 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 * **Authentication & Fallback:** Uses `Authorization: Bearer <CORE_API_KEY>` header with a 10-second timeout limit. Gracefully falls back to empty literature results if the API key is missing or when network errors occur.
 
 
+
+---
+
+## 26. USGS Water Data API Telemetry (Issue #56)
+* **Module:** `src/usgs_water_feed.py`
+* **API Service:** USGS Water Services REST API (`https://waterservices.usgs.gov/nwis/iv/?format=json`)
+* **Purpose:** Real-time physical hydrological monitoring across 13 inland river, estuarine, and coastal stations in 6 regional clusters to forecast barge navigation bottlenecks, refinery cooling water thermal curtailments, and marine terminal departure delays.
+* **Core Monitored Parameters:**
+  - `00060`: Streamflow / Discharge (cfs)
+  - `00065`: Gage Height / River Stage (ft)
+  - `00010`: Water Temperature (°C)
+  - `00095`: Specific Conductance (µS/cm at 25°C)
+* **Monitored Station Clusters:**
+  1. `inland_barge`: Mississippi River at Cairo, IL (`03612500`) & Memphis, TN (`07032000`); Ohio River at Cincinnati, OH (`03255000`) & Louisville, KY (`03294500`).
+  2. `gulf_coast`: Houston Ship Channel at San Jacinto Port, TX (`08077637`); Mississippi River at Belle Chasse, LA (`07374525`); Calcasieu River at Lake Charles, LA (`08017044`).
+  3. `bay_area`: Sacramento River at Freeport, CA (`11447650`); Carquinez Strait at Martinez, CA (`11455780`).
+  4. `delaware`: Delaware River at Chester, PA (`01477050`); C&D Canal at Chesapeake City, MD (`01495900`).
+  5. `tulsa`: Arkansas River at Tulsa, OK (`07179000`); Verdigris River near Claremore, OK (`07176000`).
+  6. `florida`: St. Johns River at Jacksonville, FL (`02246500`).
+* **Engineered Composite Risk Indices:**
+  - `hydrological_barge_bottleneck_index` (0.0 to 1.0): Tracks low-water draft restrictions and high-water flood staging across the Mississippi/Ohio inland waterway spine.
+  - `gulf_marine_departure_risk_index` (0.0 to 1.0): Detects high discharge / velocity and extreme surge disrupting tanker/barge departures from PADD 3 Gulf Coast ports to Florida waterborne terminals.
+  - `carquinez_berthing_risk_index` (0.0 to 1.0): Quantifies atmospheric river flood runoff and estuarine salinity intrusion impacting tanker berthing at Richmond, Martinez, and Benicia refineries.
+  - `delaware_refinery_thermal_index` (0.0 to 1.0): Monitors summer cooling water discharge limits ($T > 28^\circ\text{C}$) and estuarine salinity fronts at PBF Delaware City Refinery.
+* **REST API & MCP Tool Integration:**
+  - `GET /api/v1/usgs/water_levels`: Returns clustered station telemetry, computed indices, and physical operational risk flags (`is_barge_draft_restricted`, `is_thermal_curtailment_risk`, `is_gulf_departure_halted`).
+  - MCP Tool: `get_usgs_water_telemetry(cluster: str = "all")`.
+* **Caching & Reliability:** 15-minute lookup caching via SQLite (`data/lookup_cache.sqlite`) with deterministic heuristic fallbacks ensuring 100% offline uptime.
