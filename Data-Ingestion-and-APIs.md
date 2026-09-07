@@ -376,3 +376,21 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
   - **Outage Alert Trigger:** $Z_{\\text{PM2.5}} \ge 3.5$ AND $Z_{\\text{SO2}} \ge 2.5$ flags catastrophic fluid catalytic cracking (FCC) unit trips and emergency flaring, providing a **12 to 24 hour lead time** over commercial media.
   - **Wildfire Discrimination:** When $Z_{\\text{PM2.5}} \ge 3.5$ but $Z_{\\text{SO2}} < 1.5$, anomalies are classified as ambient wildfire or agricultural haze, suppressing false-positive refinery outage alerts.
 * **Rack Margin Shock Impact:** Computes normalized continuous outage risk indices $\\in [0, 1]$ mapped to regional wholesale rack shocks ($+\\$0.15\\text{ to }+\\$0.35/\\text{gal}$) integrated into `src/feature_engineering.py` and regional metro calibration models.
+
+
+---
+
+## 30. U.S. Treasury Fiscal Data API & Macro Yield Curve / TIPS Real Rates (Issue #66)
+* **Module:** src/treasury_yield_feed.py | **Feature Fusion:** src/feature_engineering.py
+* **API Providers:**
+  - **U.S. Treasury Fiscal Data API (iscaldata.treasury.gov):** Official, zero-cost, keyless REST API providing daily Treasury yield curves and average interest rates.
+  - **FRED Treasury Series:** DGS10 (10-Year Treasury Yield), DGS2 (2-Year Treasury Yield), DFII10 (10-Year TIPS Real Rate).
+  - **Market Proxies (yfinance):** ^TNX (10Y Yield), ^FVX (5Y Yield), ^IRX (13-Week T-Bill).
+* **Cost & Credentials:** 100% free public government data (.00/mo) with zero API keys required, multi-tier caching (global_cache 24h TTL, disk cache data/treasury_cache.json), and deterministic calibrated offline fallbacks.
+* **Key Ingested & Derived Features:**
+  - 	reasury_yield_10y: 10-Year Treasury Nominal Yield ({10\text{Y}}$ in %).
+  - 	reasury_yield_2y: 2-Year Treasury Nominal Yield ({2\text{Y}}$ in %).
+  - 	reasury_yield_10y_2y_spread: Macroeconomic yield curve slope ($\text{Spread}_{10\text{Y}-2\text{Y}} = Y_{10\text{Y}} - Y_{2\text{Y}}$). Inversions signal prospective macroeconomic demand softening and recessionary risk.
+  - 	ips_10y_real_yield: 10-Year TIPS Real Interest Rate ({10\text{Y},\text{TIPS}}$ in %), measuring real inflation expectations and inventory financing carry costs.
+  - 	reasury_spread_delta_5d: 5-day yield curve slope momentum ($\Delta \text{Spread}_{t, t-5}$).
+* **Feature Engineering Integration:** Merged chronologically into the quantitative feature matrix (uild_feature_matrix()) and registered in quant_features in prepare_chronological_splits().
