@@ -184,7 +184,9 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 * **Module:** `src/zip_geocoding.py` (Issue #50)
 * **Function:** Resolves any 5-digit US ZIP code or 3-digit prefix to mapped metro area locale, PADD region, state, and statutory state fuel tax policy via a 4-tier fallback engine:
   1. **Tier 1 (Metro Cluster Hit):** Maps 3-digit prefix directly to supported metro area (`tulsa`, `newark`, `cincinnati`, `greenville`, `charlotte`, `oakland`, `port_st_lucie`, `bayarea`).
-  2. **Tier 2 (State & PADD Fallback):** Resolves state postal code and PADD region, routing 5-day forecast through the nearest calibrated PADD model (e.g. CA ZIPs $ightarrow$ `Oakland_CA` CARB model; NY/NJ/PA $ightarrow$ `Newark_DE` PADD 1B) and applying state fuel excise tax burdens.
+  2. **Tier 2 (State & PADD Fallback):** Resolves state postal code and PADD region, routing 5-day forecast through the nearest calibrated PADD model (e.g. CA ZIPs $
+ightarrow$ `Oakland_CA` CARB model; NY/NJ/PA $
+ightarrow$ `Newark_DE` PADD 1B) and applying state fuel excise tax burdens.
   3. **Tier 3 (Live Station Ingestion):** Queries GasBuddy GraphQL API by ZIP code (`fetch_gasbuddy_prices_by_zip`) for local station prices.
   4. **Tier 4 (Resolution Metadata & Telemetry):** Injects explicit `zip_code_resolution` dictionary into API responses and logs unmapped lookups to `data/unmapped_zip_telemetry.json`.
 
@@ -282,6 +284,7 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
   - Computes composite risk indices (`bay_area_seismic_risk_index`, `cushing_storage_seismic_risk_index`, `composite_seismic_risk_index`) and threshold flags (`is_pipeline_emergency_shutdown_risk` $\ge 0.50$, `is_refinery_inspection_advisory` $\ge 0.25$).
 * **Caching & Zero-Downtime Resilience:** 15-minute lookup caching (`global_cache`), rolling 30-day temporal decay ($t_{1/2} = 4.5\text{ days}$), and deterministic synthetic baseline fallback.
 
+---
 
 
 

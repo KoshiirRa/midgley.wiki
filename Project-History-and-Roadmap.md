@@ -126,7 +126,7 @@ This page details the evolution of the **Midgley** forecasting engine from its i
 ## 🎯 Future Development & Long-Term Roadmap
 
 ### Near-Term Milestones (Regular Gasoline Model Lineage)
-* **Milestone 1: Regular Model v1.5 "Houdry"** — Intraday 15-minute tick calibration during active commodity trading hours.
+* **Milestone 1: Regular Model v1.5 "Houdry"** — Intraday 15-minute tick calibration during active commodity trading hours (Issue #54 Multi-Feed AQI Flaring Ingestion, Issue #55 USGS Seismic, Issue #56 USGS Water Data).
 * **Milestone 2: Regular Model v1.6 "Ipatieff"** — PADD 3 Gulf Coast marine export terminal dynamics & waterborne export pricing.
 * **Milestone 3: Regular Model v2.0 "Hubbert"** — Multi-LLM consensus voting engine (Gemini 2.5 Flash + Claude 3.5 Haiku + GPT-4o-mini).
 
