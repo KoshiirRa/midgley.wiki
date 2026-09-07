@@ -110,18 +110,21 @@ CLOUDFLARE_AUTH_TOKEN="cf_token_..."
 # Optional: Public keyless queries work out-of-the-box. Add key for high-volume batch runs.
 CENSUS_API_KEY=""
 
-# Comma-separated list of refinery operator tickers to monitor for 8-K filings.
-# Default covers PBF Energy, HF Sinclair, Marathon Petroleum, Valero, Phillips 66.
-# Cloudflare Worker production: set EDGAR_8K_TICKERS in wrangler.toml [vars].
-# Add additional tickers for non-default supplying refineries (see §7 Prompt 3).
-EDGAR_8K_TICKERS="PBF,DINO,MPC,VLO,PSX"
 # Healthchecks Cron & Execution Heartbeat Monitoring (healthchecks.io, Issue #98)
 HEALTHCHECKS_PING_URL="https://hc-ping.com/12ab7587-e0ed-40ac-83ad-822f9eb56a3b"
+# Or separate daily/weekly endpoints:
+# HEALTHCHECKS_DAILY_PING_URL="https://hc-ping.com/<uuid>"
+# HEALTHCHECKS_WEEKLY_PING_URL="https://hc-ping.com/<uuid>"
 
 # Self-Hosted ArchiveBox Historical Preservation Server (github.com/ArchiveBox/ArchiveBox, Issue #97)
 ARCHIVEBOX_URL="http://10.42.42.54:8000"
 ARCHIVEBOX_API_KEY=""
 
+# Comma-separated list of refinery operator tickers to monitor for 8-K filings.
+# Default covers PBF Energy, HF Sinclair, Marathon Petroleum, Valero, Phillips 66.
+# Cloudflare Worker production: set EDGAR_8K_TICKERS in wrangler.toml [vars].
+# Add additional tickers for non-default supplying refineries (see §7 Prompt 3).
+EDGAR_8K_TICKERS="PBF,DINO,MPC,VLO,PSX"
 ```
 
 ---
@@ -231,6 +234,16 @@ python3 -m src.locations.national.main --llm
 Mine Qlib symbolic alpha factors and evaluate DDG-DA domain adaptation benchmarks:
 ```bash
 python3 -m scripts.benchmark_qlib_rd_agent
+```
+
+### Step 4: Verify Multi-Horizon Scoreboard & MLOps Accuracy Metrics
+Query the rolling scoreboard across discrete forecast horizons (1d through 5d) (Issue #209):
+```bash
+# Query 5-day horizon scoreboard metrics
+curl -X GET "http://localhost:8000/api/v1/forecast/scoreboard?locale=national&window=30&horizon=5"
+
+# Query 1-day (24h tactical) horizon scoreboard metrics
+curl -X GET "http://localhost:8000/api/v1/forecast/scoreboard?locale=tulsa&window=30&horizon=1"
 ```
 
 ---
@@ -654,4 +667,4 @@ python3 scripts/audit_feature_leakage.py --region Tulsa_OK --horizons 1,3,5,10,1
 
 ---
 
-*Midgley Version: `v0.4.2` | Engine: Gemini 2.5 Flash + Ridge (α=10.0) | License: Apache 2.0*
+*Midgley Version: `v0.5.0` | Engine: Gemini 2.5 Flash + Ridge (α=10.0) | License: Apache 2.0*
