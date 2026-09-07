@@ -284,3 +284,37 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 
 
 
+
+---
+
+## 29. SEC EDGAR 8-K Refinery Operator Monitor (Issue #129)
+
+* **Module:** `src/edgar_8k_monitor.py` (origin / local dev) & `workers/intraday_monitor_worker.ts` (edge / production)
+* **Architecture:** Edge-first. Production polling runs inside the Cloudflare Worker 15-minute cron (`pollEdgar8KFeeds()`), deduplicating via D1 `edgar_8k_seen` table on `midgley-cache-d1`. The Python module handles origin queue-consumer calls and local dev fallback.
+* **API Provider:** SEC EDGAR ATOM RSS (`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={ticker}&type=8-K&output=atom`) — free public API, no account required.
+* **Cost & Credentials:** $0.00/mo. Requires only `SEC_USER_AGENT` env var (name + email string per EDGAR robots.txt policy). Set as `wrangler secret put SEC_USER_AGENT` for the Cloudflare Worker.
+* **Target Refinery Operators:**
+
+| Ticker | Company | Primary Refinery | PADD | Locale |
+|---|---|---|---|---|
+| `PBF` | PBF Energy | Delaware City, DE (190k bpd) | 1B | Newark |
+| `DINO` | HF Sinclair | El Dorado / West Tulsa, OK | 2 | Tulsa |
+| `MPC` | Marathon Petroleum | Catlettsburg, KY (222k bpd) | 3/2 | Cincinnati |
+| `VLO` | Valero Energy | Multi-PADD | National | National |
+| `PSX` | Phillips 66 | Multi-PADD | National | National |
+
+Configurable via `EDGAR_8K_TICKERS` (comma-separated). Add non-default operators when onboarding new metro regions (see `SELF_HOSTING.md` §7 Prompt 3 item 7).
+
+* **Operational Relevance Keyword Gate (22 terms):** Filters ~85% noise filings (earnings, executive appointments, debt issuances). Passes: `outage`, `force majeure`, `fire`, `explosion`, `unplanned`, `shutdown`, `capacity reduction`, `turnaround`, `fcc`, `crude distillation`, `hydrocracker`, `coker`, `refinery`, `pipeline`, `leak`, `spill`, `environmental`, `flaring`, `evacuation`, `accident`, `incident`, `disruption`.
+* **Pipeline Integration:** Relevant 8-Ks route through `process_incoming_headline(source="EDGAR_8K")` → `extract_event_features_llm()` → `supply_disruption` / `overall_price_pressure` shock vectors → regional metro calibration agents.
+* **Deduplication:** Edge: D1 `edgar_8k_seen (accession_id TEXT PK, ticker TEXT, filed_at TEXT)` — permanent, no TTL. Local: `data/edgar_8k_cache.json`.
+* **Rate Limiting:** EDGAR public limit: 10 req/s. Worker enforces `0.12s` inter-request sleep on the origin path.
+* **D1 Migration (one-time):**
+  ```sql
+  CREATE TABLE IF NOT EXISTS edgar_8k_seen (
+    accession_id TEXT PRIMARY KEY,
+    ticker       TEXT NOT NULL,
+    filed_at     TEXT NOT NULL
+  );
+  ```
+* **Tests:** `tests/test_edgar_8k_monitor.py` — 7/7 passing.
