@@ -321,3 +321,18 @@ Configurable via `EDGAR_8K_TICKERS` (comma-separated). Add non-default operators
   );
   ```
 * **Tests:** `tests/test_edgar_8k_monitor.py` — 7/7 passing.
+---
+
+## 8. Firecrawl Web-to-Markdown Scraper API (Issue #83)
+* **Module:** `src/firecrawl_scraper.py` & `src/event_analyzer.py`
+* **API Provider:** Firecrawl API (`https://api.firecrawl.dev/v1/scrape`)
+* **Coverage:** Ingests deep web articles from breaking energy news portals, refinery operator disclosures, and state motor fuel tax portals, converting raw HTML into clean, structured Markdown with full JavaScript rendering support.
+* **Hard Quota Safety Valve Ledger (`data/firecrawl_quota.json`):**
+  - Enforces an **800 call/month hard safety cap** (and 30 call/day burst limit) out of the 1,000 free tier allowance.
+  - Automatically blocks outgoing API calls when cap is reached, seamlessly routing to the zero-cost native HTML parser.
+* **24-Hour Multi-Tier Response Caching:**
+  - Persists scraped Markdown at `data/firecrawl_cache.json` and in-memory cache keyed by SHA-256 hash of normalized URLs with a 24-hour TTL (86,400s) to prevent duplicate scraping.
+* **Deterministic Offline HTML Fallback ($0 Cost Guarantee):**
+  - Built-in `SimpleHTMLTextExtractor` using standard library `urllib` and `html.parser` to strip scripts, styles, navigation, and headers into clean Markdown with 100% offline resilience.
+* **URL Event Feature Extraction:**
+  - `extract_event_features_from_url()` in `src/event_analyzer.py` safely truncates scraped content to ~1,500 words to protect Gemini Flash token context budgets while extracting structured commodity impact vectors.
