@@ -159,3 +159,15 @@ w(d) = \exp\left(-\frac{d}{150.0}\right)
 
 - **Refinery Outage Shock Propagation Multiplier ($\Delta P_{\text{shock}}$):** Scales localized price shock impact by refinery capacity ($	ext{bpd}$), outage severity, and spatial distance-decay weight (d)$.
 - **Spherical Haversine Fallback Engine:** Automatically falls back to mathematical Haversine calculations when GeoPandas is uninstalled in lightweight container environments.
+
+
+---
+
+## 🚗 Metro Commuter Dependency & Demand Elasticity Calibration (Issue #75)
+
+Each regional metro model profile (`data/regional_metadata/*.json`) is calibrated with localized Census ACS commuter demographics:
+* **Tulsa, OK:** $91.7\%$ vehicle dependency ratio, $1.95$ vehicles/hh, $21.8$ min commute $\rightarrow$ Inelastic demand score $0.885$ (High pricing power).
+* **Greenville, NC:** $91.9\%$ vehicle dependency ratio, $1.88$ vehicles/hh, $21.2$ min commute $\rightarrow$ Inelastic demand score $0.879$.
+* **Cincinnati, OH:** $87.0\%$ vehicle dependency ratio, $1.86$ vehicles/hh, $25.1$ min commute $\rightarrow$ Inelastic demand score $0.814$.
+* **Newark, DE:** $82.0\%$ vehicle dependency ratio, $1.74$ vehicles/hh, $26.4$ min commute $\rightarrow$ Inelastic demand score $0.732$.
+* **Oakland / Bay Area, CA:** $67.0\%$ vehicle dependency ratio, $12.5\%$ public transit share, $18.5\%$ WFH $\rightarrow$ Inelastic demand score $0.548$ (Higher consumer substitution elasticity).

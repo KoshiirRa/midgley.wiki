@@ -336,3 +336,22 @@ Configurable via `EDGAR_8K_TICKERS` (comma-separated). Add non-default operators
   - Built-in `SimpleHTMLTextExtractor` using standard library `urllib` and `html.parser` to strip scripts, styles, navigation, and headers into clean Markdown with 100% offline resilience.
 * **URL Event Feature Extraction:**
   - `extract_event_features_from_url()` in `src/event_analyzer.py` safely truncates scraped content to ~1,500 words to protect Gemini Flash token context budgets while extracting structured commodity impact vectors.
+
+
+---
+
+## 🏛️ U.S. Census Bureau ACS Demographics & Commuter Metrics (`src/census_demographics.py`) (Issue #75)
+
+Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest demographic, vehicle availability, and commuting patterns across metropolitan statistical areas (MSAs) and refining benchmark counties.
+
+### Survey Tables & Key Indicators
+* **Household Vehicle Availability (`B08201`):** Quantifies distribution of 0, 1, 2, 3, and 4+ vehicle households (`vehicles_per_household`, `zero_vehicle_pct`).
+* **Commuting Mode Share (`B08301`):** Measures drive-alone, carpooling, public transit, walking, and work-from-home splits (`vehicle_dependency_ratio`, `transit_alternative_index`).
+* **Aggregate Travel Time to Work (`B08013`):** Computes average one-way commute duration in minutes (`mean_commute_minutes`).
+* **Captive Gasoline Demand Inelasticity Score ($S \in [0.0, 1.0]$):**
+  $$S = \text{clip}\left(0.50 \cdot \text{vehicle\_dependency} + 0.25 \cdot \frac{\text{veh\_per\_hh}}{2.0} + 0.25 \cdot \frac{\text{commute\_min}}{30.0} - 0.20 \cdot \text{transit\_alt}, 0.0, 1.0\right)$$
+
+### Adaptive Annual Release Window Caching
+* **Release Window Phase (Sept 1 – Sept 30):** Polls daily (`24h TTL`) during the annual September American Community Survey (ACS 1-Year) release period to detect when the new vintage year ($T-1$) is published.
+* **Locked Annual Cache Phase (Oct 1 – Aug 31):** Once the new vintage is confirmed, the cache locks forward until the following August 31st (~335+ days) with zero outbound network calls.
+* **$0 Compute & Data Cost:** 100% free public government API with deterministic offline baseline profiles.
