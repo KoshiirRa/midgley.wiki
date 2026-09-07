@@ -22,6 +22,17 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 * **Token Efficiency:** Achieves **90%–95% token savings** by pre-filtering raw text bulletins into ~150–300 tokens.
 * **0-Token SPC Risk Mapping:** Maps categorical convective risks deterministically in Python without requiring LLM tokens:
   - `HIGH`: 1.0 | `MDT`: 0.8 | `ENH`: 0.6 | `SLGT`: 0.4 | `MRGL`: 0.2 | `NONE`: 0.0
+* **Equation 3.1: Multi-Tiered Weather Vulnerability Matrix:**
+  $$\mathbf{W}_t = \mathbf{W}_{\text{National Basins}} + \mathbf{W}_{\text{Tulsa}} + \mathbf{W}_{\text{Newark}} + \mathbf{W}_{\text{Cincinnati}} + \mathbf{W}_{\text{Greenville}} + \mathbf{W}_{\text{Charlotte}} + \mathbf{W}_{\text{Oakland}} + \mathbf{W}_{\text{Port St. Lucie}}$$
+* **Regional Metro Weather Taxonomy:**
+  - **Tier 1 (National Basins):** Gulf Coast hurricane tracks (PADD 3 refining corridor) & Permian/Bakken production basin polar vortex freezes.
+  - **Tier 2 (Tulsa OK):** Tulsa County (`OKZ060`) EF-3 Tornado warnings (halting West Tulsa $125,000\text{ bpd}$ HF Sinclair loading racks, $+\$0.173/\text{gal}$ shock) and Cushing (`OKZ066`) sub-zero delivery freezes.
+  - **Tier 2 (Newark DE):** New Castle County (`DEZ001`) Nor'easters & storm surges affecting PBF Delaware City ($180,000\text{ bpd}$) loading racks, Big Stone Anchorage deepwater lightering halts, and C&D Canal freeze lockouts.
+  - **Tier 2 (Cincinnati OH/KY):** Hamilton County OH (`OHZ077`) & NKY (`KYZ091/092/093`) Ohio Valley flooding & Mississippi River low-water draft restrictions affecting river barge deliveries from Marathon Catlettsburg ($291,000\text{ bpd}$).
+  - **Tier 2 (Greenville NC):** Pitt County (`NCZ081`) Atlantic hurricane coastal inundation, Tar River flood crests ($>19\text{ ft}$), and winter ice storms throttling Selma/Apex terminal rack dispatch on Colonial Pipeline Lines 1 & 2.
+  - **Tier 2 (Charlotte NC):** Mecklenburg County (`NCZ071`) inland tropical cyclone wind gusts, Catawba River basin flooding, and severe convective power substation trips halting truck dispatches at Paw Creek petroleum tank farms.
+  - **Tier 2 (Oakland & SF Bay Area CA):** Alameda County (`CAZ508`) & Contra Costa County (`CAZ511`) atmospheric river bomb cyclones, PG&E Public Safety Power Shutoffs (PSPS) / Diablo winds impacting Chevron Richmond ($245,000\text{ bpd}$) CaRFG units, and USGS Hayward Fault seismic pipeline shutoffs.
+  - **Tier 2 (Port St. Lucie FL):** St. Lucie County (`FLZ147` / Zip `34952`) Atlantic hurricane evacuations/landfalls (Ian, Nicole, Milton), South Florida 25-inch flash flood rack washouts, and marine barge delays into Port Everglades and Port Canaveral berths.
 
 ---
 
