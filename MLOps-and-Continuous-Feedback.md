@@ -10,16 +10,16 @@ Midgley maintains persistent prediction tracking and automated model performance
 * **Persistent Ledger (`data/prediction_history.csv`):** Stores timestamped out-of-time forecasts across all 8 modeled national and metro regions.
 * **Ground-Truth Backfilling:** As target dates mature, `backfill_actual_prices_and_evaluate()` queries live market settlement prices from yfinance and fills in actual market prices alongside recorded predictions.
 
-### 1.1 Realized-vs-Predicted Rolling Scoreboard Engine
-* **Rolling Evaluation Windows:** Computes rolling 30-day, 60-day, 90-day, and all-time accuracy metrics (`compute_rolling_scoreboard_metrics`):
+### 1.1 Realized-vs-Predicted Rolling Scoreboard Engine (Issue #209)
+* **Rolling Evaluation Windows & Forecast Horizons:** Computes rolling 30-day, 60-day, 90-day, and all-time accuracy metrics across discrete forecast horizons (1-day, 2-day, 3-day, 4-day, 5-day out-of-time projections) via `compute_rolling_scoreboard_metrics` and `compute_horizon_scoreboard_breakdown`:
   - **Mean Absolute Error (MAE)**: $\text{MAE} = \frac{1}{N} \sum |y - \hat{y}|$
   - **Root Mean Squared Error (RMSE)**: $\text{RMSE} = \sqrt{\frac{1}{N} \sum (y - \hat{y})^2}$
   - **Mean Absolute Percentage Error (MAPE)**: $\text{MAPE} = \frac{1}{N} \sum \left|\frac{y - \hat{y}}{y}\right| \times 100$
   - **Directional Hit Rate (%)**: Percentage of correct trend direction calls (UP vs DOWN).
-  - **Naive Persistence Baseline Comparison**: Computes MAE of trivial persistence ($\hat{y}_{t+5} = y_t$).
+  - **Naive Persistence Baseline Comparison**: Computes MAE of trivial persistence ($\hat{y}_{t+h} = y_t$).
   - **Model MAE Uplift (%)**: $\text{Uplift}_{\text{MAE}} = \frac{\text{MAE}_{\text{naive}} - \text{MAE}_{\text{model}}}{\text{MAE}_{\text{naive}}} \times 100$.
-* **REST API Endpoint:** `GET /api/v1/forecast/scoreboard?locale=...&window=30`
-* **Public Dashboard Integration:** Interactive KPI Cards, Regional Accuracy Matrix, and Recent Completed Forecast Ledger embedded in `docs/index.html`.
+* **REST API Endpoint:** `GET /api/v1/forecast/scoreboard?locale=...&window=30&horizon=5` (returns `summary`, `horizon_breakdown`, `regional_breakdown`, and `recent_evaluations`).
+* **Public Dashboard Integration:** Interactive KPI Cards, Forecast Horizon Accuracy Breakdown Matrix, Regional Accuracy Matrix, and Recent Completed Forecast Ledger with Horizon column embedded in `docs/index.html`.
 
 ### 1.2 Cloud Relational Database Synchronization (`sync_predictions_to_cloud()`, Issue #82)
 * **Supported Cloud Relational Backends**:
