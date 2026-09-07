@@ -140,3 +140,10 @@ This page details the evolution of the **Midgley** forecasting engine from its i
 * **M85 Model v1.0 "Olah":** 85% methanol blend pricing & natural gas feedstock spot markets.
 * **CNG Model v1.0 "Pickens":** Compressed natural gas for municipal transit & heavy trucking fleets.
 * **LPG Model v1.0 "Snelling":** Liquefied petroleum gas (propane & butane) NGL storage levels (Mont Belvieu/Conway) & grain drying demand.
+
+### Phase 9: System Release v0.4.2 — EDGAR 8-K Refinery Monitor, AQI Flaring Detection & Seismic Suite (Issue #129, #54, #55, #56)
+* **SEC EDGAR 8-K Refinery Operator Monitor (Issue #129):** Implemented EDGAR8KMonitor (src/edgar_8k_monitor.py) and pollEdgar8KFeeds() (workers/intraday_monitor_worker.ts) for edge-first 8-K filing polling from PBF, HF Sinclair, Marathon, Valero, and Phillips 66. 22-keyword operational gate filters ~85% noise. Routes relevant disclosures via process_incoming_headline(source= EDGAR_8K) into the event scoring pipeline.
+* **Multi-Feed AQI & Refinery Flaring Outage Detection (Issue #54):** Built AQIFeedConnector (src/aqi_feed.py) monitoring fence-line PM2.5/SO2 Z-scores across Bay Area, Tulsa, Delaware Valley, and Catlettsburg refinery corridors with 12-24h lead time over commercial news.
+* **USGS Seismic Fuel Risk Scoring (Issue #55):** Built USGSSeismicConnector (src/usgs_seismic.py) evaluating 3D hypocentral distance attenuation across 5 refining corridors (Bay Area, Cushing, SoCal, Mid-Atlantic, New Madrid).
+* **USGS Water Data Telemetry (Issue #56):** Built USGSWaterFeedConnector (src/usgs_water_feed.py) ingesting streamflow, gage height, water temperature, and specific conductance across 13 stations in 6 hydrological clusters.
+
