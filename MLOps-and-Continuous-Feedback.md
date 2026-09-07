@@ -66,3 +66,16 @@ Midgley maintains persistent prediction tracking and automated model performance
 * **Module:** `src/core_monitor.py`
 * **Query Scope:** Queries `https://api.core.ac.uk/v3/search/works` for recent open-access research papers on energy commodity forecasting, refining rack margins, oil market volatility, and machine learning time-series literature within the 7-day review window.
 * **Outputs:** Formats titles, authors, DOIs, PDF links, and abstract snippets into weekly review reports alongside arXiv preprints.
+
+---
+
+## 7. Quantitative Feature Leakage & Factor Decay Auditor (src/feature_auditor.py, Issue #146)
+* **Modules:** \src/feature_auditor.py\ & \scripts/audit_feature_leakage.py\
+* **Point-in-Time Temporal Leakage Detection:** Computes lead/lag cross-correlations ((f_t, y_{t+k})$ vs (f_t, y_{t-k})$) across EIA, FRED, NOAA, USDA, and futures series to detect unphysical future returns leakage ($|r| > 0.50$) or inverted lead anomalies.
+* **Multi-Horizon Factor IC & Decay Half-Life Analysis:** Evaluates Pearson IC, Spearman Rank IC, and IC Information Ratio across forward horizons  \in \{1, 3, 5, 10, 14, 20\}\text{ days}$, fitting empirical exponential decay half-lives ({1/2} = -\frac{\ln 2}{\lambda}$) to validate qualitative event shock decay priors.
+* **Combinatorial Symmetric Cross-Validation (CSCV) & Overfitting Inference:** Computes Probability of Backtest Overfitting (PBO) and Deflated Sharpe Ratios (DSR / PSR) adjusting for multiple testing.
+* **CLI Utility:**
+  \\\ash
+  python3 scripts/audit_feature_leakage.py --region Tulsa_OK --horizons 1,3,5,10,14,20 --output data/feature_audit_report.json
+  \\\
+* **Weekly Review Integration:** Feature leakage pass rates and PBO percentages are automatically embedded into Saturday weekly review issues.
