@@ -115,6 +115,13 @@ CENSUS_API_KEY=""
 # Cloudflare Worker production: set EDGAR_8K_TICKERS in wrangler.toml [vars].
 # Add additional tickers for non-default supplying refineries (see §7 Prompt 3).
 EDGAR_8K_TICKERS="PBF,DINO,MPC,VLO,PSX"
+# Healthchecks Cron & Execution Heartbeat Monitoring (healthchecks.io, Issue #98)
+HEALTHCHECKS_PING_URL="https://hc-ping.com/12ab7587-e0ed-40ac-83ad-822f9eb56a3b"
+
+# Self-Hosted ArchiveBox Historical Preservation Server (github.com/ArchiveBox/ArchiveBox, Issue #97)
+ARCHIVEBOX_URL="http://10.42.42.54:8000"
+ARCHIVEBOX_API_KEY=""
+
 ```
 
 ---

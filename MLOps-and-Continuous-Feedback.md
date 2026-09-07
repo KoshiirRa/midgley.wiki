@@ -89,3 +89,22 @@ Midgley maintains persistent prediction tracking and automated model performance
 * **Weekly Review Integration:** Logs rolling degradation tables and out-of-time hit rates during automated weekly Saturday review runs, embedding active W&B run URLs in GitHub issue reports.
 * **Zero-Cost Soft Dependency:** Runs in `offline` mode or no-ops silently if `WANDB_API_KEY` is not present, guaranteeing 0 infrastructure cost and offline test resiliency.
 
+
+
+---
+
+## 9. Healthchecks.io Pipeline Heartbeats & Dead-Man's Snitch Monitoring (Issue #98)
+* **Module:** `src/healthcheck_monitor.py`
+* **Primary Role:** Monitors scheduled daily forecasting and Saturday weekly review executions, dispatching `/start`, `/0` (with execution duration/logs), and `/fail` pings to Healthchecks.io endpoints.
+
+---
+
+## 10. Open Source AI Radar Automated Model Discovery (Issue #187)
+* **Module:** `src/data_ingestion.py` & `src/api_server.py`
+* **Primary Role:** Ingests state-of-the-art open-weights LLMs/SLMs and benchmark capability scores via `GET /api/v1/system/radar` and embeds capability tracking sections in Saturday weekly review issues.
+
+---
+
+## 11. Sapient PRAXIST Autonomous Energy Research Engine (Issue #188)
+* **Module:** `src/praxist_engine.py`
+* **Primary Role:** Enables autonomous formulation, backtesting, and statistical validation of empirical feature hypotheses ($p < 0.05$) and hyperparameter sweeps, synthesizing research findings into Saturday weekly model reviews.

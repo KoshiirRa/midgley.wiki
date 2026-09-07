@@ -394,3 +394,32 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
   - 	ips_10y_real_yield: 10-Year TIPS Real Interest Rate ({10\text{Y},\text{TIPS}}$ in %), measuring real inflation expectations and inventory financing carry costs.
   - 	reasury_spread_delta_5d: 5-day yield curve slope momentum ($\Delta \text{Spread}_{t, t-5}$).
 * **Feature Engineering Integration:** Merged chronologically into the quantitative feature matrix (uild_feature_matrix()) and registered in quant_features in prepare_chronological_splits().
+
+
+---
+
+## 31. Open Source AI Radar REST API & Model Capability Ingestion (`src/data_ingestion.py`, Issue #187)
+* **Module:** `OpenSourceAIRadarConnector` | **REST API:** `GET /api/v1/system/radar`
+* **API Providers:** Open Source AI Radar REST endpoints (`api.opensourceai.io/v1/radar/models`).
+* **Ingested Features:** Open-weights LLMs/SLMs, parameter sizes (`7B`, `70B`, etc.), quantization profiles (`Q4_K_M`, `FP8`, `AWQ`), benchmark scores, and licenses.
+* **Caching & Resilience:** 24-hour disk cache (`data/radar_cache.json`) with deterministic fallback model registry.
+
+---
+
+## 32. Self-Hosted ArchiveBox Historical Article Preservation Engine (`src/archive_service.py`, Issue #97)
+* **Module:** `ArchiveBoxClient` in `src/archive_service.py`
+* **Primary Role:** Submits qualitative news, OPEC bulletins, and refinery outage URLs to self-hosted ArchiveBox instances (`POST /api/v1/core/add/`) asynchronously via background thread pools.
+* **Dual-Tier Snapshot Ledger:** If ArchiveBox instance is unreachable or disabled, saves local markdown snapshots to `data/archives/` and records entries in `data/archived_events_ledger.json`.
+
+---
+
+## 33. Healthchecks.io Pipeline Heartbeat & Dead-Man's Snitch Monitoring (`src/healthcheck_monitor.py`, Issue #98)
+* **Module:** `HealthcheckMonitor` in `src/healthcheck_monitor.py`
+* **Dispatch Endpoints:** Supports `/start`, `/0` (or `POST /` with execution logs/duration), and `/fail`.
+* **Integrated Workflows:** Daily 02:00 AM Central forecast runs (`src/prediction_logger.py`) and Saturday 08:00 AM Central weekly review audits (`src/weekly_issue_reporter.py`).
+
+---
+
+## 34. Sapient PRAXIST Autonomous Energy Research Engine (`src/praxist_engine.py`, Issue #188)
+* **Module:** `PraxistResearchHarness` in `src/praxist_engine.py`
+* **Primary Role:** Programmatic evaluation harness enabling LLM agents to formulate empirical feature engineering hypotheses, run out-of-sample backtests, compute paired $t$-tests and $p$-values, and execute parameter sweeps (Ridge $\alpha$, decay half-life $t_{1/2}$).

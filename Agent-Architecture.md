@@ -13,6 +13,8 @@ The Midgley forecasting system operates an ensemble of 8 specialized, loosely co
 * **Intraday Anomaly Gate & Cloudflare Queues Buffer:** Fast-path regex trigger gate evaluating headline shock intensity (**|overall_price_pressure| ≥ 0.40** or **supply_disruption ≥ 0.50**). Integrated with Cloudflare Queues (`intraday-event-queue` producer/consumer with DLQ `intraday-event-dlq` - Issue #194) to buffer high-frequency headline bursts and incoming webhooks asynchronously before origin execution.
 * **NOAA Weather & `wxs.us` Integration:** Ingests lightweight terminal endpoints from `t.wxs.us` to achieve 90%–95% token savings and 0-token deterministic SPC convective risk mapping (High: 1.0, Moderate: 0.8, Enhanced: 0.6, Slight: 0.4, Marginal: 0.2).
 
+* **Self-Hosted ArchiveBox Client (`src/archive_service.py`, Issue #97):** Dispatches asynchronous web page snapshot captures to self-hosted ArchiveBox instances (`POST /api/v1/core/add/`) via non-blocking thread pools, with local markdown snapshot fallback (`data/archived_events_ledger.json` + `data/archives/`).
+
 ---
 
 ## 2. Exponential Memory Fusion Agent
@@ -79,6 +81,12 @@ $$
 ## 7. Model Performance Review & Continuous Feedback Loop Agent
 * **Modules:** `.github/workflows/weekly_model_review.yml`, `src/weekly_issue_reporter.py`, `src/catalog_monitor.py`, `src/arxiv_monitor.py`
 * **Primary Role:** Runs every Saturday morning at 08:00 AM Central / 13:00 UTC on GitHub Actions. Computes rolling MAE, RMSE, and Directional Hit Rates across 30-day, 60-day, and 90-day windows. Self-reviews open GitHub repository issues with Gemini 2.5 Flash, monitors 6 major developer catalog indexes, scrapes arXiv.org for quantitative preprints, and files diagnostic loss signals back into model recalibration.
+
+---
+
+* **Healthchecks.io Pipeline Heartbeats (`src/healthcheck_monitor.py`, Issue #98):** Dispatches start, success, duration, and failure pings to dead-man's snitch endpoints across daily forecasting and Saturday review runs.
+* **Open Source AI Radar Model Discovery (`src/data_ingestion.py`, Issue #187):** Ingests open-weights LLM/SLM releases, quantization benchmarks, and capability metrics via `GET /api/v1/system/radar`.
+* **Sapient PRAXIST Research Harness (`src/praxist_engine.py`, Issue #188):** Programmatic research harness for formulating, backtesting, and statistically validating empirical feature hypotheses ($p < 0.05$).
 
 ---
 

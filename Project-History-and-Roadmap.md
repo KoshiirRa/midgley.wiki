@@ -123,6 +123,15 @@ This page details the evolution of the **Midgley** forecasting engine from its i
 * **Zero-Cost Internet Archive Wayback Machine Cloud Archiving (Issue #197):** Built `src/wayback_archiver.py` submitting breaking energy news, OPEC bulletins, and refinery outage URLs to the Internet Archive Save API (`https://web.archive.org/save/{url}`), attaching permanent `archive_url` strings to event results in `data/intraday_events.json` and system logs.
 
 
+
+### Phase 10: System Release v0.5.0 — Milestone 10: Weekly Review v1.0 "Audit" (#97, #98, #187, #188 - Current)
+* **Healthchecks.io Pipeline Heartbeat Monitoring (Issue #98):** Built `HealthcheckMonitor` (`src/healthcheck_monitor.py`) with start, success, duration, and failure pings integrated into daily forecasting and Saturday weekly review workflows.
+* **Open Source AI Radar Model Discovery (Issue #187):** Built `OpenSourceAIRadarConnector` (`src/data_ingestion.py`), `GET /api/v1/system/radar` (`src/api_server.py`), and automated model capability tracking in Saturday review reports.
+* **Self-Hosted ArchiveBox Historical Article Preservation (Issue #97):** Built `ArchiveBoxClient` (`src/archive_service.py`) with asynchronous thread pool dispatch, local markdown snapshot ledger fallback (`data/archived_events_ledger.json` + `data/archives/`), and zero-latency event scoring hooks.
+* **Sapient PRAXIST Autonomous Energy Research Engine (Issue #188):** Built `PraxistResearchHarness` (`src/praxist_engine.py`) with programmatic hypothesis testing, statistical $t$-test scoring, multi-parameter sweeps, and automated weekly review research sections.
+* **Milestone 10 Completion:** 100% of all 21 component issues closed.
+
+
 ## 🎯 Future Development & Long-Term Roadmap
 
 ### Near-Term Milestones (Regular Gasoline Model Lineage)
