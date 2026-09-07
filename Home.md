@@ -96,3 +96,4 @@ Explore the topic guides below:
 7. [[Environment-State-and-Dev-vs-Prod]]: Deep-dive operational matrix comparing Production (`main` / Actions / Pages) and Development (`dev` / `dev-vm` `10.42.42.54`).
 8. [[Self-Hosting]]: Standalone server & VM deployment, 3-tier edge cache setup, LLM discovery prompts, and 9-step guide for adding new metro regions.
 9. [[Incoming-Webhook-Formatting-Guide]]: Formatting incoming webhook HTTP POST payloads (`POST /api/v1/events/webhook`), HMAC-SHA256 headers, locale target routing matrix, and setup recipes for Zapier, IFTTT, Google Alerts, and TradingView.
+10. [[Academic-Citations-and-Research-Foundations]]: Peer-reviewed academic research papers, foundational theorems, and mathematical algorithms implemented in Midgley.
