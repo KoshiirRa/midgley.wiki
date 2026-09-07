@@ -2,7 +2,7 @@
 
 Welcome to the official **Midgley Framework Wiki**. 
 
-Midgley is an **LLM Multi-Agent Time-Series Forecasting Engine** designed to predict wholesale national RBOB gasoline futures and localized metro pump prices across 7 major US regional metro markets by fusing unstructured financial news, NOAA weather alerts, maritime chokepoints, executive social media, alternative physical volatility indicators, and local refining dynamics into quantitative estimators.
+Midgley is an **LLM Multi-Agent Time-Series Forecasting Engine** designed to predict wholesale national RBOB gasoline futures and localized metro pump prices across 7 major US regional metro markets by fusing unstructured financial news, NOAA weather alerts, maritime chokepoints & inland waterways, executive social media, alternative physical volatility indicators, and local refining dynamics into quantitative estimators.
 
 ---
 
@@ -24,7 +24,7 @@ Midgley is an **LLM Multi-Agent Time-Series Forecasting Engine** designed to pre
                │    UNSTRUCTURED NEWS, NOAA WEATHER & PHYSICAL DATA FEEDS    │
                │  • Geopolitical Headlines & OPEC Press Releases             │
                │  • NOAA NWS API (api.weather.gov via t.wxs.us)              │
-               │  • Maritime Chokepoints (Hormuz 21M bpd, Suez, Venezuela)   │
+               │  • Maritime & Waterway Chokepoints (Hormuz, Suez, Rivers)   │
                │  • Executive Social Feed (Trump Twitter / Truth Social)     │
                │  • Physical Alternative Feeds (Cboe OVX & Baker Hughes)     │
                └──────────────────────────────┬──────────────────────────────┘
