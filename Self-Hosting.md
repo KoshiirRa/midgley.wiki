@@ -57,6 +57,9 @@ FIRECRAWL_API_KEY="fc-..."
 # Official U.S. EIA Open Data v2 Key (Weekly PADD Stocks & Utilization)
 EIA_API_KEY="eia_api_key_here"
 
+# U.S. EPA AirNow API Key (airnowapi.org - Free 500 req/hr developer account, Issue #73)
+AIRNOW_API_KEY="0882E80D-3459-4F86-ADE5-A38F34CFE021"
+
 # St. Louis Fed FRED Key (Macro Energy & Retail Index Series)
 FRED_API_KEY="fred_api_key_here"
 
@@ -77,6 +80,12 @@ MIDGLEY_IP_SECURITY_ENABLED="1"   # Set to 0 to disable IP reputation checking
 
 # Optional OilpriceAPI Integration (25 call/day safety cap)
 OILPRICEAPI_KEY="op_live_..."
+
+# Weights & Biases (W&B) MLOps & Validation Loss Tracking (wandb.ai, Issue #80)
+# Free personal tier (100 GB storage). Optional: runs offline/no-op if unset.
+WANDB_API_KEY="wandb_v1_..."
+WANDB_PROJECT="midgley-gas-forecasting"
+WANDB_MODE="online"               # Options: 'online', 'offline', 'disabled'
 
 # ==============================================================================
 # 3-TIER MULTI-TIER EDGE CACHE & QUOTA LEDGER CREDENTIALS (OPTIONAL)
@@ -630,6 +639,12 @@ systemctl --user status midgley-api.service
 systemctl --user list-timers --all
 ```
 
+### 5. Execute Feature Leakage & Factor Decay Validation Audit (Issue #146)
+Run the quantitative research validation auditor to verify point-in-time temporal alignment, calculate Probability of Backtest Overfitting (PBO), and fit multi-horizon factor decay curves:
+```bash
+python3 scripts/audit_feature_leakage.py --region Tulsa_OK --horizons 1,3,5,10,14,20 --output data/feature_audit_report.json
+```
+
 ---
 
-*Midgley Version: `v0.3.3` | Engine: Gemini 2.5 Flash + Ridge (α=10.0) | License: Apache 2.0*
+*Midgley Version: `v0.4.2` | Engine: Gemini 2.5 Flash + Ridge (α=10.0) | License: Apache 2.0*

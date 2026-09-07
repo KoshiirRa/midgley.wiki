@@ -70,12 +70,22 @@ Midgley maintains persistent prediction tracking and automated model performance
 ---
 
 ## 7. Quantitative Feature Leakage & Factor Decay Auditor (src/feature_auditor.py, Issue #146)
-* **Modules:** \src/feature_auditor.py\ & \scripts/audit_feature_leakage.py\
-* **Point-in-Time Temporal Leakage Detection:** Computes lead/lag cross-correlations ((f_t, y_{t+k})$ vs (f_t, y_{t-k})$) across EIA, FRED, NOAA, USDA, and futures series to detect unphysical future returns leakage ($|r| > 0.50$) or inverted lead anomalies.
-* **Multi-Horizon Factor IC & Decay Half-Life Analysis:** Evaluates Pearson IC, Spearman Rank IC, and IC Information Ratio across forward horizons  \in \{1, 3, 5, 10, 14, 20\}\text{ days}$, fitting empirical exponential decay half-lives ({1/2} = -\frac{\ln 2}{\lambda}$) to validate qualitative event shock decay priors.
+* **Modules:** `src/feature_auditor.py` & `scripts/audit_feature_leakage.py`
+* **Point-in-Time Temporal Leakage Detection:** Computes lead/lag cross-correlations ($(f_t, y_{t+k})$ vs $(f_t, y_{t-k})$) across EIA, FRED, NOAA, USDA, and futures series to detect unphysical future returns leakage ($|r| > 0.50$) or inverted lead anomalies.
+* **Multi-Horizon Factor IC & Decay Half-Life Analysis:** Evaluates Pearson IC, Spearman Rank IC, and IC Information Ratio across forward horizons $H \in \{1, 3, 5, 10, 14, 20\}\text{ days}$, fitting empirical exponential decay half-lives ($t_{1/2} = -\frac{\ln 2}{\lambda}$) to validate qualitative event shock decay priors.
 * **Combinatorial Symmetric Cross-Validation (CSCV) & Overfitting Inference:** Computes Probability of Backtest Overfitting (PBO) and Deflated Sharpe Ratios (DSR / PSR) adjusting for multiple testing.
 * **CLI Utility:**
-  \\\ash
+  ```bash
   python3 scripts/audit_feature_leakage.py --region Tulsa_OK --horizons 1,3,5,10,14,20 --output data/feature_audit_report.json
-  \\\
+  ```
 * **Weekly Review Integration:** Feature leakage pass rates and PBO percentages are automatically embedded into Saturday weekly review issues.
+
+---
+
+## 8. Weights & Biases (W&B) Experiment Tracking & Validation Loss (Issue #80)
+* **Module:** `src/wandb_logger.py` | **Dashboard:** [wandb.ai/midgley-gas-forecasting](https://wandb.ai)
+* **Experiment Runs & Validation Curves:** Logs quantitative model training runs, hyperparameter sweeps (Ridge $\alpha$, XGBoost max_depth/learning_rate), rolling 30d/60d/90d validation loss curves, and backtest risk metrics (Sharpe, Sortino, Max Drawdown).
+* **Feature Importance Artifacts:** Automatically records feature importance tables and SHAP attribution breakdowns as W&B Artifacts.
+* **Weekly Review Integration:** Logs rolling degradation tables and out-of-time hit rates during automated weekly Saturday review runs, embedding active W&B run URLs in GitHub issue reports.
+* **Zero-Cost Soft Dependency:** Runs in `offline` mode or no-ops silently if `WANDB_API_KEY` is not present, guaranteeing 0 infrastructure cost and offline test resiliency.
+
