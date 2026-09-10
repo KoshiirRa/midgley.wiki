@@ -670,3 +670,7 @@ python3 scripts/audit_feature_leakage.py --region Tulsa_OK --horizons 1,3,5,10,1
 ---
 
 *Midgley Version: `v0.5.0` | Engine: Gemini 2.5 Flash + Ridge (α=10.0) | License: Apache 2.0*
+
+
+### CoSPOT Spectral & Wavelet Engine Zero-Dependency Execution
+All Fourier and Wavelet transformations in `src/cospot_spectral_engine.py` run natively on standard Python libraries (`numpy`, `scipy`) without requiring extra cloud subscriptions, GPU accelerators, or third-party paid dependencies.

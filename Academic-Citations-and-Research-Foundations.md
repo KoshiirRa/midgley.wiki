@@ -2,7 +2,7 @@
 
 Midgley is built upon theoretical theorems, econometric diagnostics, and multi-agent machine learning architectures published in peer-reviewed scientific literature and arXiv pre-prints.
 
-This ledger indexes all 12 implemented papers, detailing their mathematical formulations and target code modules in Midgley.
+This ledger indexes all 13 implemented papers, detailing their mathematical formulations and target code modules in Midgley.
 
 ---
 
@@ -27,3 +27,4 @@ This ledger indexes all 12 implemented papers, detailing their mathematical form
 
 ## 🌐 Public Citations Portal
 Explore the interactive visual citations portal at: **[https://koshiirra.github.io/midgley/citations.html](https://koshiirra.github.io/midgley/citations.html)**
+| **13** | [CoSPOT: Compositional Spectral Prompts for OTSF](https://arxiv.org/abs/2609.02093v1) | Seungyoon Choi, Youngin Cho et al. (KAIST) | Sep 2026 | `src/cospot_spectral_engine.py`, `src/event_analyzer.py`, `src/models.py` | **Compositional Spectral Prompts & DWT Wavelet Context**: Orthogonal Fourier basis decomposition ($T_{\text{dom}}, E_{\text{low}}, H_{\text{spectral}}$) and 2-level DWT wavelet filtering ($D_1, D_2, A_2$) to condition Gemini prompts on frequency regimes, resolving LLM numerical blindness with geometric loss-decayed online projection head adaptation ($\delta=0.90$). |

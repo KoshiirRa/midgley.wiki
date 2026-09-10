@@ -93,3 +93,10 @@ $$
 ## 8. Public Web Dashboard & Presentation Agent
 * **Module:** `src/dashboard_generator.py`
 * **Primary Role:** Builds responsive, multi-page web applications deployed to GitHub Pages (`docs/`). Renders the **Last Run Intelligence & Impact Audit Component**, historical interactive charts, scenario impact toggles, live retail pump price cards, and the **Interactive Fill-Up Timing & Estimated Savings Advisor** (`docs/savings.html` & `docs/savings/index.html`) (Issue #91).
+
+
+### CoSPOT Compositional Spectral & Wavelet Engine (Issue #215, arXiv:2609.02093)
+- **Discrete Fourier Transform (DFT)**: Decomposes price series into orthogonal frequency bases with low-pass filtering and spectral entropy.
+- **Discrete Wavelet Transform (DWT)**: Isolates micro-noise (D1) vs localized shock variations (D2) vs macro trend baselines (A2).
+- **Prompt Context Enrichment**: Injects `[MARKET FREQUENCY & SPECTRAL REGIME]` blocks into Gemini 2.5 Flash event analysis prompts.
+- **Online Projection Adapter**: Rapidly adapts projection weights with geometric loss decay ($\delta=0.90$) to eliminate concept drift.
