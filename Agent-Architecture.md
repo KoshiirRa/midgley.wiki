@@ -100,3 +100,10 @@ $$
 - **Discrete Wavelet Transform (DWT)**: Isolates micro-noise (D1) vs localized shock variations (D2) vs macro trend baselines (A2).
 - **Prompt Context Enrichment**: Injects `[MARKET FREQUENCY & SPECTRAL REGIME]` blocks into Gemini 2.5 Flash event analysis prompts.
 - **Online Projection Adapter**: Rapidly adapts projection weights with geometric loss decay ($\delta=0.90$) to eliminate concept drift.
+
+
+### Agent 7: Weekly Review 2.0 & Episodic Agent Memory (Issue #230)
+- **Retain-Recall-Reflect Triad**: Implements episodic memory (`src/agent_memory.py`) capturing resolved prediction experiences and residual outliers ($|error| \ge \$0.25/\text{gal}$).
+- **Vectorize Hindsight on Google Cloud Run**: Scaled-to-zero container (`midgley-hindsight`) backed by Supabase PostgreSQL (`pgvector`) for dense cosine similarity search.
+- **Zero-Cost SQLite FTS5 Fallback**: 100% offline local memory store (`data/agent_memory.sqlite`) with BM25 keyword matching for $0 cost execution.
+- **Qualitative Anomaly Post-Mortems**: Synthesizes root-cause diagnoses, historical shock analogies, and parameter calibration recommendations in Saturday review reports.

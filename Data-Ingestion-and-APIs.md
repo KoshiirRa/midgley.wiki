@@ -434,3 +434,11 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
 ## 34. Sapient PRAXIST Autonomous Energy Research Engine (`src/praxist_engine.py`, Issue #188)
 * **Module:** `PraxistResearchHarness` in `src/praxist_engine.py`
 * **Primary Role:** Programmatic evaluation harness enabling LLM agents to formulate empirical feature engineering hypotheses, run out-of-sample backtests, compute paired $t$-tests and $p$-values, and execute parameter sweeps (Ridge $\alpha$, decay half-life $t_{1/2}$).
+
+
+### Vectorize Hindsight Agent Memory API Gateway (`src/hindsight_client.py`, Issue #230)
+| Endpoint | Method | Purpose | Payload |
+| :--- | :---: | :--- | :--- |
+| `/v1/default/banks/{bank_id}/memories` | `POST` | Ingests resolved prediction experience & shock tags | `RetainRequest` (`items: [{content, tags, document_id}]`) |
+| `/v1/default/banks/{bank_id}/memories/recall` | `POST` | Dense vector & BM25 analogy search | `RecallRequest` (`query, tags, budget`) |
+| `/v1/default/banks/{bank_id}/reflect` | `POST` | Agentic synthesis of anomaly post-mortems | `ReflectRequest` (`query, budget`) |
