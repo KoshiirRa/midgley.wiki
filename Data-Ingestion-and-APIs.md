@@ -442,3 +442,15 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
 | `/v1/default/banks/{bank_id}/memories` | `POST` | Ingests resolved prediction experience & shock tags | `RetainRequest` (`items: [{content, tags, document_id}]`) |
 | `/v1/default/banks/{bank_id}/memories/recall` | `POST` | Dense vector & BM25 analogy search | `RecallRequest` (`query, tags, budget`) |
 | `/v1/default/banks/{bank_id}/reflect` | `POST` | Agentic synthesis of anomaly post-mortems | `ReflectRequest` (`query, budget`) |
+
+
+## 29. Hindsight Agent Memory & Episodic Reflection Telemetry (Issue #230)
+
+* **Modules:** `src/agent_memory.py`, `src/hindsight_client.py`, `src/telemetry.py`
+* **Prometheus Metrics Stream (`GET /metrics`):**
+  - `agent_memory_operations_total{environment, operation}`: Operational counter tracking `retain`, `recall`, and `reflect` invocations.
+  - `agent_memory_backend_calls_total{environment, backend}`: Tracks routing between Google Cloud Run Hindsight (`hindsight_cloud`) and local SQLite FTS5 (`sqlite_fts5`).
+  - `agent_memory_stored_experiences_total{environment}`: Live gauge count of retained prediction experience records in local SQLite storage.
+  - `agent_memory_stored_reflections_total{environment}`: Live gauge count of synthesized anomaly post-mortems and mental models.
+* **Grafana Dashboards:** Ready-to-import panels configured in `grafana/dashboard_observability.json` for memory operations throughput, backend distribution, and retained experience growth.
+* **Axiom & Sentry Telemetry:** APL queries and container cold-start timeout alerts documented in `docs/OBSERVABILITY_DASHBOARDS.md` and `docs/TELEMETRY_HANDOFF.md`.
