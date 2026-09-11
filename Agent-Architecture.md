@@ -107,3 +107,33 @@ $$
 - **Vectorize Hindsight on Google Cloud Run**: Scaled-to-zero container (`midgley-hindsight`) backed by Supabase PostgreSQL (`pgvector`) for dense cosine similarity search.
 - **Zero-Cost SQLite FTS5 Fallback**: 100% offline local memory store (`data/agent_memory.sqlite`) with BM25 keyword matching for $0 cost execution.
 - **Qualitative Anomaly Post-Mortems**: Synthesizes root-cause diagnoses, historical shock analogies, and parameter calibration recommendations in Saturday review reports.
+
+---
+
+## 9. Real-Time Discord Webhook Notification Gateway (Issue #234)
+* **Module:** `src/discord_notifier.py`
+* **Primary Role:** Automatically triggers whenever breaking news headlines, refinery trips, or geopolitical shocks trip intraday anomaly thresholds ($|\Delta P| \ge 0.40$ or $S \ge 0.50$).
+* **Environment Isolation:** Evaluates `MIDGLEY_ENV` and `GITHUB_ACTIONS` runtime state to badge alerts as `[PRODUCTION]` or `[DEVELOPMENT]`.
+* **Telemetry Embed:** Attaches triggering news headline prose, ingestion source, target locales, quantitative shock vectors, original article links, and Internet Archive Wayback permanent snapshot URLs.
+* **Severity Color Dynamics:** Red (`#E74C3C`) for severe supply shocks ($S \ge 0.50$) / price surges ($\Delta P \ge +0.40$), Green (`#2ECC71`) for downward price relief ($\Delta P \le -0.20$), and Orange (`#E67E22`) for general volatility.
+
+---
+
+## 10. Chronological 15-Section Mathematical Pipeline Specification (`docs/math.html`)
+The mathematical framework is structured in strict chronological multi-agent execution pipeline order:
+1. `01`: Quantitative Commodity Futures & 3-2-1 Crack Spread Modeling ($P_{\text{RBOB}}, P_{\text{WTI}}, P_{\text{ULSD}}, \text{Crack}_{321}$)
+2. `02`: Alternative Physical Feeds, Macroeconomics & Market Positioning ($\text{OVX}, \text{Rigs}, Y_{10\text{y}}, \text{TIPS}, \text{COT}, \text{FERC}, \text{EIA}, \text{USDA}$)
+3. `03`: Live News Streams, Web Scraping & Multi-Tiered LLM Extraction (Finlight, Firecrawl, RSS, Webhook, Tier 1–3 Failover)
+4. `04`: Executive Social Media Stream & Weekday vs. Weekend Gap Dynamics ($\mathbf{V}_{\text{social}}$ with $1.42\times$ multiplier)
+5. `05`: Multi-Tiered NOAA Weather Risk & Atmospheric Convective Dynamics
+6. `06`: Global & Regional Maritime Chokepoints, Inland River Barging & Waterborne Terminals
+7. `07`: USGS 3D Hypocentral Seismic Attenuation, Hydrological Telemetry & Industrial AQI Outage Risk
+8. `08`: Microsoft Qlib Symbolic Alpha Factor Mining, Spectral CoSPOT & Dynamic Domain Adaptation
+9. `09`: Econometric Exponential Memory Decay & Category-Specific Shock Fusion ($t_{1/2} \in [2.5, 14.0]\text{d}$, $\omega_{\text{fusion}}$)
+10. `10`: Standardized Ridge Estimator & Purged Combinatorial Cross-Validation (CPCV)
+11. `11`: CARB Regulatory Burden & PADD 5 Refining Island Isolation ($T_{\text{CARB}} = \$0.953/\text{gal}$)
+12. `12`: Ultra-Low Sulfur Diesel (ULSD) & Distillate Crack Spread Modeling
+13. `13`: Dynamic Volatility-Gated Persistence Blending (DV-GPB) & Empirical Residual CI
+14. `14`: Local Metro Basis Differentials, Spatial Freight & Retail Rack Margins
+15. `15`: End-to-End Master Prediction Synthesis & Mathematical Factor Composition
+

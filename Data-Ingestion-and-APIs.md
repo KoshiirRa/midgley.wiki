@@ -454,3 +454,23 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
   - `agent_memory_stored_reflections_total{environment}`: Live gauge count of synthesized anomaly post-mortems and mental models.
 * **Grafana Dashboards:** Ready-to-import panels configured in `grafana/dashboard_observability.json` for memory operations throughput, backend distribution, and retained experience growth.
 * **Axiom & Sentry Telemetry:** APL queries and container cold-start timeout alerts documented in `docs/OBSERVABILITY_DASHBOARDS.md` and `docs/TELEMETRY_HANDOFF.md`.
+
+---
+
+## 35. Real-Time Discord Webhook Notification Gateway (Issue #234)
+* **Module:** `src/discord_notifier.py`
+* **Purpose:** Dispatches rich Discord Embed notifications on breaking intraday forecast revisions.
+* **Environment Identification:** Automatically tags alerts with `[PRODUCTION]` or `[DEVELOPMENT]` badges using `MIDGLEY_ENV` and `GITHUB_ACTIONS`.
+* **Telemetry Embed Fields:** News headline prose, ingestion source, target locales, price pressure $\Delta P$, supply disruption $S$, geopolitical risk $G$, OPEC action, original URL, and permanent Wayback snapshot.
+* **Severity Colors:** Red (`#E74C3C`), Green (`#2ECC71`), Orange (`#E67E22`).
+* **Environment Variables:** `DISCORD_INTRADAY_WEBHOOK_URL` or `DISCORD_WEBHOOK_URL`.
+
+---
+
+## 36. CoSPOT Compositional Spectral & Wavelet Feature Prompting Engine (Issue #215, arXiv:2609.02093)
+* **Module:** `src/cospot_spectral_engine.py`
+* **Primary Role:** Computes Discrete Fourier Transform (DFT) orthogonal basis decomposition and Discrete Wavelet Transform (DWT) 2-level Haar filtering over lookback price returns.
+* **Features Ingested:** `cospot_dft_dominant_period`, `cospot_dft_low_freq_energy_ratio`, `cospot_dft_spectral_entropy`, `cospot_dwt_detail_energy_ratio`, `cospot_dwt_detail_shock_mag`, `cospot_dwt_approx_momentum`.
+* **Prompt Enrichment:** Injects structured `[MARKET FREQUENCY & SPECTRAL REGIME]` blocks into Gemini 2.5 Flash prompts (`src/event_analyzer.py`) to eliminate LLM numerical blindness.
+* **Online Projection Head:** Implements `CoSPOTOnlineAdapter` with geometric loss decay ($\delta=0.90$) to adapt linear weights to non-stationary market regimes without retraining.
+
