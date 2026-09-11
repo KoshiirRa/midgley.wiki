@@ -108,3 +108,11 @@ Midgley maintains persistent prediction tracking and automated model performance
 ## 11. Sapient PRAXIST Autonomous Energy Research Engine (Issue #188)
 * **Module:** `src/praxist_engine.py`
 * **Primary Role:** Enables autonomous formulation, backtesting, and statistical validation of empirical feature hypotheses ($p < 0.05$) and hyperparameter sweeps, synthesizing research findings into Saturday weekly model reviews.
+
+
+---
+
+## 5. Intraday Anomaly Revision Alerts & Discord Gateway (Issue #234)
+* **Real-Time Notification Dispatcher (`src/discord_notifier.py`):** Formats and sends non-blocking Discord Embed alerts on intraday forecast revisions.
+* **Multi-Environment Telemetry:** Distinguishes between production GitHub Actions runs (`[PRODUCTION]`) and local dev-vm testing (`[DEVELOPMENT]`).
+* **Catalyst Context:** Delivers full shock telemetry (headline prose, ingestion source, target metro hubs, factor scores, and Wayback Machine archive links) directly to team Discord channels.

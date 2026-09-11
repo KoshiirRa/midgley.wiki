@@ -152,3 +152,14 @@ curl -X POST "https://your-midgley-domain.com/api/v1/events/webhook" \
   }
 }
 ```
+
+
+---
+
+## 7. Automated Discord Notification Gateway (Issue #234)
+
+When an incoming webhook or automated RSS headline trips the intraday anomaly threshold ($|\Delta P| \ge 0.40$ or  \ge 0.50$), the engine automatically dispatches a real-time rich Discord Embed notification:
+* **Webhook Endpoint:** Defined via `DISCORD_INTRADAY_WEBHOOK_URL` or `DISCORD_WEBHOOK_URL` in `.env` / GitHub Secrets.
+* **Environment Identification:** Automatically includes `[PRODUCTION]` or `[DEVELOPMENT]` badge.
+* **Catalyst Telemetry:** Displays the triggering headline, ingestion origin (e.g. `Webhook_Push`, `IFTTT_GoogleAlerts`, `Zapier_X_Feed`), affected regional metro hubs, and computed impact vectors (Price Pressure, Supply Disruption, Geopolitical Risk).
+* **Color Coding:** 🔴 Red for high supply shocks / price spikes, 🟢 Green for downward price pressure, 🟠 Orange for moderate geopolitical volatility.

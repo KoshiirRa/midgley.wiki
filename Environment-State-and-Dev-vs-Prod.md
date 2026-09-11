@@ -46,3 +46,8 @@ This page provides a detailed breakdown of the operational environments for the 
 * **Production:** `MIDGLEY_ENV="prod"` automatically attached to all telemetry metrics (`GET /metrics`) and Prometheus counters.
 * **Development:** `MIDGLEY_ENV="dev"` attached to dev telemetry events. Call duplication optimizer (`is_api_call_suppressed_for_environment()`) suppresses non-essential external API calls when cached payloads exist, protecting production quota allowances.
 
+
+
+### 6. Real-Time Discord Webhook Anomaly Alerts (Issue #234)
+* **Production:** Alerts dispatched to the configured Discord channel webhook carry an explicit **`[PRODUCTION]`** title badge (`Production (GitHub Actions / Cloud)`) with live commodity shock metrics.
+* **Development (`dev-vm`):** Local dev testing and 15-minute systemd timer dispatches carry a **`[DEVELOPMENT]`** badge (`Development (Local / dev-vm)`), completely isolating testing notifications from live production signals.
