@@ -137,3 +137,10 @@ The mathematical framework is structured in strict chronological multi-agent exe
 14. `14`: Local Metro Basis Differentials, Spatial Freight & Retail Rack Margins
 15. `15`: End-to-End Master Prediction Synthesis & Mathematical Factor Composition
 
+---
+
+## 11. Public Telemetry & Data Sources Observability Portals (Issues #229, #237)
+* **Public Telemetry & System Observability (`docs/telemetry.html`):** Real-time dashboard rendering Vectorize Hindsight episodic memory metrics (Retain/Recall/Reflect counters, Cloud Run vs SQLite FTS5 routing), 7-day zero-cost connector health and latency audits (EIA, FRED, USDA, NOAA, AAA, Socrata, USGS), zero-cost LLM fallback accounting and cumulative dollar savings, real-time API quota safety valves (Firecrawl, Finlight, IPASIS), and dynamic out-of-metro Leaflet query heatmaps.
+* **Public Data Sources Catalog (`docs/sources.html`):** Standalone documentation portal cataloging all 26 quantitative commodity futures, NOAA weather sensors, USGS hydrology gages, state tax portals, and financial news feeds across 6 domain partitions with interactive client-side search and API governance tables.
+
+

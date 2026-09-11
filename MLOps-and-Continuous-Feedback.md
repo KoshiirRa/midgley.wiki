@@ -116,3 +116,11 @@ Midgley maintains persistent prediction tracking and automated model performance
 * **Real-Time Notification Dispatcher (`src/discord_notifier.py`):** Formats and sends non-blocking Discord Embed alerts on intraday forecast revisions.
 * **Multi-Environment Telemetry:** Distinguishes between production GitHub Actions runs (`[PRODUCTION]`) and local dev-vm testing (`[DEVELOPMENT]`).
 * **Catalyst Context:** Delivers full shock telemetry (headline prose, ingestion source, target metro hubs, factor scores, and Wayback Machine archive links) directly to team Discord channels.
+
+---
+
+## 12. System Telemetry & Connector Health Audit Engine (Issue #237)
+* **Modules:** `src/connector_telemetry.py`, `src/fallback_telemetry.py`, `src/dashboard_generator.py`
+* **7-Day Connector Health Audit:** Computes rolling 7-day health summaries across zero-cost open data feeds (EIA, FRED, USDA, NOAA, AAA, Socrata, USGS), auditing request volumes, error counts, failure rate %, latency, and cache freshness.
+* **Zero-Cost LLM Fallback & Dollar Savings Accounting:** Tracks basic tier request routing and offline lexicon executions, recording cumulative spared LLM tokens and dollar savings in `data/fallback_telemetry.json` and rendering on `docs/telemetry.html`.
+

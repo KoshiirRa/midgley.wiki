@@ -474,3 +474,13 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
 * **Prompt Enrichment:** Injects structured `[MARKET FREQUENCY & SPECTRAL REGIME]` blocks into Gemini 2.5 Flash prompts (`src/event_analyzer.py`) to eliminate LLM numerical blindness.
 * **Online Projection Head:** Implements `CoSPOTOnlineAdapter` with geometric loss decay ($\delta=0.90$) to adapt linear weights to non-stationary market regimes without retraining.
 
+---
+
+## 37. System Observability, Telemetry & Memory Endpoints (Issues #195, #196, #237)
+* **`GET /api/v1/system/telemetry`:** Returns 7-day health audit metrics across zero-cost open data connectors (EIA, FRED, USDA, NOAA, AAA, Socrata, USGS) displaying request volumes, error counts, failure rates, and cache freshness.
+* **`GET /api/v1/memory/precedents`:** Queries episodic agent memory for historical shock precedents matching query strings and locale tags.
+* **`GET /api/v1/telemetry/fallback-status`:** Returns basic tier routed requests, zero-cost provider hook executions, and estimated dollar/token savings.
+* **`GET /api/v1/telemetry/unmapped-zips`:** Returns out-of-metro ZIP code search telemetry, PADD distributions, and candidate expansion metro targets.
+* **`GET /api/v1/system/quota`:** Real-time usage meters and safety caps for Firecrawl (800/mo), Finlight (150/mo), and IPASIS (100/day).
+
+

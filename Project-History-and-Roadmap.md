@@ -156,10 +156,12 @@ This page details the evolution of the **Midgley** forecasting engine from its i
 * **USGS Seismic Fuel Risk Scoring (Issue #55):** Built USGSSeismicConnector (src/usgs_seismic.py) evaluating 3D hypocentral distance attenuation across 5 refining corridors (Bay Area, Cushing, SoCal, Mid-Atlantic, New Madrid).
 * **USGS Water Data Telemetry (Issue #56):** Built USGSWaterFeedConnector (src/usgs_water_feed.py) ingesting streamflow, gage height, water temperature, and specific conductance across 13 stations in 6 hydrological clusters.
 
-### Phase 11: System Release v0.5.2 — CoSPOT Spectral Prompting, Hindsight Agent Memory, Discord Webhooks & Math Pipeline Specification (#215, #224, #225, #226, #227, #229, #230, #234)
+### Phase 11: System Release v0.5.2 — CoSPOT Spectral Prompting, Hindsight Memory, Discord Webhooks, Math Pipeline & Telemetry Expansion (#215, #224-#227, #229, #230, #234, #237)
 * **CoSPOT Compositional Spectral & Wavelet Feature Prompting (Issue #215, arXiv:2609.02093):** Implemented `CoSPOTSpectralEngine` (`src/cospot_spectral_engine.py`) extracting DFT dominant periods, spectral entropy, and DWT multi-resolution wavelet shock components, enriched directly into Gemini 2.5 Flash prompts.
 * **Vectorize Hindsight Episodic Agent Memory (Issue #230):** Implemented Retain-Recall-Reflect triad (`src/agent_memory.py`) connecting to Cloud Run + Supabase pgvector and offline SQLite FTS5 fallback for automated root-cause post-mortems during Saturday weekly model reviews.
 * **Real-Time Discord Webhook Notification Gateway (Issue #234):** Built `src/discord_notifier.py` with multi-environment detection (`[PRODUCTION]` vs `[DEVELOPMENT]`), detailed catalyst telemetry embeds, Wayback archive links, and severity color-coding.
 * **Mathematical Specification & Multi-Agent Pipeline Alignment (Issues #224, #225, #226, #227, #229):** Chronologically restructured `docs/math.html` and `src/dashboard_generator.py` into 15 pipeline sections, formalized executive social media weekend open volatility ($1.42\times$), alternative physical data feeds, live news tiered failovers, and category exponential memory half-lives ($t_{1/2} \in [2.5, 14.0]\text{d}$).
+* **Public Telemetry Page Expansion & Observability Streams (Issue #237):** Surfaces real-time Vectorize Hindsight episodic memory statistics, 7-day zero-cost data connector health and latency audits (EIA, FRED, USDA, NOAA, AAA, Socrata, USGS), zero-cost LLM fallback accounting and cumulative dollar savings, real-time API quota safety valves (Firecrawl, Finlight, IPASIS), and dynamic out-of-metro Leaflet query heatmaps.
+
 
 
