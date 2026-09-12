@@ -68,7 +68,8 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 * **Modules:** `src/intraday_event_monitor.py` | **Systemd Unit:** `midgley-intraday-polling.timer`
 * **24/7 Polling Loop:** Executes `scripts/run_local_intraday_polling.sh` on `dev-vm` every 15 minutes 24/7.
 * **Zero-Cost RSS Feed Polling (Strategy 2):** Scrapes free energy RSS feeds (Google News, NYT, CNBC) with zero API cost.
-* **Cascading Anomaly Gate (Strategy 1):** Evaluates headline shock intensity via fast-path regex rules (`tariff`, `retaliat`, `opec emergency`, `pipeline halt`, `tornado`). Tripping threshold: **|overall_price_pressure| ≥ 0.40** or **supply_disruption ≥ 0.50**.
+* **Cascading Anomaly Gate (Strategy 1):** Evaluates headline shock intensity via fast-path regex rules (`tariff`, `retaliat`, `opec emergency`, `pipeline halt`, `tornado`). Tripping threshold: **|overall_price_pressure| >= 0.40** or **supply_disruption >= 0.50**. Enforces energy context validation for tariff keywords while excluding non-energy trade policy (Section 232/301, Congressional procedure) and agricultural cooking oils (`canola`, `cooking oil`, `palm oil`, `olive oil`, `soybean oil`).
+* **Global D1 Edge & Origin 24-Hour Deduplication Engine (Issue #239):** `workers/intraday_monitor_worker.ts` enforces edge deduplication via Cloudflare D1 table `seen_rss_headlines` in `midgley-cache-d1` (24h TTL) across global PoPs, while origin `src/intraday_event_monitor.py` persists non-anomalous evaluated articles to `data/evaluated_headlines.json` (48h rolling pruning) and normalizes headlines by stripping syndication attribution suffixes (` - <Source>`).
 * **Automatic Forecast Revision:** Automatically updates prediction matrices and dashboard state upon detecting major market anomalies.
 
 ---
