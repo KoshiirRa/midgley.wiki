@@ -39,6 +39,14 @@ Midgley maintains persistent prediction tracking and automated model performance
 * **Schedule:** Executes automatically every **Saturday at 08:00 AM Central / 13:00 UTC**.
 * **Rolling Error Metrics:** Evaluates rolling MAE (Mean Absolute Error), RMSE (Root Mean Squared Error), and Directional Hit Rates across 30-day, 60-day, and 90-day evaluation windows.
 
+### 2.1 Vectorize Hindsight Episodic Memory & Qualitative Post-Mortems (Issue #230)
+* **Modules:** `src/agent_memory.py` & `src/hindsight_client.py`
+* **Retain-Recall-Reflect Triad:** Stores resolved forecast experiences, performs zero-LLM analogy recall, and synthesizes qualitative post-mortems for Saturday weekly model reviews.
+* **Proactive Scale-to-Zero Warmup:** Step 0 non-blocking background initialization thread in `run_all.py` wakes Cloud Run scale-to-zero containers (`midgley-hindsight`) concurrently with feature ingestion.
+* **Socket Resilience & Retries:** 30.0s configurable socket timeout (`HINDSIGHT_TIMEOUT`) with 2-attempt retries and exponential backoff on HTTP read timeouts or connection resets.
+* **Zero-Data-Loss Pending Memory Reconciliation Ledger:** Dual-state SQLite tracking (`cloud_synced` column). Automatically drains queued local experiences to remote pgvector via `sync_pending_memories()` whenever connection is active.
+* **Zero-Cost SQLite FTS5 Fallback:** Automatically falls back to local SQLite FTS5 index (`data/agent_memory.sqlite`) with BM25 ranking when offline or unconfigured ($0 paid cost).
+
 ---
 
 ## 3. GitHub Issue Self-Review & Issue Reporter

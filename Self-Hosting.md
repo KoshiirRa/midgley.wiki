@@ -682,5 +682,6 @@ All Fourier and Wavelet transformations in `src/cospot_spectral_engine.py` run n
 ### Vectorize Hindsight Episodic Agent Memory Setup (Issue #230)
 - **Supabase PostgreSQL (`pgvector`)**: Run `scripts/init_supabase_hindsight.sql` in Supabase SQL editor to create `hindsight_memories` with HNSW vector index.
 - **Google Cloud Run Deployer**: Run `bash scripts/deploy_hindsight_cloudrun.sh` with `--min-instances 0` for scale-to-zero $0 idle hosting.
-- **Environment Variables**: Configure `HINDSIGHT_API_URL` and `SUPABASE_DATABASE_URL` in `.env`.
+- **Environment Variables**: Configure `HINDSIGHT_API_URL="https://midgley-hindsight-66up5e6b4a-uc.a.run.app"`, `HINDSIGHT_TIMEOUT="30.0"`, and `SUPABASE_DATABASE_URL` in `.env`.
+- **Scale-to-Zero Warmup & Zero Data Loss**: Automatically warms container on startup (`warmup()`) and buffers experiences in local SQLite with automatic cloud synchronization (`sync_pending_memories()`) to prevent data loss during cold-starts.
 - **Local Fallback**: Automatically falls back to zero-cost local SQLite (`data/agent_memory.sqlite`) if cloud credentials are absent.
