@@ -484,4 +484,26 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
 * **`GET /api/v1/telemetry/unmapped-zips`:** Returns out-of-metro ZIP code search telemetry, PADD distributions, and candidate expansion metro targets.
 * **`GET /api/v1/system/quota`:** Real-time usage meters and safety caps for Firecrawl (800/mo), Finlight (150/mo), and IPASIS (100/day).
 
+---
+
+## 38. Production Zero-Cost Static JSON API Feeds (GitHub Pages CDN)
+* **Module:** `src/static_api_exporter.py` & `src/dashboard_generator.py`
+* **Base URL:** `https://koshiirra.github.io/midgley/api/v1/`
+* **Purpose:** Provides pre-rendered, CDN-cached JSON feeds with $0 hosting cost, 100% SLA global uptime, and 0 backend dependencies for mobile apps, widgets, and in-dash head units.
+* **Available Endpoints:**
+  - `combined.json` — National commodity benchmark feed.
+  - `combined_{locale}.json` — Regional metro feeds (`combined_tulsa.json`, `combined_oakland.json`, `combined_newark.json`, `combined_cincinnati.json`, `combined_greenville.json`, `combined_charlotte.json`, `combined_port_st_lucie.json`, `combined_bayarea.json`).
+  - `{locale}.json` & `combined/{locale}.json` — Compatibility alias endpoints.
+
+---
+
+## 39. Automotive & In-Dash Companion Ecosystem (`midgley-auto`)
+* **Repository:** [`KoshiirRa/midgley-auto`](https://github.com/KoshiirRa/midgley-auto)
+* **Package:** `net.n2yti.midgley.auto`
+* **Features:**
+  - **Dual-Mode Network Client (`MidgleyRepository`):** Automatically defaults to the production static CDN feeds (`https://koshiirra.github.io/midgley/`), falling back to dynamic API servers when configured.
+  - **3-Tier API Gateway Switcher:** Built-in settings presets for Production CDN, Dwarvenbard Cloud Gateway, and Dev VM Local LAN.
+  - **OBD-II Bluetooth Telemetry (`Obd2PidDecoder`):** Connects to ELM327 dongles to read PID `0x2F` fuel level percentages, enforcing low-fuel (< 15%) safety fill overrides.
+  - **6-Hour Offline Caching:** Continuous in-transit operation with automatic fallback baselines in zero-connectivity corridors.
+
 
