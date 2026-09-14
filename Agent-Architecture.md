@@ -142,8 +142,9 @@ The mathematical framework is structured in strict chronological multi-agent exe
 
 ---
 
-## 11. Public Telemetry & Data Sources Observability Portals (Issues #229, #237)
-* **Public Telemetry & System Observability (`docs/telemetry.html`):** Real-time dashboard rendering Vectorize Hindsight episodic memory metrics (Retain/Recall/Reflect counters, Cloud Run vs SQLite FTS5 routing), 7-day zero-cost connector health and latency audits (EIA, FRED, USDA, NOAA, AAA, Socrata, USGS), zero-cost LLM fallback accounting and cumulative dollar savings, real-time API quota safety valves (Firecrawl, Finlight, IPASIS), and dynamic out-of-metro Leaflet query heatmaps.
+## 11. Public Telemetry & Data Sources Observability Portals (Issues #229, #237, #255)
+* **Public Telemetry & System Observability (`docs/telemetry.html`):** Real-time dashboard rendering Model Learning & Longitudinal Tracking curves (rolling MAE vs naive baseline, LLM win rates, multi-window scoreboards), Vectorize Hindsight episodic memory metrics (Retain/Recall/Reflect counters, Cloud Run vs SQLite FTS5 routing), 7-day zero-cost connector health and latency audits (EIA, FRED, USDA, NOAA, AAA, Socrata, USGS), zero-cost LLM fallback accounting and cumulative dollar savings, real-time API quota safety valves (Firecrawl, Finlight, IPASIS), and dynamic out-of-metro Leaflet query heatmaps.
+* **Model Learning & Longitudinal Evolution Journal (`MODEL_LEARNING.md`):** Automated persistent Markdown ledger documenting multi-window accuracy convergence (7d, 14d, 30d, 90d, All-Time), Sapient PRAXIST hypothesis testing history, categorized episodic memory post-mortems, and multi-agent learning diagrams.
 * **Public Data Sources Catalog (`docs/sources.html`):** Standalone documentation portal cataloging all 26 quantitative commodity futures, NOAA weather sensors, USGS hydrology gages, state tax portals, and financial news feeds across 6 domain partitions with interactive client-side search and API governance tables.
 
 

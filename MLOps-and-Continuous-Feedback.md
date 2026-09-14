@@ -132,3 +132,12 @@ Midgley maintains persistent prediction tracking and automated model performance
 * **7-Day Connector Health Audit:** Computes rolling 7-day health summaries across zero-cost open data feeds (EIA, FRED, USDA, NOAA, AAA, Socrata, USGS), auditing request volumes, error counts, failure rate %, latency, and cache freshness.
 * **Zero-Cost LLM Fallback & Dollar Savings Accounting:** Tracks basic tier request routing and offline lexicon executions, recording cumulative spared LLM tokens and dollar savings in `data/fallback_telemetry.json` and rendering on `docs/telemetry.html`.
 
+---
+
+## 13. Model Learning & Longitudinal Adaptation Tracking Suite (Issue #255)
+* **Modules:** `src/learning_tracker.py`, `MODEL_LEARNING.md`, `docs/telemetry.html`
+* **Longitudinal Learning Curves:** Computes rolling 30-day $\text{MAE}_{\text{model}}$, $\text{MAE}_{\text{naive}}$, Model Uplift %, and LLM Win Rate % across 230+ days of project history.
+* **Multi-Window Performance Horizons:** Aggregates empirical statistics across 7-Day, 14-Day, 30-Day, 90-Day, and All-Time evaluation windows.
+* **Auto-Generated Learning Journal (`MODEL_LEARNING.md`):** Persistent Markdown ledger recording multi-window scoreboards, PRAXIST parameter evolutions, and categorized episodic reflections.
+* **Interactive Web Dashboard Section:** Embedded Chart.js time-series plots and multi-window scoreboards in `docs/telemetry.html`.
+
