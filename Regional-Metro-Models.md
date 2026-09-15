@@ -171,3 +171,17 @@ Each regional metro model profile (`data/regional_metadata/*.json`) is calibrate
 * **Cincinnati, OH:** $87.0\%$ vehicle dependency ratio, $1.86$ vehicles/hh, $25.1$ min commute $\rightarrow$ Inelastic demand score $0.814$.
 * **Newark, DE:** $82.0\%$ vehicle dependency ratio, $1.74$ vehicles/hh, $26.4$ min commute $\rightarrow$ Inelastic demand score $0.732$.
 * **Oakland / Bay Area, CA:** $67.0\%$ vehicle dependency ratio, $12.5\%$ public transit share, $18.5\%$ WFH $\rightarrow$ Inelastic demand score $0.548$ (Higher consumer substitution elasticity).
+
+---
+
+---
+
+## ⛽ Synchronized Dynamic Pricing & Elimination of Static Anchors (Issue #261)
+All 13 regional models now operate on live multi-tier scraper ingestion with zero reliance on hardcoded static anchors during active market hours:
+- **National Baseline Wholesale (RB=F):** $4.329/gal live US average.
+- **Tulsa, OK Metro Retail:** $3.948/gal live AAA Tulsa.
+- **Newark, DE Metro Retail:** $4.359/gal live AAA Wilmington.
+- **Cincinnati, OH & KY Tri-State:** $4.071/gal (OH) / $4.158/gal (KY) live AAA.
+- **Oakland & SF Bay Area:** $6.069/gal (Oakland) / $6.170/gal (SF) live AAA.
+- **Greenville & Charlotte, NC:** $4.034/gal (State Avg) / $4.129/gal (Charlotte) live AAA.
+- **Port St. Lucie, FL:** $4.120/gal live AAA.

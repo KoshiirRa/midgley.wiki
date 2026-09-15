@@ -506,4 +506,15 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
   - **OBD-II Bluetooth Telemetry (`Obd2PidDecoder`):** Connects to ELM327 dongles to read PID `0x2F` fuel level percentages, enforcing low-fuel (< 15%) safety fill overrides.
   - **6-Hour Offline Caching:** Continuous in-transit operation with automatic fallback baselines in zero-connectivity corridors.
 
-
+## 40. Dynamic Retail Multi-Tier Fallback & State Table Ingestion (Issue #261)
+* **Live Retail Fuel Fallback Chain (`src/live_fuel_feed.py`):**
+  1. **Tier 1 (GasBuddy GraphQL):** Real-time station & metro trend queries by zip code using `py_gasbuddy` with coordinate (`lat`, `lon`) resolution.
+  2. **Tier 2 (AAA Metro & State Average Scraper):** Targeted BeautifulSoup metro table parsing by region keywords (e.g. `Oakland`, `San Francisco`, `Tulsa`, `Wilmington`, `Cincinnati`, `Covington`). For sub-metro regions lacking dedicated accordion tables (e.g. Greenville, NC), automatically falls back to parsing the primary State Average table on `gasprices.aaa.com/?state=<state>`.
+  3. **Tier 3 (EIA / yfinance RBOB Futures Benchmark):** Live NYMEX RBOB (`RB=F`) futures contract close plus regional rack margin offset.
+  4. **Tier 4 (prediction_history.csv History):** Prior validated regional base price (sanitized against anomalies $< \$4.50$ for CA regions).
+  5. **Tier 5 (Static Emergency Anchor):** Synchronized offline fallback anchors in `REGION_METADATA`.
+* **Dynamic ULSD Distillate Resolution (`src/diesel_regional.py`):**
+  - `get_live_or_anchor_diesel_prices()` dynamically ingests live multi-grade retail diesel prices from AAA across all 8 hubs before fallback.
+  - `run_daily_diesel_forecast_pipeline()` logs out-of-time diesel forecasts to `prediction_history.csv`.
+* **Dynamic Region Runner (`src/dynamic_region.py`):**
+  - `DynamicRegionRunner.run_pipeline()` dynamically resolves live retail prices across multi-tiered feeds before using static anchors.
