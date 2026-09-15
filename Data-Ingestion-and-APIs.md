@@ -518,3 +518,17 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
   - `run_daily_diesel_forecast_pipeline()` logs out-of-time diesel forecasts to `prediction_history.csv`.
 * **Dynamic Region Runner (`src/dynamic_region.py`):**
   - `DynamicRegionRunner.run_pipeline()` dynamically resolves live retail prices across multi-tiered feeds before using static anchors.
+
+## 41. Dynamic Baker Hughes Rig Count Feed & Bitemporal Vintages (Issue #269)
+* **Dynamic Ingestion Connector (\src/alternative_data_feeds.py\):**
+  - \BakerHughesDataConnector\ dynamically queries active rotary drilling rig counts from open public feeds (FRED \OILRESUS\ / EIA open series) with 7-day TTL caching in \global_cache\ (\data/lookup_cache.sqlite\).
+  - Guarantees exact feature matrix columns: \['date', 'baker_hughes_us_rig_count', 'baker_hughes_oil_rigs', 'baker_hughes_gas_rigs', 'baker_hughes_rig_delta_1w']\.
+  - **Bitemporal Vintage Tracking:** \save_baker_hughes_vintage_record()\ logs observation snapshots with explicit \s_of\ timestamps to \data/baker_hughes_vintages.json\ to prevent backtest lookahead bias.
+  - **Deterministic Offline Fallback:** Gracefully falls back to curated historical benchmarks if offline.
+
+## 42. Dynamic Executive Social Feed & Weekend Market Gap Classifier (Issue #268)
+* **Live Syndication & Polling Engine (\src/executive_social_feed.py\):**
+  - \ExecutiveSocialFeedConnector\ dynamically polls public Truth Social and Twitter/X syndication RSS feeds with 15-minute lookup caching.
+  - **Weekend Market Gap Classifier:** \is_timestamp_weekend()\ automatically tags posts published between Friday 17:00 EST and Sunday 18:00 EST (commodity market closures).
+  - **Intraday Anomaly Integration:** \etch_executive_social_headlines()\ feeds breaking posts directly into \IntradayEventMonitor.run_polling_cycle()\.
+  - **Bitemporal Logging:** Snapshots persisted to \data/executive_social_vintages.json\.
