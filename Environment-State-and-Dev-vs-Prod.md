@@ -51,3 +51,12 @@ This page provides a detailed breakdown of the operational environments for the 
 ### 6. Real-Time Discord Webhook Anomaly Alerts (Issue #234)
 * **Production:** Alerts dispatched to the configured Discord channel webhook carry an explicit **`[PRODUCTION]`** title badge (`Production (GitHub Actions / Cloud)`) with live commodity shock metrics.
 * **Development (`dev-vm`):** Local dev testing and 15-minute systemd timer dispatches carry a **`[DEVELOPMENT]`** badge (`Development (Local / dev-vm)`), completely isolating testing notifications from live production signals.
+
+### 7. Dynamic Versioning & Single Source of Truth Engine (`src/version.py`) (Issue #298)
+* **Self-Healing Version Discovery:** Multi-tier dynamic version discovery (`get_version()`) resolving versions across environment variables (`MIDGLEY_VERSION`), git describe tags (`git describe --tags --abbrev=0`), root release notes (`RELEASE_NOTES_v*.md`), and `pyproject.toml`.
+* **Dynamic Model Engine Badging:** `get_model_badge()` renders the active model engine (`Model v1.6 Ipatieff`) dynamically in blue pill badges across all navbar headers, eliminating stale hardcoded model strings.
+* **Release vs Dev Badge Styling:**
+  - **Production / Release Builds (`main` / `release/*`):** `Release v0.5.5` in orange pill badge (`bg-orange-500/20 text-orange-400`).
+  - **Development Builds (`dev` / feature branches):** `Dev Branch v0.5.5-dev` in amber pill badge (`bg-amber-500/20 text-amber-400`).
+* **REST API Server Synchronization:** `FastAPI(version=get_version())` and `GET /health` return synchronized dynamic package and model versions (`version`, `model_version`).
+
