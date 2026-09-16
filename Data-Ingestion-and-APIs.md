@@ -682,3 +682,26 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
   - **Bitemporal Vintage Tracking:** Persists live retail diesel pump prices and wholesale crack spread observations to `data/diesel_vintages.json`.
   - **Point-in-Time Queries:** `get_diesel_vintages_as_of(as_of_date, locale)` enables retrospective evaluation of distillate pricing and counterfactual shock simulations.
 
+## 69. Automated Weekly Historical Benchmark & Fallback Refresh Engine (Issue #297)
+* **Orchestrator Module:** `src/benchmark_updater.py` (`HistoricalBenchmarkManager` & `refresh_all_historical_benchmarks()`)
+* **Purpose & Architecture:**
+  - Standardizes a 3-tier fallback resolution chain across all connectors:
+    1. **Tier 1 (Live Open API):** Real-time queries to FRED, EIA, USGS, Open-Meteo, Census, Treasury Fiscal Data, SEC EDGAR, or OilpriceAPI.
+    2. **Tier 2 (Weekly Persisted Historical Benchmark):** Dynamic persisted JSON artifact (`data/*_historical.json`) capturing the most recent Friday market closes.
+    3. **Tier 3 (Static In-Memory Baseline):** Immutable Python constants (`HISTORICAL_*`, `*_BASE_ANCHORS`) providing a 100% offline, air-gapped safety net.
+* **Registered Feeds & Historical JSON Targets:**
+  - `baker_hughes` $\rightarrow$ `data/baker_hughes_historical.json` (Rotary rig counts from FRED series `M13020USM000NNBR`)
+  - `executive_social` $\rightarrow$ `data/executive_social_historical.json` (Executive energy policy commentary & weekend market gaps)
+  - `geopolitical` $\rightarrow$ `data/geopolitical_historical.json` (Maritime chokepoint events: Hormuz, Suez, Bab el-Mandeb)
+  - `key_movers` $\rightarrow$ `data/key_movers_historical.json` (Key market mover statements: Federal Reserve, IEA, OPEC)
+  - `diesel` $\rightarrow$ `data/diesel_historical.json` (Regional retail ULSD diesel pump prices & crack spreads)
+  - `treasury` $\rightarrow$ `data/treasury_historical.json` (U.S. Treasury 10Y-2Y yield spreads & 10Y TIPS real yields)
+  - `usgs_water` $\rightarrow$ `data/usgs_water_historical.json` (USGS river stage heights, streamflow & barge draft constraints)
+  - `usgs_seismic` $\rightarrow$ `data/usgs_seismic_historical.json` (USGS earthquake events & refinery/pipeline corridor hazard indices)
+  - `census_demographics` $\rightarrow$ `data/census_demographics_historical.json` (U.S. Census ACS demographic & commuting profiles)
+  - `oilpriceapi` $\rightarrow$ `data/oilpriceapi_historical.json` (OilpriceAPI benchmark commodity spot prices)
+* **Weekly Automation & Workflow Integration:**
+  - Automated weekly execution during Saturday morning model review (`.github/workflows/weekly_model_review.yml`) via `src/weekly_issue_reporter.py`.
+  - Automatically version-controlled and committed to the repository through `git-auto-commit-action` on `file_pattern: "README.md docs/ data/"`.
+  - Ensures offline fallbacks and local development runs automatically reflect fresh market realities without requiring manual code changes.
+
