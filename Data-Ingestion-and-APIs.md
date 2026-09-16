@@ -561,6 +561,7 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
 * **Dynamic Ingestion Connector (`src/data_ingestion.py`):**
   - `EIAStateMetroRetailConnector` queries weekly FRED regional gasoline price series (`GASREGW`, `GASREGCOVW`, `GASREGMUW`, `GASREGCW`) for historical metro and state retail price anchors.
   - **Multi-Tier Caching & Bitemporal Logging:** 7-day TTL caching with observation vintages saved to `data/eia_vintages.json`.
+* **$0 Compute & Data Cost:** 100% free public government API with deterministic offline baseline profiles.
 
 ## 48. Dynamic FERC Form 6 Pipeline Tariff Connector (Issue #275)
 * **Dynamic Ingestion Connector (`src/data_ingestion.py`):**
@@ -572,3 +573,41 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
 * **Dynamic Ingestion Connector (`src/usace_locks.py`):**
   - `USACELockConnector` queries dynamic USGS river streamflow and gage height data for the Ohio and Mississippi River basins (e.g. USGS station `03255000` at Cincinnati) to compute river stage bottleneck indices, tow draft restrictions, and barge queue delays.
   - **Multi-Tier Caching & Bitemporal Logging:** 6-hour TTL caching with snapshots persisted to `data/usace_lock_vintages.json`.
+
+## 50. Dynamic BSEE Offshore Gulf Production Shut-ins (Issue #277)
+* **Dynamic Ingestion Connector (`src/bsee_shutins.py`):**
+  - `BSEEShutinConnector` ingests real-time Bureau of Safety and Environmental Enforcement (BSEE) tropical storm and hurricane evacuation bulletins and offshore Gulf of Mexico production shut-in percentages (`bsee_gulf_oil_shutin_pct`, `bsee_gulf_gas_shutin_pct`, `bsee_evacuated_platforms`).
+  - **Dynamic NHC Hurricane Intensity Correlation:** Dynamically scales shut-in exposure estimates when active hurricane winds threaten Gulf production platforms.
+  - **Multi-Tier Caching & Bitemporal Logging:** 12-hour TTL caching with snapshots persisted to `data/bsee_vintages.json`.
+
+## 51. Dynamic Geopolitical Feeds & Maritime Chokepoints Connector (Issue #278)
+* **Dynamic Ingestion Connector (`src/geopolitical_feeds.py` & `src/intraday_event_monitor.py`):**
+  - `GeopoliticalFeedConnector` dynamically scans specialized maritime and geopolitical RSS feeds (UN press releases, Lloyd's List, Maritime Executive, Platts) for chokepoint transit constraints (Strait of Hormuz, Bab el-Mandeb, Suez Canal, Delmarva Cape route).
+  - **Intraday Anomaly Integration:** `fetch_geopolitical_headlines()` feeds headlines directly into `IntradayEventMonitor.run_polling_cycle()` for real-time risk scoring and alert dispatches.
+  - **Multi-Tier Caching & Bitemporal Logging:** 15-minute TTL caching with snapshots persisted to `data/geopolitical_vintages.json`.
+
+## 52. Dynamic State Energy Agency Fuel Surveys Connector (Issue #279)
+* **Dynamic Ingestion Connector (`src/state_open_data.py`):**
+  - `StateEnergyAgencySurveysConnector` queries dynamic weekly FRED state fuel price surveys (`GASREGCAW` for California CEC, `GASREGNYW` for New York NYSERDA, `GASREGMUW` for Iowa/Midwest IDALS) to capture sub-regional retail price differentials and state tax adjustments.
+  - **Multi-Tier Caching & Bitemporal Logging:** 7-day TTL caching with snapshots persisted to `data/state_surveys_vintages.json`.
+
+## 53. Dynamic CFTC COT Net Speculator Delta Connector (Issue #280)
+* **Dynamic Ingestion Connector (`src/data_ingestion.py`):**
+  - `CFTCDataConnector` queries weekly Commitments of Traders (COT) reports, computing dynamic 1-week net speculative positioning changes (`wti_cot_spec_net_1w_delta`, `rbob_cot_spec_net_1w_delta`) for crude oil and gasoline futures contracts.
+  - **Multi-Tier Caching & Bitemporal Logging:** 7-day TTL caching in `global_cache` with snapshots persisted to `data/cftc_vintages.json`.
+
+## 54. Dynamic NOAA NHC Tropical Cyclone Bitemporal Connector (Issue #281)
+* **Dynamic Ingestion Connector (`src/nhc_hurricane.py`):**
+  - `NHCHurricaneConnector` monitors active Atlantic and Gulf of Mexico tropical cyclones, computing `nhc_gulf_refinery_exposure_score` and pipeline intake risk flags.
+  - **Multi-Tier Caching & Bitemporal Logging:** 1-hour TTL caching with snapshots persisted to `data/nhc_hurricane_vintages.json`.
+
+## 55. Dynamic Energy Equities Feed & Metro Pump Price Resolution (Issue #282)
+* **Dynamic Ingestion Connector (`src/energy_equities_feed.py` & `src/retail_gas_correlations.py`):**
+  - `fetch_energy_equities_data()` ingests live equity market performance for top refining and midstream operators (XOM, CVX, COP, VLO, MPC, PSX).
+  - **Dynamic Pump Price Resolution:** `fetch_live_metro_retail_price()` dynamically computes equity-to-retail pass-through betas across all 8 metro hubs.
+  - **Multi-Tier Caching & Bitemporal Logging:** 24-hour TTL caching with snapshots persisted to `data/energy_equities_vintages.json`.
+
+## 56. Regional Event Stream Fusion with Live Intraday Anomalies (Issue #283)
+* **Dynamic Regional Event Ingestion (`src/data_ingestion.py` & `src/locations/*/regional.py`):**
+  - `load_live_regional_intraday_events()` dynamically parses and filters recent breaking news anomalies from `data/intraday_events.json` matching specific metro hubs or national events.
+  - **Hub Integration:** Automatically fuses live intraday anomalies into regional event datasets across all 7 calibration hubs (Tulsa, Newark, Cincinnati, Greenville, Charlotte, Oakland, Port St. Lucie).
