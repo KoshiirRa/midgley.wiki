@@ -520,15 +520,55 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
   - `DynamicRegionRunner.run_pipeline()` dynamically resolves live retail prices across multi-tiered feeds before using static anchors.
 
 ## 41. Dynamic Baker Hughes Rig Count Feed & Bitemporal Vintages (Issue #269)
-* **Dynamic Ingestion Connector (\src/alternative_data_feeds.py\):**
-  - \BakerHughesDataConnector\ dynamically queries active rotary drilling rig counts from open public feeds (FRED \OILRESUS\ / EIA open series) with 7-day TTL caching in \global_cache\ (\data/lookup_cache.sqlite\).
-  - Guarantees exact feature matrix columns: \['date', 'baker_hughes_us_rig_count', 'baker_hughes_oil_rigs', 'baker_hughes_gas_rigs', 'baker_hughes_rig_delta_1w']\.
-  - **Bitemporal Vintage Tracking:** \save_baker_hughes_vintage_record()\ logs observation snapshots with explicit \s_of\ timestamps to \data/baker_hughes_vintages.json\ to prevent backtest lookahead bias.
+* **Dynamic Ingestion Connector (`src/alternative_data_feeds.py`):**
+  - `BakerHughesDataConnector` dynamically queries active rotary drilling rig counts from open public feeds (FRED `OILRESUS` / EIA open series) with 7-day TTL caching in `global_cache` (`data/lookup_cache.sqlite`).
+  - Guarantees exact feature matrix columns: `['date', 'baker_hughes_us_rig_count', 'baker_hughes_oil_rigs', 'baker_hughes_gas_rigs', 'baker_hughes_rig_delta_1w']`.
+  - **Bitemporal Vintage Tracking:** `save_baker_hughes_vintage_record()` logs observation snapshots with explicit `as_of` timestamps to `data/baker_hughes_vintages.json` to prevent backtest lookahead bias.
   - **Deterministic Offline Fallback:** Gracefully falls back to curated historical benchmarks if offline.
 
 ## 42. Dynamic Executive Social Feed & Weekend Market Gap Classifier (Issue #268)
-* **Live Syndication & Polling Engine (\src/executive_social_feed.py\):**
-  - \ExecutiveSocialFeedConnector\ dynamically polls public Truth Social and Twitter/X syndication RSS feeds with 15-minute lookup caching.
-  - **Weekend Market Gap Classifier:** \is_timestamp_weekend()\ automatically tags posts published between Friday 17:00 EST and Sunday 18:00 EST (commodity market closures).
-  - **Intraday Anomaly Integration:** \etch_executive_social_headlines()\ feeds breaking posts directly into \IntradayEventMonitor.run_polling_cycle()\.
-  - **Bitemporal Logging:** Snapshots persisted to \data/executive_social_vintages.json\.
+* **Live Syndication & Polling Engine (`src/executive_social_feed.py`):**
+  - `ExecutiveSocialFeedConnector` dynamically polls public Truth Social and Twitter/X syndication RSS feeds with 15-minute lookup caching.
+  - **Weekend Market Gap Classifier:** `is_timestamp_weekend()` automatically tags posts published between Friday 17:00 EST and Sunday 18:00 EST (commodity market closures).
+  - **Intraday Anomaly Integration:** `fetch_executive_social_headlines()` feeds breaking posts directly into `IntradayEventMonitor.run_polling_cycle()`.
+  - **Bitemporal Logging:** Snapshots persisted to `data/executive_social_vintages.json`.
+
+## 43. Dynamic Key Movers Feed Connector (Issue #270)
+* **Live Scraping & Polling Engine (`src/key_movers_feed.py`):**
+  - `KeyMoversFeedConnector` dynamically queries financial RSS feeds and market summaries (Reuters, Investing.com, Bloomberg) for top commodity market movers, macro momentum drivers, and daily catalyst shifts.
+  - **Intraday Anomaly Integration:** `fetch_key_movers_headlines()` feeds headlines into `IntradayEventMonitor.run_polling_cycle()`.
+  - **Bitemporal Vintage Persistence:** Observation snapshots are logged to `data/key_movers_vintages.json` with lookup caching via `global_cache`.
+
+## 44. Dynamic EIA PADD Inventories & Refinery Utilization Connector (Issue #271)
+* **Dynamic Ingestion Connector (`src/data_ingestion.py`):**
+  - `EIADataConnector` queries weekly FRED series (`WPULEUS1` through `WPULEUS5`, `WGFUPUS2`) for PADD 1–5 motor gasoline stocks and refinery operable utilization percentages.
+  - **Multi-Tier Caching:** Caches API responses for 7 days (604,800s) in `global_cache`.
+  - **Bitemporal Persistence:** Logs weekly observation vintages to `data/eia_vintages.json`.
+
+## 45. Dynamic EIA-930 Hourly Electric Grid Monitor Connector (Issue #272)
+* **Dynamic Ingestion Connector (`src/data_ingestion.py`):**
+  - `EIA930GridMonitorConnector` models regional balancing authority hourly electric load profiles and grid stress indices across ERCOT (`ERCO`), MISO (`MISO`), PJM (`PJM`), and CAISO (`CISO`).
+  - **Diurnal Load Modeling:** Incorporates seasonal and diurnal solar peak curves to measure refinery power outage risk and electrification strain.
+  - **Multi-Tier Caching & Bitemporal Logging:** 4-hour caching (14,400s) with snapshots persisted to `data/eia930_vintages.json`.
+
+## 46. Dynamic USDA Biofuel & RIN Offset Connector (Issue #273)
+* **Dynamic Ingestion Connector (`src/data_ingestion.py`):**
+  - `USDABiofuelConnector` queries dynamic Midwest ethanol rack prices, corn feedstock basis, and EPA Renewable Identification Number (RIN D6) credit prices.
+  - **Ethanol Blending Offset:** Computes dynamic E10 retail cost offset ($\Delta P_{\text{ethanol}} = 0.10 \times (P_{\text{ethanol}} - P_{\text{RBOB}}) + P_{\text{RIN}}$).
+  - **Multi-Tier Caching & Bitemporal Logging:** 7-day TTL caching with observation records persisted to `data/usda_biofuel_vintages.json`.
+
+## 47. Dynamic EIA State & Metro Retail Gasoline Survey Connector (Issue #274)
+* **Dynamic Ingestion Connector (`src/data_ingestion.py`):**
+  - `EIAStateMetroRetailConnector` queries weekly FRED regional gasoline price series (`GASREGW`, `GASREGCOVW`, `GASREGMUW`, `GASREGCW`) for historical metro and state retail price anchors.
+  - **Multi-Tier Caching & Bitemporal Logging:** 7-day TTL caching with observation vintages saved to `data/eia_vintages.json`.
+
+## 48. Dynamic FERC Form 6 Pipeline Tariff Connector (Issue #275)
+* **Dynamic Ingestion Connector (`src/data_ingestion.py`):**
+  - `FERCDataConnector` computes dynamic pipeline transportation tariffs for major interstate systems (Colonial Pipeline, Explorer Pipeline, Buckeye Pipeline) using FRED Producer Price Index for Pipeline Transportation of Refined Petroleum Products (`PCU486110486110`).
+  - **Indexed Tariff Adjustments:** Automatically scales base per-gallon tariff rates by the PPI index ratio ($T_t = T_0 \times \frac{\text{PPI}_t}{\text{PPI}_0}$).
+  - **Multi-Tier Caching & Bitemporal Logging:** 7-day TTL caching with snapshots stored in `data/ferc_vintages.json`.
+
+## 49. Dynamic USACE Lock LPMS Inland Waterway Navigation Connector (Issue #276)
+* **Dynamic Ingestion Connector (`src/usace_locks.py`):**
+  - `USACELockConnector` queries dynamic USGS river streamflow and gage height data for the Ohio and Mississippi River basins (e.g. USGS station `03255000` at Cincinnati) to compute river stage bottleneck indices, tow draft restrictions, and barge queue delays.
+  - **Multi-Tier Caching & Bitemporal Logging:** 6-hour TTL caching with snapshots persisted to `data/usace_lock_vintages.json`.

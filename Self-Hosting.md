@@ -677,9 +677,21 @@ python3 -c "from src.learning_tracker import generate_learning_journal_markdown;
 head -n 30 MODEL_LEARNING.md
 ```
 
+### Zero-Cost Dynamic Open Data Feeds & Bitemporal Storage Architecture (v0.5.5)
+Midgley enforces dynamic zero-cost open-access data ingestion across all physical, regulatory, and macro metrics, maintaining bitemporal vintage ledgers (`data/*_vintages.json`) with `global_cache` (`data/lookup_cache.sqlite`):
+- **Executive Social Feed (`src/executive_social_feed.py`)**: Dynamic Truth Social & Twitter/X syndication polling with 15-min cache and weekend gap analysis (`data/executive_social_vintages.json`).
+- **Baker Hughes Rig Counts (`src/alternative_data_feeds.py`)**: Dynamic FRED `OILRESUS` / EIA open series query with 7-day cache (`data/baker_hughes_vintages.json`).
+- **Key Movers Energy Feed (`src/key_movers_feed.py`)**: Dynamic commodity momentum driver feed with 15-min cache (`data/key_movers_vintages.json`).
+- **EIA PADD Inventories & Utilization (`src/data_ingestion.py`)**: Dynamic weekly FRED series `WPULEUS1`-`5` & `WGFUPUS2` with 7-day cache (`data/eia_vintages.json`).
+- **EIA-930 Grid Monitor (`src/data_ingestion.py`)**: Dynamic balancing authority load and diurnal solar curves for ERCOT, MISO, PJM, CAISO with 4-hour cache (`data/eia930_vintages.json`).
+- **USDA Biofuel & RIN Blending (`src/data_ingestion.py`)**: Dynamic ethanol rack and RIN D6 offset with 7-day cache (`data/usda_biofuel_vintages.json`).
+- **EIA State & Metro Surveys (`src/data_ingestion.py`)**: Dynamic FRED regional gasoline index series with 7-day cache (`data/eia_vintages.json`).
+- **FERC Form 6 Tariffs (`src/data_ingestion.py`)**: Dynamic FRED pipeline PPI `PCU486110486110` tariff indexing with 7-day cache (`data/ferc_vintages.json`).
+- **USACE Inland Locks Navigation (`src/usace_locks.py`)**: Dynamic USGS river streamflow & stage queries (`03255000`) for Ohio/Mississippi bottlenecks with 6-hour cache (`data/usace_lock_vintages.json`).
+
 ---
 
-*Midgley Version: `v0.5.4` | Engine: Gemini 2.5 Flash + Ridge (α=10.0) | License: Apache 2.0*
+*Midgley Version: `v0.5.5` | Engine: Gemini 2.5 Flash + Ridge (α=10.0) | License: Apache 2.0*
 
 
 ### CoSPOT Spectral & Wavelet Engine Zero-Dependency Execution
@@ -692,3 +704,4 @@ All Fourier and Wavelet transformations in `src/cospot_spectral_engine.py` run n
 - **Environment Variables**: Configure `HINDSIGHT_API_URL="https://midgley-hindsight-66up5e6b4a-uc.a.run.app"`, `HINDSIGHT_TIMEOUT="30.0"`, and `SUPABASE_DATABASE_URL` in `.env`.
 - **Scale-to-Zero Warmup & Zero Data Loss**: Automatically warms container on startup (`warmup()`) and buffers experiences in local SQLite with automatic cloud synchronization (`sync_pending_memories()`) to prevent data loss during cold-starts.
 - **Local Fallback**: Automatically falls back to zero-cost local SQLite (`data/agent_memory.sqlite`) if cloud credentials are absent.
+
