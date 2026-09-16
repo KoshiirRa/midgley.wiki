@@ -611,3 +611,37 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
 * **Dynamic Regional Event Ingestion (`src/data_ingestion.py` & `src/locations/*/regional.py`):**
   - `load_live_regional_intraday_events()` dynamically parses and filters recent breaking news anomalies from `data/intraday_events.json` matching specific metro hubs or national events.
   - **Hub Integration:** Automatically fuses live intraday anomalies into regional event datasets across all 7 calibration hubs (Tulsa, Newark, Cincinnati, Greenville, Charlotte, Oakland, Port St. Lucie).
+
+## 57. OilPriceAPI Dynamic Commodity Futures Fallback & Bitemporal Tracking (Issue #284)
+* **Dynamic Ingestion Connector (`src/data_ingestion.py`):**
+  - `OilPriceAPIDataConnector` provides unified commodity spot price wrappers (WTI Crude, Brent Crude, RBOB Gasoline, Natural Gas, Heating Oil).
+  - **Dynamic yfinance Futures Fallback:** Replaced static scalar anchors with dynamic `yfinance` commodity futures (`CL=F`, `BZ=F`, `RB=F`, `NG=F`, `HO=F`) when running unconfigured or offline.
+  - **Quota Safety Valve & Hours Gating:** Strictly preserves the 25 calls/day quota safety valve (`data/oilpriceapi_quota.json`) and market hours trading checks.
+  - **Bitemporal Vintage Tracking:** Persists point-in-time commodity spot observations to `data/oilpriceapi_vintages.json`.
+
+## 58. PyPI Community Fuel Scraper Dynamic Multi-Tier Retail Price Resolution (Issue #285)
+* **Dynamic Ingestion Connector (`src/live_fuel_feed.py`):**
+  - `PyPICommunityFuelScraper` queries multi-tier dynamic retail fuel prices via `fetch_live_metro_retail_price()` (GasBuddy GraphQL, AAA web scraper, EIA/yfinance, prediction history) before falling back to static regional anchors.
+  - **100% Zero-Cost Guarantee:** Free open-source community fallback mechanism ensuring uninterrupted localized pump price resolution.
+
+## 59. Alpha Vantage Dynamic Equity Pricing, RSI/VWAP & Bitemporal Tracking (Issue #286)
+* **Dynamic Ingestion Connector (`src/data_ingestion.py`):**
+  - `AlphaVantageDataConnector` ingests energy sector equities (`XLE`) and calculates 14-day Relative Strength Index (RSI) and Volume-Weighted Average Price (VWAP).
+  - **Dynamic Technicals Fallback:** Computes dynamic RSI and VWAP metrics from 60-day historical closing prices via `yfinance` when unconfigured or offline.
+  - **Bitemporal Vintage Tracking:** Persists point-in-time technical and equity vintages to `data/alpha_vantage_vintages.json`.
+
+## 60. FRED Data Connector Bitemporal Vintage Tracking (Issue #287)
+* **Dynamic Ingestion Connector (`src/data_ingestion.py`):**
+  - `FREDDataConnector` queries weekly macro and regional retail fuel series (`GASREGW`, `GASDESW`, `GASREGWCW`, `GASREGWGULF`, `CUUR0000SETB01`).
+  - **Bitemporal Vintage Tracking:** Persists observation records to `data/fred_vintages.json` with `as_of` and `valid_date` fields to eliminate lookahead leakage in backtests.
+
+## 61. Open-Meteo High-Resolution Degree Days Caching & Bitemporal Tracking (Issue #288)
+* **Dynamic Ingestion Connector (`src/noaa_weather.py`):**
+  - `OpenMeteoDegreeDaysConnector` computes daily Heating Degree Days (HDD), Cooling Degree Days (CDD), and freeze/heat stress risk indices across 7 refining hubs.
+  - **6-Hour Lookup Caching:** Integrates `global_cache` with 6-hour TTL (21,600s) to minimize redundant network roundtrips.
+  - **Bitemporal Vintage Tracking:** Persists degree days and temperature stress records to `data/degree_days_vintages.json`.
+
+## 62. Open Source AI Radar Bitemporal Vintage Tracking (Issue #289)
+* **Dynamic Ingestion Connector (`src/data_ingestion.py`):**
+  - `OpenSourceAIRadarConnector` ingests open-source AI and time-series forecasting model catalog metadata.
+  - **Bitemporal Vintage Tracking:** Persists model catalog snapshots to `data/radar_vintages.json` with categorical filtering for time-series and reasoning LLMs.
