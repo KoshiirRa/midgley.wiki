@@ -645,3 +645,40 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
 * **Dynamic Ingestion Connector (`src/data_ingestion.py`):**
   - `OpenSourceAIRadarConnector` ingests open-source AI and time-series forecasting model catalog metadata.
   - **Bitemporal Vintage Tracking:** Persists model catalog snapshots to `data/radar_vintages.json` with categorical filtering for time-series and reasoning LLMs.
+
+## 63. Census Demographics Bitemporal Vintage Tracking (Issue #290)
+* **Dynamic Ingestion Connector (`src/census_demographics.py`):**
+  - `CensusDemographicsConnector` ingests American Community Survey (ACS) 5-year commuter profiles, population metrics, median household income, and vehicles per household across all 7 calibration hubs.
+  - **Bitemporal Vintage Tracking:** Persists point-in-time demographic profiles and ACS release window observations to `data/census_demographics_vintages.json`.
+  - **Point-in-Time Queries:** `get_census_vintages_as_of(as_of_date, region_id)` enables historical model training strictly bounded to published demographic snapshots.
+
+## 64. AQI & Industrial Emissions Telemetry Bitemporal Tracking (Issue #291)
+* **Dynamic Ingestion Connector (`src/aqi_feed.py`):**
+  - `AQIFeedConnector` ingests multi-feed fence-line sensor emissions (PM2.5, SO2, NO2) and EPA AirNow ground-level ozone metrics downwind of 7 critical refining corridors.
+  - **Bitemporal Vintage Tracking:** Persists real-time emissions surges, RVP compliance alerts, and unplanned flaring outage evaluations to `data/aqi_vintages.json`.
+  - **Point-in-Time Queries:** `get_aqi_vintages_as_of(as_of_date, corridor, zip_code)` guarantees clean temporal partitioning for outage risk index backtests.
+
+## 65. USGS Seismic Telemetry Bitemporal Tracking (Issue #292)
+* **Dynamic Ingestion Connector (`src/usgs_seismic.py`):**
+  - `USGSSeismicConnector` ingests earthquake events and evaluates proximity to refining assets and pipeline transit junctions across 5 critical energy corridors.
+  - **Bitemporal Vintage Tracking:** Persists seismic hazard telemetry, maximum ground shaking intensity, and facility inspection advisories to `data/usgs_seismic_vintages.json`.
+  - **Point-in-Time Queries:** `get_seismic_vintages_as_of(as_of_date, corridor)` enables point-in-time seismic feature reconstruction without lookahead leakage.
+
+## 66. USGS Water Data Telemetry Bitemporal Tracking (Issue #293)
+* **Dynamic Ingestion Connector (`src/usgs_water_feed.py`):**
+  - `USGSWaterFeedConnector` monitors river stages, streamflow discharge, and water temperatures across key inland barge corridors and refinery cooling intakes.
+  - **Bitemporal Vintage Tracking:** Persists barge draft bottlenecks, Houston Ship Channel runoff risk, and refinery thermal curtailment flags to `data/usgs_water_vintages.json`.
+  - **Point-in-Time Queries:** `get_water_vintages_as_of(as_of_date, cluster)` retrieves hydrological risk states as of any historical cutoff date.
+
+## 67. U.S. Treasury Yield Telemetry Bitemporal Tracking (Issue #294)
+* **Dynamic Ingestion Connector (`src/treasury_yield_feed.py`):**
+  - `TreasuryYieldConnector` ingests daily 10Y-2Y Treasury yield spreads and 10-Year TIPS Real Yields from official Fiscal Data feeds and market ticker proxies.
+  - **Bitemporal Vintage Tracking:** Persists term premium spreads, yield curve inversion states, and 5-day delta momentum to `data/treasury_vintages.json`.
+  - **Point-in-Time Queries:** `get_treasury_vintages_as_of(as_of_date)` provides unadulterated point-in-time macroeconomic yield curve features.
+
+## 68. ULSD Distillate Regional Engine Bitemporal Tracking (Issue #295)
+* **Dynamic Ingestion Connector (`src/diesel_regional.py`):**
+  - `UltraLowSulfurDieselForecastingAgent` models distillate crack spreads (HO=F vs WTI), 3-2-1 refining margins, and regional retail diesel prices across metro hubs.
+  - **Bitemporal Vintage Tracking:** Persists live retail diesel pump prices and wholesale crack spread observations to `data/diesel_vintages.json`.
+  - **Point-in-Time Queries:** `get_diesel_vintages_as_of(as_of_date, locale)` enables retrospective evaluation of distillate pricing and counterfactual shock simulations.
+
