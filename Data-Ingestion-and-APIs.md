@@ -705,3 +705,25 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
   - Automatically version-controlled and committed to the repository through `git-auto-commit-action` on `file_pattern: "README.md docs/ data/"`.
   - Ensures offline fallbacks and local development runs automatically reflect fresh market realities without requiring manual code changes.
 
+---
+
+## 71. Headline Arena Energy Benchmark Connector & Probabilistic Calibration (Issue #182)
+* **Module:** `src/headline_arena_connector.py` & `src/api_server.py`
+* **API Provider:** Headline Arena (`headlinearena.com/api/v1`)
+* **Coverage:** RBOB Wholesale Gasoline (`RB`) and Cushing WTI Crude Oil (`CL`).
+* **Authentication:** OAuth2 `client_credentials` flow (`POST /api/v1/auth/token`) exchanging `HEADLINE_ARENA_CLIENT_ID` and `HEADLINE_ARENA_CLIENT_SECRET` for short-lived bearer tokens with in-memory TTL caching.
+* **Mathematical Quantile Conversion (Brier Scoring over Dead Zones):**
+  Converts median forecast $\mu = P_{50}$, standard deviation $\sigma = \frac{P_{90} - P_{10}}{2.5631}$, and spot open price $S_0$ over dead zone $d$ ($0.0030$ for RB, $0.0020$ for CL):
+  - $P(\text{bullish}) = 1 - \Phi\left(\frac{S_0 \cdot (1+d) - \mu}{\sigma}\right)$
+  - $P(\text{bearish}) = \Phi\left(\frac{S_0 \cdot (1-d) - \mu}{\sigma}\right)$
+  - $P(\text{neutral}) = \max\left(0, 1 - P(\text{bullish}) - P(\text{bearish})\right)$
+  - $\text{direction} = \operatorname{argmax}(P(\text{bullish}), P(\text{neutral}), P(\text{bearish}))$
+  - $\text{confidence} = \max(P(\text{bullish}), P(\text{neutral}), P(\text{bearish}))$
+* **Environment Isolation & Dev-Test Tagging:**
+  - **Dev/Local (`MIDGLEY_ENV=dev`):** Dry-run by default.
+  - **Explicit Dev Test Submissions (`--live` / `HEADLINE_ARENA_DEV_SUBMIT=1`):** Reasonings tagged with `[DEV-TEST] [DEVELOPMENT]`.
+  - **Production:** Automatic submission during daily pipeline when configured.
+* **REST API Endpoints:**
+  - `GET /api/v1/connectors/headline-arena/status`: Check connection and settlement rules.
+  - `POST /api/v1/connectors/headline-arena/submit`: Submit or dry-run prediction.
+

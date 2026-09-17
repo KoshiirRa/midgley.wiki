@@ -128,6 +128,14 @@ ARCHIVEBOX_API_KEY=""
 # Cloudflare Worker production: set EDGAR_8K_TICKERS in wrangler.toml [vars].
 # Add additional tickers for non-default supplying refineries (see §7 Prompt 3).
 EDGAR_8K_TICKERS="PBF,DINO,MPC,VLO,PSX"
+
+# ==============================================================================
+# HEADLINE ARENA BENCHMARK & CALIBRATION (headlinearena.com, Issue #182)
+# ==============================================================================
+# OAuth2 Client Credentials for independent Brier/CRPS daily continuous probability scoring
+HEADLINE_ARENA_CLIENT_ID="ha_agent_..."
+HEADLINE_ARENA_CLIENT_SECRET="ha_sec_..."  # Or HEADLINE_ARENA_API_KEY
+HEADLINE_ARENA_DEV_SUBMIT="0"              # Set to 1 in dev to execute live test submissions (tagged [DEV-TEST])
 ```
 
 ---
