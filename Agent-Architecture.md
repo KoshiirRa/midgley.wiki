@@ -67,11 +67,13 @@ $$
 ---
 
 ## 5. Synthesis, Seasonal Plausibility & Scenario Simulator Agent
-* **Modules:** `src/scenario_engine.py`, `src/api_server.py`, `src/locations/<location>/main.py` (Issue #300)
-* **Primary Role:** Evaluates counterfactual "What-If" market shocks across geopolitical, refining, weather, and executive social vectors with **dynamic seasonal, climatological, and regulatory plausibility gating**.
+* **Modules:** `src/scenario_engine.py`, `src/scenario_simulator.py`, `src/api_server.py`, `src/locations/<location>/main.py` (Issues #300 & #307)
+* **Primary Role:** Evaluates counterfactual "What-If" market shocks across geopolitical, refining, weather, and executive social vectors with **dynamic seasonal, climatological, and regulatory plausibility gating**, and simulates cross-commodity equilibrium via a **4-persona deliberative market cohort** (`Agent_Refiner`, `Agent_Logistics`, `Agent_Consumer`, `Agent_Macro`).
+* **MiroFish Multi-Agent Financial Simulation:** Single-round structured prompt consensus contract, Behavioral Divergence Index ($\sigma$) quantifying market sentiment dispersion, cross-commodity vectors (RBOB, ULSD HO, Regional Freight Basis), Tier 3 Deterministic Elasticity Matrix for 100% offline fallback ($0 cost), and automatic Mermaid decision graph exports.
+* **Feature Toggle & Observability:** Configurable via `MIDGLEY_ENABLE_MULTI_AGENT_SIMULATION` (`0` default / `1` active) or `enable_cohort_simulation: bool` on API requests. Renders public dashboard status badge (`Multi-Agent Cohort: ON` vs `OFF`).
 * **Plausibility Status Tiers:** `ACTIVE_THREAT` (1.0), `SEASONALLY_PLAUSIBLE` (0.70–0.90), `SEASONALLY_DORMANT` (0.10 with counterfactual warnings), `EVERGREEN` (0.80), and `PROSPECTIVE_FORWARD` (0.85).
 * **Prospective Forward Precursor Synthesis:** Formulates predictive forward shock scenarios 1–14 days ahead of reality using leading precursor telemetry (NOAA NHC tropical wave tracks, NOAA SPC convective outlooks, USGS hydrological drought velocity $\frac{dQ}{dt}$, statutory CARB RVP countdowns).
-* **API & MCP Surfaces:** Exposes `GET /api/v1/forecast/scenarios`, `POST /api/v1/forecast/simulate` (with plausibility metadata), and MCP tools `simulate_fuel_market_shock` and `list_market_shock_scenarios`.
+* **API & MCP Surfaces:** Exposes `GET /api/v1/forecast/scenarios`, `POST /api/v1/forecast/simulate` (with plausibility and optional multi-agent deliberation metadata), and MCP tools `simulate_fuel_market_shock` and `list_market_shock_scenarios`.
 
 ---
 

@@ -96,7 +96,43 @@ The Forward Outlook formulates prospective shock scenarios **before they occur i
 
 ---
 
-## ⚡ 4. REST API & MCP Interfaces
+## 🤖 4. MiroFish Multi-Agent Market Deliberation Cohort (`src/scenario_simulator.py`) (Issue #307)
+
+Inspired by [666ghj/MiroFish](https://github.com/666ghj/MiroFish), Midgley incorporates a **4-persona deliberative market cohort** to model cross-commodity equilibrium, market disagreement, and causal decision propagation:
+
+```mermaid
+flowchart TD
+    Catalyst["⚡ Shock Event / Headline"] --> Refiner["🏭 Agent_Refiner\n[Yields, Cracks, Slates]"]
+    Catalyst --> Logistics["🚚 Agent_Logistics\n[Pipelines, River Drafts, Rack Basis]"]
+    Catalyst --> Consumer["🚗 Agent_Consumer\n[Elasticity, Commute Volume]"]
+    Catalyst --> Macro["📊 Agent_Macro\n[OVX Risk, OPEC+ Quotas]"]
+    
+    Refiner --> Consensus["🎯 Equilibrium Consensus\n(Disagreement Index σ)"]
+    Logistics --> Consensus
+    Consumer --> Consensus
+    Macro --> Consensus
+    
+    Consensus --> RBOB["⛽ RBOB Gasoline ΔP"]
+    Consensus --> HO["🚛 ULSD / Heating Oil ΔP"]
+    Consensus --> Basis["📍 Regional Freight Basis ΔB"]
+```
+
+### Market Persona Taxonomy:
+1. **`Agent_Refiner` (Refinery Operations & 3-2-1 Crack Spread Analyst):** Focuses on crude slates, FCCU/Hydrocracker status, refining yield loss, and product substitution.
+2. **`Agent_Logistics` (Pipeline, River Barge & Waterborne Arbitrageur):** Focuses on Colonial Pipeline allocations, Ohio/Mississippi River barge tow drafts, terminal rack inventories, and freight basis.
+3. **`Agent_Consumer` (Commercial Fleet & Retail Fuel Purchaser):** Focuses on demand destruction, commuter driving sensitivity, and retail margin resistance.
+4. **`Agent_Macro` (Macro Strategist & Geopolitical Energy Analyst):** Focuses on Cboe OVX tail volatility, OPEC+ quotas, trade tariffs, and broader macroeconomic sentiment.
+
+### Zero-Cost & Token-Efficiency Directives:
+* **Single-Round Structured Prompt Consensus:** Prompts all 4 personas in a single JSON payload from Gemini 2.5 Flash (`COHORT_SIMULATION_PROMPT`) to prevent chat token loops.
+* **Tier 3 Deterministic Elasticity Matrix Fallback:** 100% offline rule-based matrix covering 6 shock archetypes (refinery outage, pipeline disruption, meteorological, hydrological, geopolitical, regulatory spec) ensuring zero downtime and $0 API spend.
+* **Behavioral Divergence Index ($\sigma$):** Quantifies market sentiment dispersion and uncertainty across personas.
+* **Decision Graph Generation:** Automatically exports clean Mermaid flowchart markup (`flowchart TD`) and JSON causal graphs.
+* **Feature Flag Toggle:** Configurable via `MIDGLEY_ENABLE_MULTI_AGENT_SIMULATION` (`0` default / `1` active) or `enable_cohort_simulation: bool` on API requests. Renders public dashboard status badge (`Multi-Agent Cohort: ON` vs `OFF`).
+
+---
+
+## ⚡ 5. REST API & MCP Interfaces
 
 ### `GET /api/v1/forecast/scenarios` (Scenario Discovery)
 ```bash
@@ -109,16 +145,16 @@ curl -X GET "http://localhost:8000/api/v1/forecast/scenarios?active_only=true&lo
 curl -X POST "http://localhost:8000/api/v1/forecast/simulate" \
      -H "Content-Type: application/json" \
      -H "X-API-Key: <your_api_key>" \
-     -d '{"scenario_id": "port_st_lucie_hurricane", "locale": "port_st_lucie", "target_date": "2026-09-18"}'
+     -d '{"scenario_id": "port_st_lucie_hurricane", "locale": "port_st_lucie", "target_date": "2026-09-18", "enable_cohort_simulation": true}'
 ```
 
 ### Model Context Protocol (MCP) Tools
 * **`list_market_shock_scenarios(active_only, locale, target_date)`**: Lists scenarios augmented with seasonal plausibility tiers and precursor triggers.
-* **`simulate_fuel_market_shock(locale, scenario_id, custom_shock_pct, target_date)`**: Simulates shock impact with plausibility evaluation and counterfactual warnings.
+* **`simulate_fuel_market_shock(locale, scenario_id, custom_shock_pct, target_date, enable_cohort_simulation, custom_headline)`**: Simulates shock impact with plausibility evaluation, 4-persona market deliberation, and Mermaid decision graphs.
 
 ---
 
-## 🔄 5. Weekly Model Review Closed-Loop Integration
+## 🔄 6. Weekly Model Review Closed-Loop Integration
 
 Every Saturday during the automated weekly review runner (`src/weekly_issue_reporter.py`):
 1. **Forward Plausibility Horizon Matrix:** Evaluates the next 7–14 days and generates a structured markdown summary of active, transitioning, and dormant shock scenarios.
