@@ -4,6 +4,48 @@ The **Synthesis & Scenario Simulator Agent** (`src/scenario_engine.py` & `src/ap
 
 In addition to static presets, the engine formulates **prospective forward shock scenarios 1–14 days before they materialize in reality** using leading precursor telemetry.
 
+```
+                  ┌─────────────────────────────────────────────────────────────┐
+                  │                 SCENARIO INVOCATION REQUEST                 │
+                  │              (REST API, MCP Tool, or Weekly Audit)          │
+                  └──────────────────────────────┬──────────────────────────────┘
+                                                 │
+                                                 ▼
+                  ┌─────────────────────────────────────────────────────────────┐
+                  │         1. REGISTRY LOOKUP & DATE-WINDOW EVALUATION         │
+                  │       (SCENARIO_CLIMATOLOGY_REGISTRY & Date-Math Logic)     │
+                  └──────────────────────────────┬──────────────────────────────┘
+                                                 │
+                     ┌───────────────────────────┴───────────────────────────┐
+                     ▼                                                       ▼
+      ┌──────────────────────────────┐                       ┌──────────────────────────────┐
+      │   DATE OUTSIDE SEASON WINDOW │                       │    DATE WITHIN SEASON WINDOW │
+      │   • Status: SEASONALLY_DORMANT                       │    • Status: SEASONALLY_PLAUSIBLE│
+      │   • Counterfactual Warning   │                       │    • Plausibility Score: 0.70    │
+      └──────────────┬───────────────┘                       └──────────────┬───────────────┘
+                     │                                                       │
+                     │                 ┌─────────────────────────────────────┘
+                     │                 │ Live Physical Telemetry Triggered?
+                     │                 ▼
+                     │       ┌──────────────────────────────────────┐
+                     │       │ ACTIVE PHYSICAL THREAT IDENTIFIED   │
+                     │       │ • Status: ACTIVE_THREAT (Score 1.00) │
+                     │       │ • NOAA SPC Risk, USGS Stage/Flow/Temp│
+                     │       └──────────────────┬───────────────────┘
+                     │                          │
+                     ▼                          ▼
+      ┌─────────────────────────────────────────────────────────────────────┐
+      │                2. PROSPECTIVE PRECURSOR SYNTHESIS                   │
+      │    (1–14 Days Lead Time for RVP Transition, Storms, Runoff)        │
+      └──────────────────────────────────┬──────────────────────────────────┘
+                                         │
+                                         ▼
+      ┌─────────────────────────────────────────────────────────────────────┐
+      │            3. MULTI-HUB WEEKLY STRESS AUDIT & REPORTING             │
+      │    (Plausibility Matrix & Seasonal Issue Ranking in Saturday Review)│
+      └─────────────────────────────────────────────────────────────────────┘
+```
+
 ---
 
 ## 🏛️ 1. Scenario Climatology & Seasonality Matrix
