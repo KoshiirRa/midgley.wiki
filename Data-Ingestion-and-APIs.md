@@ -751,16 +751,37 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
 * **Feature Matrix Integration:** Merges `bts_tsi_freight`, `bts_truck_tonnage`, `bts_petroleum_transport`, `bts_tsi_freight_mom_pct`, `bts_truck_tonnage_mom_pct`, `bts_petroleum_transport_mom_pct`, `bts_tsi_total`, and `bts_rail_carloads` with daily forward-filling.
 * **REST API Endpoint:** `GET /api/v1/macro/freight-tsi` supporting historical series and `summary_only` real-time demand momentum snapshots.
 
-## 73. Seasonal & Climatological Plausibility Gating Engine & Forward Shock Simulator (Issue #300)
-* **Module:** `src/scenario_engine.py` & `src/api_server.py`
-* **Primary Role:** Evaluates seasonal, meteorological, hydrological, and regulatory plausibility for physical shock scenarios and formulates prospective forward scenarios 1–14 days ahead using leading precursor telemetry.
-* **Plausibility Status Tiers:** `ACTIVE_THREAT` (1.0), `SEASONALLY_PLAUSIBLE` (0.70–0.90), `SEASONALLY_DORMANT` (0.10), `EVERGREEN` (0.80), `PROSPECTIVE_FORWARD` (0.85).
-* **Precursor Hooks:**
-  - NOAA NHC 7-Day Tropical Outlooks (tropical cyclone development in Atlantic/Gulf).
-  - NOAA SPC Convective Outlooks (multi-day convective risk across refining/rack hubs).
-  - USGS Hydrological Streamflow Gradients ($\frac{dQ}{dt}$ shallow-draft river drought tracking).
-  - Statutory Spec Countdowns (14–21d countdown to statutory CARB/EPA summer-blend RVP transition).
-* **REST API Endpoints:**
-  - `GET /api/v1/forecast/scenarios`: Returns catalog scenarios + prospective forward scenarios with plausibility status and seasonal metadata (supports `?active_only=true` & `?locale=...`).
-  - `POST /api/v1/forecast/simulate`: Evaluates shock scenarios with seasonal date math and counterfactual warning annotations.
-* **MCP Tools:** `simulate_fuel_market_shock` and `list_market_shock_scenarios`.
+## 73. AIHawk Autonomous DOM Traversal & Self-Healing State Tax Portals (Issue #309)
+* **Module:** `src/state_open_data.py` (`SelfHealingDOMParser`, `StateOpenDataLedger`, `UniversalStateOpenDataConnector`)
+* **Upstream Inspiration:** Evaluated from `feder-cr/AIHawk` (`docs/aihawk_evaluation.md`).
+* **Cost & Authentication:** 100% Free Public Government Data, zero API key requirement.
+* **Architecture & Heuristics:**
+  - `SelfHealingDOMParser` uses fuzzy regex anchoring (`gasoline`, `motor fuel`, `excise tax`, `cpg`, `cents per gallon`) combined with relative DOM hierarchy traversal to extract rates from complex, dynamic state tax portals (OH, DE, NC, CA, FL, OK).
+  - Persists point-in-time tax schedules to `data/state_open_data.json` with effective dates and verification timestamps.
+  - Verification CLI: `python -m src.state_open_data --check-all` / `--state OH`.
+
+## 74. Agent-Reach Resilient Multi-Platform Social & News Reachability Layer (Issue #308)
+* **Module:** `src/reachability_adapters.py`, `src/executive_social_feed.py`, `src/geopolitical_feeds.py`
+* **Upstream Inspiration:** Evaluated from `Panniantong/Agent-Reach` (`docs/agent_reach_evaluation.md`).
+* **Cost & Authentication:** 100% Free Public Protocols, zero paid API requirement.
+* **Tiered Fallback Cascade:**
+  1. **Tier 1 (RSS / Syndication Mirrors):** Google News RSS, DOE, White House briefings.
+  2. **Tier 2 (Public Proxies):** Reddit JSON search, Nitter/X syndication mirrors, Truth Social feeds.
+  3. **Tier 3 (Search Fallback):** Zero-cost DuckDuckGo search proxy.
+* **Features:** 24-hour SHA-256 normalized title deduplication against `data/evaluated_headlines.json` and automatic `reachability_success_rate` logging to `src/connector_telemetry.py`.
+
+## 75. Vectorize Hindsight / Supabase Cluster Memory Inventory Telemetry (Issue #310)
+* **Module:** `src/hindsight_client.py`, `src/agent_memory.py`, `src/dashboard_generator.py`
+* **Purpose:** Synchronizes live memory and reflection counts between ephemeral CI/CD environments (GitHub Actions) and the central Vectorize Hindsight / Supabase pgvector cluster (`midgley-gas-forecasting`).
+* **Capabilities:**
+  - `HindsightClient.get_bank_stats(bank_id)` probes remote memory stats with a 5-second timeout.
+  - `AgentMemoryManager.get_bank_inventory()` returns authoritative central cloud metrics, falling back seamlessly to local SQLite (`data/agent_memory.sqlite`).
+  - Active Memory Bank telemetry card renders origin badges (`☁️ Remote Cluster` vs `💾 Local SQLite`).
+
+## 76. Machine-Readable Upstream Release Reconciliation Manifest & Migration Protocol (Issue #299)
+* **Module:** `src/release_manifest.py`, `src/api_server.py`, `scripts/check_updates.py`
+* **Endpoint:** `GET /api/v1/system/releases/latest`
+* **Purpose:** Exposes machine-readable upstream release metadata (schema versions, compatibility, environment variable deltas, model feature matrix columns, database migrations, and agent action items).
+* **Capabilities:**
+  - `scripts/check_updates.py` detects configuration drifts and executes automated reconciliation with `--auto-reconcile`.
+  - Standardized `🤖 AI Agent Reconciliation Block` for autonomous coding assistants in release workflows.
