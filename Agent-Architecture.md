@@ -66,9 +66,12 @@ $$
 
 ---
 
-## 5. Synthesis & Scenario Simulator Agent
-* **Module Directory:** `src/locations/<location>/main.py`
-* **Primary Role:** Computes counterfactual "What-If" scenario simulations for refinery outages, seismic quakes, maritime blockades, and weekend executive social media posts.
+## 5. Synthesis, Seasonal Plausibility & Scenario Simulator Agent
+* **Modules:** `src/scenario_engine.py`, `src/api_server.py`, `src/locations/<location>/main.py` (Issue #300)
+* **Primary Role:** Evaluates counterfactual "What-If" market shocks across geopolitical, refining, weather, and executive social vectors with **dynamic seasonal, climatological, and regulatory plausibility gating**.
+* **Plausibility Status Tiers:** `ACTIVE_THREAT` (1.0), `SEASONALLY_PLAUSIBLE` (0.70–0.90), `SEASONALLY_DORMANT` (0.10 with counterfactual warnings), `EVERGREEN` (0.80), and `PROSPECTIVE_FORWARD` (0.85).
+* **Prospective Forward Precursor Synthesis:** Formulates predictive forward shock scenarios 1–14 days ahead of reality using leading precursor telemetry (NOAA NHC tropical wave tracks, NOAA SPC convective outlooks, USGS hydrological drought velocity $\frac{dQ}{dt}$, statutory CARB RVP countdowns).
+* **API & MCP Surfaces:** Exposes `GET /api/v1/forecast/scenarios`, `POST /api/v1/forecast/simulate` (with plausibility metadata), and MCP tools `simulate_fuel_market_shock` and `list_market_shock_scenarios`.
 
 ---
 
@@ -84,8 +87,9 @@ $$
 ---
 
 ## 7. Model Performance Review & Continuous Feedback Loop Agent
-* **Modules:** `.github/workflows/weekly_model_review.yml`, `src/weekly_issue_reporter.py`, `src/catalog_monitor.py`, `src/arxiv_monitor.py`
+* **Modules:** `.github/workflows/weekly_model_review.yml`, `src/weekly_issue_reporter.py`, `src/scenario_engine.py`, `src/catalog_monitor.py`, `src/arxiv_monitor.py`
 * **Primary Role:** Runs every Saturday morning at 08:00 AM Central / 13:00 UTC on GitHub Actions. Computes rolling MAE, RMSE, and Directional Hit Rates across 30-day, 60-day, and 90-day windows. Self-reviews open GitHub repository issues with Gemini 2.5 Flash, monitors 6 major developer catalog indexes, scrapes arXiv.org for quantitative preprints, and files diagnostic loss signals back into model recalibration.
+* **Forward Plausibility Horizon Matrix & Stress Audit (Issue #300):** Evaluates upcoming 7–14 day seasonal inflection points, automatically executes synthetic stress tests on plausible and prospective scenarios across all 7 regional hubs + National RBOB, logs sensitivity metrics to W&B, and injects seasonal priority boosts into open GitHub issue rankings.
 
 ---
 

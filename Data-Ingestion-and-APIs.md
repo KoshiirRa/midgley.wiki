@@ -750,3 +750,17 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
   - 7-day TTL caching via `global_cache` (`data/lookup_cache.sqlite`).
 * **Feature Matrix Integration:** Merges `bts_tsi_freight`, `bts_truck_tonnage`, `bts_petroleum_transport`, `bts_tsi_freight_mom_pct`, `bts_truck_tonnage_mom_pct`, `bts_petroleum_transport_mom_pct`, `bts_tsi_total`, and `bts_rail_carloads` with daily forward-filling.
 * **REST API Endpoint:** `GET /api/v1/macro/freight-tsi` supporting historical series and `summary_only` real-time demand momentum snapshots.
+
+## 73. Seasonal & Climatological Plausibility Gating Engine & Forward Shock Simulator (Issue #300)
+* **Module:** `src/scenario_engine.py` & `src/api_server.py`
+* **Primary Role:** Evaluates seasonal, meteorological, hydrological, and regulatory plausibility for physical shock scenarios and formulates prospective forward scenarios 1–14 days ahead using leading precursor telemetry.
+* **Plausibility Status Tiers:** `ACTIVE_THREAT` (1.0), `SEASONALLY_PLAUSIBLE` (0.70–0.90), `SEASONALLY_DORMANT` (0.10), `EVERGREEN` (0.80), `PROSPECTIVE_FORWARD` (0.85).
+* **Precursor Hooks:**
+  - NOAA NHC 7-Day Tropical Outlooks (tropical cyclone development in Atlantic/Gulf).
+  - NOAA SPC Convective Outlooks (multi-day convective risk across refining/rack hubs).
+  - USGS Hydrological Streamflow Gradients ($\frac{dQ}{dt}$ shallow-draft river drought tracking).
+  - Statutory Spec Countdowns (14–21d countdown to statutory CARB/EPA summer-blend RVP transition).
+* **REST API Endpoints:**
+  - `GET /api/v1/forecast/scenarios`: Returns catalog scenarios + prospective forward scenarios with plausibility status and seasonal metadata (supports `?active_only=true` & `?locale=...`).
+  - `POST /api/v1/forecast/simulate`: Evaluates shock scenarios with seasonal date math and counterfactual warning annotations.
+* **MCP Tools:** `simulate_fuel_market_shock` and `list_market_shock_scenarios`.
