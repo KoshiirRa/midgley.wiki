@@ -75,6 +75,11 @@ $$
 ## 6. MLOps Prediction Logging Agent
 * **Module:** `src/prediction_logger.py`
 * **Primary Role:** Maintains persistent 5-day out-of-time prediction history in `data/prediction_history.csv` with target dates calculated as `run_date + 5 days`. Automatically queries `yfinance` to backfill actual ground-truth market prices as target dates arrive.
+* **Dynamic Model Version Resolution (Issue #303):** Dynamically binds model tag prefixes to `src.version.get_model_version()` (e.g., `resolve_model_tag(region, model_type)` -> `v1.6-Ipatieff-TulsaOK-Ridge`), eliminating brittle hardcoded version strings across regional runners and prediction logs.
+* **Cloud Relational Sync & Edge Gateway (Issues #82, #301, #302):** Automatically synchronizes prediction history records to distributed cloud backends:
+  - **Turso Edge SQLite:** HTTP REST `/v2/pipeline` with automated `turso://` / `libsql://` scheme normalization.
+  - **Cloudflare D1:** Atomic batch execution via `POST /api/v1/sync/predictions` on `workers/cache_worker.ts`.
+  - **Diagnostic Probing:** Active multi-tier reachability and latency health checks (`python3 -m src.lookup_cache --ping` / `GET /api/v1/system/cache-status?probe=true`).
 
 ---
 
@@ -92,7 +97,7 @@ $$
 
 ## 8. Public Web Dashboard & Presentation Agent
 * **Module:** `src/dashboard_generator.py`
-* **Primary Role:** Builds responsive, multi-page web applications deployed to GitHub Pages (`docs/`). Renders the **Last Run Intelligence & Impact Audit Component**, historical interactive charts, scenario impact toggles, live retail pump price cards, and the **Interactive Fill-Up Timing & Estimated Savings Advisor** (`docs/savings.html` & `docs/savings/index.html`) (Issue #91).
+* **Primary Role:** Builds responsive, multi-page web applications deployed to GitHub Pages (`docs/`). Renders the **Last Run Intelligence & Impact Audit Component**, historical interactive charts, scenario impact toggles, live retail pump price cards, the **Interactive Fill-Up Timing & Estimated Savings Advisor** (`docs/savings.html` & `docs/savings/index.html`) (Issue #91), and the **Model Iteration Comparison Table** capturing iterative model architecture lineage from v1.0 Baseline through v1.6 Ipatieff (Issue #304).
 
 
 ### CoSPOT Compositional Spectral & Wavelet Engine (Issue #215, arXiv:2609.02093)

@@ -75,11 +75,14 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 ---
 
 ## 7. 3-Tier Multi-Tier Cache Gateway
-* **Module:** src/lookup_cache.py (Issue #108)
-* **Architecture:** Cascading 3-tier lookup gateway (global_cache singleton):
-  - **Tier 1 (Turso Edge SQLite):** Ultra-low latency distributed cloud SQLite datastore.
-  - **Tier 2 (Cloudflare Worker KV / R2):** Edge KV cache endpoint.
-  - **Tier 3 (Local SQLite & Fast Dict):** Local disk database (data/lookup_cache.sqlite) + in-memory dictionary.
+* **Module:** `src/lookup_cache.py` (Issues #108, #301)
+* **Architecture:** Cascading 3-tier lookup gateway (`global_cache` singleton):
+  - **Tier 1 (Turso Edge SQLite):** Ultra-low latency distributed cloud SQLite datastore over HTTP REST `/v2/pipeline`. Automatically normalizes `turso://` and `libsql://` URI schemes to `https://`.
+  - **Tier 2 (Cloudflare D1 / Worker Gateway):** Distributed edge SQL datastore and KV gateway via `workers/cache_worker.ts`.
+  - **Tier 3 (Local SQLite & Fast Dict):** Zero-cost local disk database (`data/lookup_cache.sqlite`) + in-memory dictionary cache ($0 cost, 100% offline).
+* **Active Connectivity Probing & Diagnostics (Issue #301):**
+  - **CLI Diagnostics:** `python3 -m src.lookup_cache --ping` (or `--test-turso`, `--test-cloudflare`, `--test-all`, `--stats`).
+  - **REST API Endpoint:** `GET /api/v1/system/cache-status?probe=true` returns live per-tier latency and reachability metrics.
 * **TTL Policy:** Standardized 24-hour TTL (86,400 seconds) for external data source queries, web scrapers, and LLM extractions.
 
 ---
