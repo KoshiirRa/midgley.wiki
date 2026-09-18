@@ -730,3 +730,23 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
   - `GET /api/v1/connectors/headline-arena/status`: Check connection and settlement rules.
   - `POST /api/v1/connectors/headline-arena/submit`: Submit or dry-run prediction.
 
+## 72. U.S. Bureau of Transportation Statistics (BTS) Freight Transportation Services Index & Tank Truck Demand Data (Issue #74)
+* **Module:** `src/bts_transportation.py` (`BTSTransportationConnector`)
+* **API Provider:** U.S. Bureau of Transportation Statistics Open Data SODA API (`data.bts.gov/resource/bw6n-ddqk.json`)
+* **Cost & Authentication:** 100% Free Public Government Open Data API, zero API key requirement.
+* **Key Metrics Ingested:**
+  - `tsi_freight`: Seasonally adjusted Freight Transportation Services Index coincident output benchmark.
+  - `truck_d11`: Seasonally adjusted Truck Tonnage Index (physical proxy for heavy commercial diesel and motor gasoline consumption).
+  - `petroleum_d11`: Pipeline and bulk surface petroleum product transport index.
+  - `tsi_passenger` & `tsi_total`: Passenger and composite national transportation indices.
+  - `rail_frt_carloads_d11` & `rail_frt_intermodal_d11`: Rail carload and intermodal freight volume indicators.
+* **Multi-Tier Fallback Hierarchy:**
+  1. **Tier 1 (Live SODA API):** `https://data.bts.gov/resource/bw6n-ddqk.json`
+  2. **Tier 2 (FRED Series):** Public FRED CSV series `TSIFRGHT` & `TRUCKD11`.
+  3. **Tier 3 (Persistent Benchmark):** `data/bts_tsi_historical.json`.
+  4. **Tier 4 (Curated Baseline):** Immutable baseline constant (2020–2026) ensuring 100% offline uptime.
+* **Bitemporal Vintage Tracking & Caching:**
+  - Persists point-in-time snapshots to `data/bts_vintages.json` via `save_bts_vintage_record()` with `as_of` publication filtering (`get_bts_vintages_as_of()`).
+  - 7-day TTL caching via `global_cache` (`data/lookup_cache.sqlite`).
+* **Feature Matrix Integration:** Merges `bts_tsi_freight`, `bts_truck_tonnage`, `bts_petroleum_transport`, `bts_tsi_freight_mom_pct`, `bts_truck_tonnage_mom_pct`, `bts_petroleum_transport_mom_pct`, `bts_tsi_total`, and `bts_rail_carloads` with daily forward-filling.
+* **REST API Endpoint:** `GET /api/v1/macro/freight-tsi` supporting historical series and `summary_only` real-time demand momentum snapshots.

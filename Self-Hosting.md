@@ -778,6 +778,19 @@ python3 -m src.lookup_cache --test-cloudflare
 curl -s "http://localhost:8000/api/v1/system/cache-status?probe=true" | jq .
 ```
 
+### Zero-Cost Dynamic Open Data Feeds & Bitemporal Storage Architecture
+Midgley enforces dynamic zero-cost open-access data ingestion across all physical, regulatory, and macro metrics, maintaining bitemporal vintage ledgers (`data/*_vintages.json`) with `global_cache` (`data/lookup_cache.sqlite`):
+- **U.S. BTS Freight TSI & Truck Demand (`src/bts_transportation.py`)**: Dynamic SODA API query (`bw6n-ddqk.json`) with 7-day cache and bitemporal tracking (`data/bts_vintages.json`).
+- **Executive Social Feed (`src/executive_social_feed.py`)**: Dynamic Truth Social & Twitter/X syndication polling with 15-min cache and weekend gap analysis (`data/executive_social_vintages.json`).
+- **Baker Hughes Rig Counts (`src/alternative_data_feeds.py`)**: Dynamic FRED `OILRESUS` / EIA open series query with 7-day cache (`data/baker_hughes_vintages.json`).
+- **Key Movers Energy Feed (`src/key_movers_feed.py`)**: Dynamic commodity momentum driver feed with 15-min cache (`data/key_movers_vintages.json`).
+- **EIA PADD Inventories & Utilization (`src/data_ingestion.py`)**: Dynamic weekly FRED series `WPULEUS1`-`5` & `WGFUPUS2` with 7-day cache (`data/eia_vintages.json`).
+- **EIA-930 Grid Monitor (`src/data_ingestion.py`)**: Dynamic balancing authority load and diurnal solar curves for ERCOT, MISO, PJM, CAISO with 4-hour cache (`data/eia930_vintages.json`).
+- **USDA Biofuel & RIN Blending (`src/data_ingestion.py`)**: Dynamic ethanol rack and RIN D6 offset with 7-day cache (`data/usda_biofuel_vintages.json`).
+- **EIA State & Metro Surveys (`src/data_ingestion.py`)**: Dynamic FRED regional gasoline index series with 7-day cache (`data/eia_vintages.json`).
+- **FERC Form 6 Tariffs (`src/data_ingestion.py`)**: Dynamic FRED pipeline PPI `PCU486110486110` tariff indexing with 7-day cache (`data/ferc_vintages.json`).
+- **USACE Inland Locks Navigation (`src/usace_locks.py`)**: Dynamic USGS river streamflow & stage queries (`03255000`) for Ohio/Mississippi bottlenecks with 6-hour cache (`data/usace_lock_vintages.json`).
+
 ---
 
-*Midgley Version: `v0.6.3` | Engine: Gemini 2.5 Flash + Ridge (α=10.0) | License: Apache 2.0*
+*Midgley Version: `v0.6.5` | Engine: Gemini 2.5 Flash + Ridge (α=10.0) | License: Apache 2.0*
