@@ -10,6 +10,7 @@ Midgley maintains persistent prediction tracking and automated model performance
 * **Persistent Ledger (`data/prediction_history.csv`):** Stores timestamped out-of-time forecasts across all 8 modeled national and metro regions.
 * **Ground-Truth Backfilling:** As target dates mature, `backfill_actual_prices_and_evaluate()` queries live market settlement prices from yfinance and fills in actual market prices alongside recorded predictions.
 * **Dynamic Model Version Resolution (Issue #303):** Dynamically binds model tag prefixes to `src.version.get_model_version()` (e.g., `resolve_model_tag(region, model_type)` -> `v1.6-Ipatieff-TulsaOK-Ridge`), eliminating brittle hardcoded version strings across regional runners and prediction logs.
+* **Discrete Multi-Horizon Step-Ahead Training & Backfilling (Issue #314 - v0.6.6):** Trains un-interpolated, discrete 1D, 2D, 3D, 4D, and 5D step-ahead estimators via `train_multi_horizon_models()` and backfills historical out-of-time test split predictions via `backfill_new_region_history(..., forecast_horizon_days=h)` into `data/prediction_history.csv` with horizon-aware deduplication.
 
 ### 1.1 Realized-vs-Predicted Rolling Scoreboard Engine (Issue #209)
 * **Rolling Evaluation Windows & Forecast Horizons:** Computes rolling 30-day, 60-day, 90-day, and all-time accuracy metrics across discrete forecast horizons (1-day, 2-day, 3-day, 4-day, 5-day out-of-time projections) via `compute_rolling_scoreboard_metrics` and `compute_horizon_scoreboard_breakdown`:
