@@ -151,3 +151,28 @@ Midgley maintains persistent prediction tracking and automated model performance
 The weekly audit and continuous feedback loop dynamically iterates across all active metropolitan calibration hubs (`Tulsa_OK`, `Newark_NJ`, `Cincinnati_OH`, `Greenville_NC`, `Charlotte_NC`, `Oakland_CA`, `Port_St_Lucie_FL`, and regional diesel engines) to log:
 1. Individual regional error curves and hit rates (`regions/<locale>_mae`, `regions/<locale>_hit_rate_pct`).
 2. An interactive, unified W&B Table (`audit/regional_performance_table`) summarizing display names, MAE, RMSE, directional hit rate, and sample size across all markets.
+
+---
+
+## 8. Injectable MLOps Evaluation Architecture (Issue #395)
+`backfill_actual_prices_and_evaluate()` in `src/prediction_logger.py` accepts dependency injection parameters:
+* `actuals_map_override: Optional[dict]`: Injects point-in-time futures price dictionaries without network calls.
+* `eia_feed_override: Optional[Any]`: Injects mock or cached regional retail ground truth instances (`EIARetailFeed`).
+* `csv_path: Optional[str]`: Evaluates against isolated temporary test ledgers.
+* `force_eval: bool`: Bypasses `TESTING=1` execution guards, allowing full automated test coverage of actual direction assignment, directional hits, error calculations, and confidence interval bounds in CI pipelines.
+
+---
+
+## 9. Calibrated 95% Confidence Interval Evaluation & Horizon Scaling (Issue #394)
+Prediction intervals are evaluated strictly against explicit bounds without arbitrary fixed fallback bands:
+$$
+\text{Hit}_{95\text{CI}, i} = \begin{cases} 1 & \text{if } \hat{P}_{\text{lower}, 95, i} \le P_{\text{actual}, i} \le \hat{P}_{\text{upper}, 95, i} \\ 0 & \text{otherwise} \end{cases}
+$$
+When interval bounds are missing, calibrated bands are dynamically reconstructed using regional residual standard error scaled by forecast horizon:
+$$
+\sigma_{\text{res}}(h) = \sigma_{\text{res}} \times \sqrt{\frac{h}{5}}, \quad \hat{P}_{\pm 95} = \hat{P}_{\text{pred}} \pm 1.96 \cdot \sigma_{\text{res}}(h)
+$$
+The empirical 95% CI coverage rate is tracked in rolling scoreboard metrics:
+$$
+\text{Coverage}_{95\text{CI}} = \frac{1}{N} \sum_{i=1}^{N} \text{Hit}_{95\text{CI}, i} \times 100\%
+$$

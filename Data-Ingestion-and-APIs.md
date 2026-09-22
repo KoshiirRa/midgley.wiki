@@ -718,9 +718,12 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
 * **Authentication:** OAuth2 `client_credentials` flow (`POST /api/v1/auth/token`) exchanging `HEADLINE_ARENA_CLIENT_ID` and `HEADLINE_ARENA_CLIENT_SECRET` for short-lived bearer tokens with in-memory TTL caching.
 * **Mathematical Quantile Conversion (Brier Scoring over Dead Zones):**
   Converts median forecast $\mu = P_{50}$, standard deviation $\sigma = rac{P_{90} - P_{10}}{2.5631}$, and spot open price $S_0$ over dead zone $d$ ($0.0030$ for RB, $0.0020$ for CL):
-  - $P(	ext{bullish}) = 1 - \Phi\left(rac{S_0 \cdot (1+d) - \mu}{\sigma}ight)$
-  - $P(	ext{bearish}) = \Phi\left(rac{S_0 \cdot (1-d) - \mu}{\sigma}ight)$
-  - $P(	ext{neutral}) = \max\left(0, 1 - P(	ext{bullish}) - P(	ext{bearish})ight)$
+  - $P(	ext{bullish}) = 1 - \Phi\left(rac{S_0 \cdot (1+d) - \mu}{\sigma}
+ight)$
+  - $P(	ext{bearish}) = \Phi\left(rac{S_0 \cdot (1-d) - \mu}{\sigma}
+ight)$
+  - $P(	ext{neutral}) = \max\left(0, 1 - P(	ext{bullish}) - P(	ext{bearish})
+ight)$
   - $	ext{direction} = \operatorname{argmax}(P(	ext{bullish}), P(	ext{neutral}), P(	ext{bearish}))$
   - $	ext{confidence} = \max(P(	ext{bullish}), P(	ext{neutral}), P(	ext{bearish}))$
 * **EIA Weekly Retail Gasoline Civic Challenges (Issue #408):**
@@ -860,3 +863,10 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
   - Station `9415144` (Port Chicago / Carquinez Strait, CA) -> SF Bay Area / Martinez & Richmond Marine Terminals
   - Station `8722237` (Fort Pierce / Port St. Lucie, FL) -> South Florida Waterborne Fuel Delivery
 - **Disruption Indices**: Evaluates storm surge residuals and shallow draft anomalies against operational physical thresholds, persisting bitemporal snapshots in `data/noaa_coops_vintages.json`.
+
+---
+
+## 25. README Live Forecast Automation & Workflow Freshness Gating (Issue #398)
+* **README Table Injector (`scripts/readme_updater.py` / `src/readme_updater.py`):** Automatically compiles multi-horizon projections across all 10 active regional hubs into the Markdown live summary table between `<!-- START_LIVE_FORECAST -->` and `<!-- END_LIVE_FORECAST -->` tags.
+* **UTC vs Central DST Schedule Alignment:** GitHub Actions cron schedules (`17 7 * * *`) evaluate strictly on UTC (07:17 UTC); during Daylight Saving Time (March to November), US Central Time is CDT (02:17 AM CDT / UTC-5), and during standard time (November to March), Central Time is CST (01:17 AM CST / UTC-6).
+* **Forecast Freshness Gating:** The public dashboard (`src/dashboard_generator.py`) evaluates the timestamp of the latest prediction record; if data age exceeds 36 hours, a warning badge (`Forecast Stale (>36h)`) is rendered to alert operators.
