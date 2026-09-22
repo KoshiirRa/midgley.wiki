@@ -108,7 +108,7 @@ P_{\text{Oakland Retail}} = P_{\text{Wholesale RBOB}} + \text{Dynamic Rack Margi
 $$
 
 * **Statutory CARB & Tax Burden ($0.953/gal Total Overhead):**
-  - CA State Excise Tax: $0.634/gal
+  - CA State Excise Tax: $0.596/gal
   - Cap-and-Trade Carbon Overhead: ~$0.250/gal
   - LCFS (Low Carbon Fuel Standard) Credit Fee: ~$0.185/gal
   - UST & Local Sales Taxes: ~$0.150/gal

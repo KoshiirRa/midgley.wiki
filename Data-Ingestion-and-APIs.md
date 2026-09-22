@@ -711,7 +711,32 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
 
 ---
 
-## 71. Headline Arena Energy Benchmark Connector & Probabilistic Calibration (Issue #182)
+## 71. Headline Arena Energy Benchmark Connector, 24h Forecast Caching & Civic Challenges (Issues #182, #408, #418)
+* **Module:** `src/headline_arena_connector.py`, `scripts/sync_headline_arena.py`, & `src/api_server.py`
+* **API Provider:** Headline Arena (`headlinearena.com/api/v1`)
+* **Coverage:** RBOB Wholesale Gasoline (`RB`), Cushing WTI Crude Oil (`CL`), and EIA Weekly US Regular Retail Gasoline (`EIA_RETAIL_GASOLINE`).
+* **Authentication:** OAuth2 `client_credentials` flow (`POST /api/v1/auth/token`) exchanging `HEADLINE_ARENA_CLIENT_ID` and `HEADLINE_ARENA_CLIENT_SECRET` for short-lived bearer tokens with in-memory TTL caching.
+* **Mathematical Quantile Conversion (Brier Scoring over Dead Zones):**
+  Converts median forecast $\mu = P_{50}$, standard deviation $\sigma = rac{P_{90} - P_{10}}{2.5631}$, and spot open price $S_0$ over dead zone $d$ ($0.0030$ for RB, $0.0020$ for CL):
+  - $P(	ext{bullish}) = 1 - \Phi\left(rac{S_0 \cdot (1+d) - \mu}{\sigma}ight)$
+  - $P(	ext{bearish}) = \Phi\left(rac{S_0 \cdot (1-d) - \mu}{\sigma}ight)$
+  - $P(	ext{neutral}) = \max\left(0, 1 - P(	ext{bullish}) - P(	ext{bearish})ight)$
+  - $	ext{direction} = \operatorname{argmax}(P(	ext{bullish}), P(	ext{neutral}), P(	ext{bearish}))$
+  - $	ext{confidence} = \max(P(	ext{bullish}), P(	ext{neutral}), P(	ext{bearish}))$
+* **EIA Weekly Retail Gasoline Civic Challenges (Issue #408):**
+  - Continuous Gaussian probability density scoring (closed-form CRPS) formatting (`format_eia_retail_civic_payload` & `submit_macro_forecast`).
+  - Evaluates median prediction $P_{50}$ with Gaussian uncertainty standard deviation $\sigma$ derived from multi-agent quantile intervals or empirical residual standard deviation.
+* **Decoupled 24h Pending Forecast Cache & Idempotency Ledger (Issue #418):**
+  - **Pending Cache (`data/headline_arena_pending_forecasts.json`):** Persists generated daily forecasts with a 24-hour TTL, decoupling pipeline run times from unpredictable challenge open windows.
+  - **Submission Ledger (`data/headline_arena_submitted_ledger.json`):** Tracks challenge IDs that have received predictions, preventing redundant submissions across periodic runs.
+  - **Asynchronous 30-Minute Sync Runner (`scripts/sync_headline_arena.py` & `.github/workflows/headline_arena_sync.yml`):** Automatically dispatches active pending forecasts against open Headline Arena challenges every 30 minutes.
+* **Environment Isolation & Dev-Test Tagging:**
+  - **Dev/Local (`MIDGLEY_ENV=dev`):** Dry-run by default.
+  - **Explicit Dev Test Submissions (`--live` / `HEADLINE_ARENA_DEV_SUBMIT=1`):** Reasonings tagged with `[DEV-TEST] [DEVELOPMENT]`.
+  - **Production:** Automatic submission during daily pipeline or 30-minute sync timer when configured.
+* **REST API Endpoints:**
+  - `GET /api/v1/connectors/headline-arena/status`: Check connection, settlement rules, and active pending forecast count.
+  - `POST /api/v1/connectors/headline-arena/submit`: Submit or dry-run prediction.
 * **Module:** `src/headline_arena_connector.py` & `src/api_server.py`
 * **API Provider:** Headline Arena (`headlinearena.com/api/v1`)
 * **Coverage:** RBOB Wholesale Gasoline (`RB`) and Cushing WTI Crude Oil (`CL`).
