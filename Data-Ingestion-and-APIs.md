@@ -802,3 +802,36 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
   - D4 Biomass-Based Diesel RIN Weekly Average ($/credit)
   - D3 Cellulosic Biofuel RIN Weekly Average ($/credit)
 - **RVO Cost Calculation**: Dynamically computes the embedded Renewable Volume Obligation compliance cost component in E10 blendstock pricing, persisted in `data/epa_rin_vintages.json`.
+
+### 13. California Energy Commission (CEC) Weekly Fuels Watch (`CECWeeklyFuelsConnector`, Issue #364)
+- **Source**: California Energy Commission (CEC) Weekly Fuels Watch Report / FRED PADD 5 Utilization.
+- **Metrics**:
+  - California Refinery Crude Oil Input (thousand bpd)
+  - California CARBOB & Finished Gasoline Production (thousand bpd)
+  - California CARBOB & Total Gasoline Stocks (thousand barrels)
+  - Northern vs. Southern California Refinery Utilization Rate (%)
+  - Waterborne Blendstock Imports (thousand barrels)
+- **Publication Vintage**: Published Thursday afternoon (~T+6 days after Friday close of reporting period), with bitemporal lookahead-safe tracking in `data/cec_fuels_vintages.json`.
+
+### 14. EPA & CARB Reid Vapor Pressure (RVP) Regulatory Standards & Seasonal Blend Engine (`RVPRegulatoryEngine`, Issue #366)
+- **Source**: U.S. EPA Title 40 CFR Part 1090 & California Air Resources Board (CARB) Phase 3 CaRFG.
+- **Jurisdiction Volatility Specs**:
+  - Non-Attainment conventional areas (Tulsa OK, Cincinnati OH, Dallas TX): 7.8 psi
+  - Attainment conventional areas (National, Port St. Lucie FL): 9.0 psi
+  - Reformulated Gasoline (RFG) areas (Newark NJ / NY Harbor): 7.4 psi
+  - CARB Phase 3 CaRFG (Oakland & SF Bay Area CA): 6.99 psi
+- **Seasonal Blend Deadlines & Transition Countdowns**:
+  - Refinery/Terminal delivery transition: May 1
+  - Retail dispensing compliance window: June 1 through September 15
+  - Winter transition start: September 16
+  - Spring transition ramp-up: March 1 through May 1
+  - Compliance Premium: Estimates dynamic summer-blend butane stripping and alkylate cost premium (+$0.08 to +$0.28/gal) and tracks emergency fuel waivers.
+
+### 15. NOAA CO-OPS Coastal Water Levels & Marine Terminal Disruption Telemetry (`NOAACOOPSConnector`, Issue #368)
+- **Source**: NOAA Center for Operational Oceanographic Products and Services (CO-OPS) REST API.
+- **Monitored Marine Terminals**:
+  - Station `8770613` (Morgans Point / Barbours Cut, TX) -> Houston Ship Channel / PADD 3 Marine Departures
+  - Station `8557380` (Lewes, DE) & `8545240` (Philadelphia, PA) -> Delaware River / Delaware City Refinery Gateways
+  - Station `9415144` (Port Chicago / Carquinez Strait, CA) -> SF Bay Area / Martinez & Richmond Marine Terminals
+  - Station `8722237` (Fort Pierce / Port St. Lucie, FL) -> South Florida Waterborne Fuel Delivery
+- **Disruption Indices**: Evaluates storm surge residuals and shallow draft anomalies against operational physical thresholds, persisting bitemporal snapshots in `data/noaa_coops_vintages.json`.
