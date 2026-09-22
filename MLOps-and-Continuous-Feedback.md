@@ -143,3 +143,11 @@ Midgley maintains persistent prediction tracking and automated model performance
 * **Auto-Generated Learning Journal (`MODEL_LEARNING.md`):** Persistent Markdown ledger recording multi-window scoreboards, PRAXIST parameter evolutions, and categorized episodic reflections.
 * **Interactive Web Dashboard Section:** Embedded Chart.js time-series plots and multi-window scoreboards in `docs/telemetry.html`.
 
+
+---
+
+## 📊 Dynamic Multi-Region Weights & Biases Telemetry (Issue #372)
+
+The weekly audit and continuous feedback loop dynamically iterates across all active metropolitan calibration hubs (`Tulsa_OK`, `Newark_NJ`, `Cincinnati_OH`, `Greenville_NC`, `Charlotte_NC`, `Oakland_CA`, `Port_St_Lucie_FL`, and regional diesel engines) to log:
+1. Individual regional error curves and hit rates (`regions/<locale>_mae`, `regions/<locale>_hit_rate_pct`).
+2. An interactive, unified W&B Table (`audit/regional_performance_table`) summarizing display names, MAE, RMSE, directional hit rate, and sample size across all markets.

@@ -786,3 +786,19 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
 * **Capabilities:**
   - `scripts/check_updates.py` detects configuration drifts and executes automated reconciliation with `--auto-reconcile`.
   - Standardized `🤖 AI Agent Reconciliation Block` for autonomous coding assistants in release workflows.
+
+### 11. U.S. EIA Daily Regional Spot Wholesale Prices (`EIARegionalSpotConnector`, Issue #363)
+- **Source**: U.S. Energy Information Administration (EIA) Daily Petroleum Spot Prices / FRED daily series (`DGASUSGULF`, `DGASNYH`).
+- **Series**:
+  - `USGC`: U.S. Gulf Coast Conventional Gasoline Regular Spot Price ($/gal)
+  - `NYH`: New York Harbor Conventional Gasoline Regular Spot Price ($/gal)
+  - `LA`: Los Angeles Reformulated RBOB Gasoline Regular Spot Price ($/gal basis)
+- **Basis Features**: Dynamically computes spot-to-futures physical basis spreads (`eia_regional_spot_basis`, `eia_spot_gulf_coast`, `eia_spot_ny_harbor`, `eia_spot_los_angeles`) with $T+1$ publication lag tracking in `data/eia_spot_vintages.json`.
+
+### 12. U.S. EPA Weekly EMTS RIN Credit Data (`EPARINDataConnector`, Issue #365)
+- **Source**: U.S. Environmental Protection Agency (EPA) Moderated Transaction System (EMTS).
+- **Metrics**:
+  - D6 Renewable Fuel (Ethanol) RIN Weekly Average ($/credit)
+  - D4 Biomass-Based Diesel RIN Weekly Average ($/credit)
+  - D3 Cellulosic Biofuel RIN Weekly Average ($/credit)
+- **RVO Cost Calculation**: Dynamically computes the embedded Renewable Volume Obligation compliance cost component in E10 blendstock pricing, persisted in `data/epa_rin_vintages.json`.
