@@ -158,3 +158,14 @@ The mathematical framework is structured in strict chronological multi-agent exe
 * **Public Data Sources Catalog (`docs/sources.html`):** Standalone documentation portal cataloging all 26 quantitative commodity futures, NOAA weather sensors, USGS hydrology gages, state tax portals, and financial news feeds across 6 domain partitions with interactive client-side search and API governance tables.
 
 
+
+---
+
+## 📈 Quantitative Modeling & Temporal Leakage Elimination (Issue #354)
+
+Midgley enforces rigorous point-in-time isolation to eliminate lookahead bias across feature extraction, splitting, and meta-ensembling:
+
+1. **Forward Imputation Standard:** Lags and rolling statistical features use forward-filling (`ffill()`) followed by neutral initialization (`fillna(0.0)`), completely eliminating backward filling (`bfill()`).
+2. **Chronological Boundary Purging:** The chronological dataset splitter (`prepare_chronological_splits()`) enforces an $h$-step boundary purge gap (`train_slice_end = max(1, split_idx - forecast_horizon)`), ensuring training target values ($y_t = P_{t+h}$) cannot leak future test set prices.
+3. **Train-Slice Diagnostic Evaluation:** Context routing diagnostics (`compute_context_routing_diagnostic()`) compute autocorrelation and volatility dynamics strictly over the training slice rather than the entire timeline.
+4. **Purged Group Time-Series Cross-Validation:** Stacking ensemble pipelines default to `PurgedGroupTimeSeriesSplit(n_splits=5, label_horizon_steps=5, embargo_steps=5)` with contiguous test partitions, eliminating out-of-fold leakage in meta-regressors.

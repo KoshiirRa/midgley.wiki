@@ -236,7 +236,8 @@ ightarrow$ `Newark_DE` PADD 1B) and applying state fuel excise tax burdens.
   - 🛡️ **`basic` tier:** Automatically routes event scoring to zero-cost fallback providers (Tier 3 Rule-Based Lexicon, SPC weather mapping, cached news vectors, standard linear Ridge baseline) to conserve Gemini tokens and Finlight API quotas (Issue #196).
 * **Dual Provisioning Architecture:**
   - **Method A (CLI Utility - `scripts/manage_keys.py`):** Admin CLI tool supporting `create`, `list`, `revoke`, and `verify` commands directly on the server host.
-  - **Method B (Admin REST API - `/api/v1/admin/keys`):** Programmatic key management endpoints (`POST`, `GET`, `DELETE`) protected by `MIDGLEY_ADMIN_SECRET` environment variable (`X-Admin-Secret` header).
+  - **Method B (Admin REST API - `/api/v1/admin/keys`):** Programmatic key management endpoints (`POST`, `GET`, `DELETE`) protected by `MIDGLEY_ADMIN_SECRET` environment variable (`X-Admin-Secret` header). **Fail-Closed Security (Issue #341):** If `MIDGLEY_ADMIN_SECRET` is unset, empty, or whitespace-only on the server, all admin provisioning endpoints immediately fail closed with `HTTP 401 Unauthorized` (`Admin secret is not configured or invalid`). No default or fallback admin secret is permitted.
+  - **Global Middleware Route Matching (Issue #344):** API authentication and rate-limiting middleware enforces exact root matching (`request.url.path == "/"`) for public documentation rather than a prefix match on `"/"`. All protected API routes (`/api/v1/*`, `/mcp/*`) strictly require valid authentication, while public documentation routes (`/docs`, `/redoc`, `/openapi.json`, `/.well-known`, `/health`) remain exempt.
 * **Cloudflare D1 Decoupled Edge Architecture:** Edge workers (`workers/cache_worker.ts`) bind directly to Cloudflare D1 (`midgley-cache-d1`) for edge key/cache verification without relying on calls to home infrastructure.
 
 ---
