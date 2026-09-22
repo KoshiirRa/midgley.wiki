@@ -169,3 +169,15 @@ Midgley enforces rigorous point-in-time isolation to eliminate lookahead bias ac
 2. **Chronological Boundary Purging:** The chronological dataset splitter (`prepare_chronological_splits()`) enforces an $h$-step boundary purge gap (`train_slice_end = max(1, split_idx - forecast_horizon)`), ensuring training target values ($y_t = P_{t+h}$) cannot leak future test set prices.
 3. **Train-Slice Diagnostic Evaluation:** Context routing diagnostics (`compute_context_routing_diagnostic()`) compute autocorrelation and volatility dynamics strictly over the training slice rather than the entire timeline.
 4. **Purged Group Time-Series Cross-Validation:** Stacking ensemble pipelines default to `PurgedGroupTimeSeriesSplit(n_splits=5, label_horizon_steps=5, embargo_steps=5)` with contiguous test partitions, eliminating out-of-fold leakage in meta-regressors.
+
+---
+
+## 12. Dynamic Dashboard Accuracy Metrics & Ground Truth Gating (Issue #393, #403)
+* **Dynamic Ground Truth Backfill:** Regional retail metro forecasts are continuously verified against point-in-time EIA Weekly Retail Gasoline prices (`EIARetailFeed`), evaluating directional hit rate, MAE, RMSE, and MAPE.
+* **Elimination of Static Literals:** Public web dashboards (`docs/*.html`) compute performance metrics dynamically directly from `data/prediction_history.csv`, completely eliminating hardcoded placeholder arrays.
+* **Insufficient Data Gating ($N < 30$):** Hubs with fewer than 30 evaluated out-of-time predictions render explicit `Insufficient Data (N < 30)` state badges to guarantee statistical validity before publishing accuracy metrics.
+
+## 13. Stationary Return Target Modeling & Purged Embargo Cross-Validation (Issues #396, #397, #401)
+* **3-2-1 Crack Spread Margin Standardization (Issue #401):** Standardized mathematical calculation for physical refinery 3-2-1 crack spreads across both barrel-equivalent ($/bbl:  \cdot (P_{RBOB} \cdot 42) + 1 \cdot (P_{HO} \cdot 42) - 3 \cdot P_{WTI}$) and gallon ($/gal: \frac{2 \cdot P_{RBOB} + 1 \cdot P_{HO} - 3 \cdot (P_{WTI}/42)}{3}$) units alongside prompt 1:1 crack spread proxies in src/feature_engineering.py and docs/math.html.
+* **Stationary Return Target Formulation & Price Level Reconstruction (Issue #397):** Regressors train on stationary forward price returns ($\hat{r}_{t+h} = \frac{P_{t+h} - P_t}{P_t}$) rather than non-stationary raw price levels, reconstructing calibrated dollar price levels out-of-sample via $\hat{P}_{t+h} = P_t \times (1 + \hat{r}_{t+h})$.
+* **Purged Chronological Embargo Splits & RidgeCV Tuning (Issue #396):** Enforces explicit boundary gaps of $\text{forecast\_horizon} + \text{embargo\_steps}$ in chronological train/test partitioning (prepare_chronological_splits()) to eliminate overlapping multi-day target autocorrelation leakage, and routes time-series hyperparameter tuning (alpha penalties) through PurgedGroupTimeSeriesSplit(chronological_only=True) with RidgeCV.
