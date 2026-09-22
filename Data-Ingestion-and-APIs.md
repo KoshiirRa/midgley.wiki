@@ -441,20 +441,21 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
 * **Primary Role:** Programmatic evaluation harness enabling LLM agents to formulate empirical feature engineering hypotheses, run out-of-sample backtests, compute paired $t$-tests and $p$-values, and execute parameter sweeps (Ridge $\alpha$, decay half-life $t_{1/2}$).
 
 
-### Vectorize Hindsight Agent Memory API Gateway (`src/hindsight_client.py`, Issue #230)
+### Vectorize Hindsight Agent Memory API Gateway (`src/hindsight_client.py`, Issues #230 & #421)
 | Endpoint | Method | Purpose | Payload |
 | :--- | :---: | :--- | :--- |
 | `/v1/default/banks/{bank_id}/memories` | `POST` | Ingests resolved prediction experience & shock tags | `RetainRequest` (`items: [{content, tags, document_id}]`) |
 | `/v1/default/banks/{bank_id}/memories/recall` | `POST` | Dense vector & BM25 analogy search | `RecallRequest` (`query, tags, budget`) |
 | `/v1/default/banks/{bank_id}/reflect` | `POST` | Agentic synthesis of anomaly post-mortems | `ReflectRequest` (`query, budget`) |
+| `/v1/default/banks/{bank_id}/stats` | `GET` | Live telemetry bank inventory stats | Response (`total_nodes, total_documents, total_observations`) |
 
 
-## 29. Hindsight Agent Memory & Episodic Reflection Telemetry (Issue #230)
+## 29. Hindsight Agent Memory & Episodic Reflection Telemetry (Issues #230 & #421)
 
 * **Modules:** `src/agent_memory.py`, `src/hindsight_client.py`, `src/telemetry.py`
 * **Prometheus Metrics Stream (`GET /metrics`):**
   - `agent_memory_operations_total{environment, operation}`: Operational counter tracking `retain`, `recall`, and `reflect` invocations.
-  - `agent_memory_backend_calls_total{environment, backend}`: Tracks routing between Google Cloud Run Hindsight (`hindsight_cloud`) and local SQLite FTS5 (`sqlite_fts5`).
+  - `agent_memory_backend_calls_total{environment, backend}`: Tracks routing between Vectorize Hindsight Hosted SaaS (`hindsight_cloud`) and local SQLite FTS5 (`sqlite_fts5`).
   - `agent_memory_stored_experiences_total{environment}`: Live gauge count of retained prediction experience records in local SQLite storage.
   - `agent_memory_stored_reflections_total{environment}`: Live gauge count of synthesized anomaly post-mortems and mental models.
 * **Grafana Dashboards:** Ready-to-import panels configured in `grafana/dashboard_observability.json` for memory operations throughput, backend distribution, and retained experience growth.

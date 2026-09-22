@@ -113,11 +113,10 @@ $$
 - **Online Projection Adapter**: Rapidly adapts projection weights with geometric loss decay ($\delta=0.90$) to eliminate concept drift.
 
 
-### Agent 7: Weekly Review 2.0 & Episodic Agent Memory (Issue #230)
+### Agent 7: Weekly Review 2.0 & Episodic Agent Memory (Issues #230 & #421)
 - **Retain-Recall-Reflect Triad**: Implements episodic memory (`src/agent_memory.py`) capturing resolved prediction experiences and residual outliers ($|error| \ge \$0.25/\text{gal}$).
-- **Vectorize Hindsight on Google Cloud Run**: Scaled-to-zero container (`midgley-hindsight`) backed by Supabase PostgreSQL (`pgvector`) for dense cosine similarity search.
-- **Scale-to-Zero Proactive Warmup & Sockets**: Step 0 non-blocking background initialization thread in `run_all.py` (`HindsightClient.warmup()`) with 30s socket timeout (`HINDSIGHT_TIMEOUT`) and 2-attempt retries with exponential backoff.
-- **Zero-Data-Loss Pending Memory Reconciliation Ledger**: Dual-state SQLite tracking (`cloud_synced` column). Un-synced experiences buffered during cold-starts or network blips are automatically drained to Hindsight Cloud via `sync_pending_memories()` once healthy.
+- **Vectorize Hindsight-Hosted SaaS Gateway (Issue #421)**: Connects to managed Vectorize Hindsight cloud service (`https://api.hindsight.vectorize.io`, bank `Midgley`) with Bearer token authentication, zero cold starts, and token-efficient pricing (~$3.50/mo), migrating from self-managed Google Cloud Run scale-to-zero container to eliminate serverless compute overruns.
+- **Zero-Data-Loss Pending Memory Reconciliation Ledger**: Dual-state SQLite tracking (`cloud_synced` column). Un-synced experiences buffered during offline runs or network blips are automatically drained to Hindsight Cloud via `sync_pending_memories()` once healthy.
 - **Zero-Cost SQLite FTS5 Fallback**: 100% offline local memory store (`data/agent_memory.sqlite`) with BM25 keyword matching for $0 cost execution.
 - **Qualitative Anomaly Post-Mortems**: Synthesizes root-cause diagnoses, historical shock analogies, and parameter calibration recommendations in Saturday review reports.
 
