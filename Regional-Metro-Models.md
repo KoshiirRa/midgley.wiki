@@ -176,6 +176,11 @@ Each regional metro model profile (`data/regional_metadata/*.json`) is calibrate
 
 ---
 
+## 🚛 Ultra-Low Sulfur Diesel (ULSD) & Distillate Engine (Issue #41)
+In addition to retail gasoline forecasting, Midgley includes the **ULSD Distillate Regional Calibration Engine** (`src/diesel_regional.py`), which models prompt heating oil crack futures (`HO=F`), 3-2-1 margins, federal/state diesel tax differentials ($0.244/gal federal excise), EPA D4 Biomass RINs, and regional freight bottlenecks. For full details, see [[ULSD-Distillate-Engine]].
+
+---
+
 ## ⛽ Synchronized Dynamic Pricing & Elimination of Static Anchors (Issue #261)
 All 13 regional models now operate on live multi-tier scraper ingestion with zero reliance on hardcoded static anchors during active market hours:
 - **National Baseline Wholesale (RB=F):** $4.329/gal live US average.
@@ -185,3 +190,4 @@ All 13 regional models now operate on live multi-tier scraper ingestion with zer
 - **Oakland & SF Bay Area:** $6.069/gal (Oakland) / $6.170/gal (SF) live AAA.
 - **Greenville & Charlotte, NC:** $4.034/gal (State Avg) / $4.129/gal (Charlotte) live AAA.
 - **Port St. Lucie, FL:** $4.120/gal live AAA.
+

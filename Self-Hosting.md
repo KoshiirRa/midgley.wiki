@@ -201,11 +201,11 @@ Midgley includes a 3-tier caching system (`src/lookup_cache.py`) that eliminates
 
 ### Option B: Setting Up Cloudflare D1 / Worker (Tier 2 Backup)
 1. Create a Cloudflare D1 database: `npx wrangler d1 create midgley-cache-d1`
-2. Initialize the database schema for `lookup_cache`, `seen_rss_headlines`, and `prediction_history` ([scripts/init_d1_schema.sql](file:///scripts/init_d1_schema.sql)):
+2. Initialize the database schema for `lookup_cache`, `seen_rss_headlines`, and `prediction_history` (`scripts/init_d1_schema.sql`):
    ```bash
    npx wrangler d1 execute midgley-cache-d1 --file=scripts/init_d1_schema.sql
    ```
-3. Deploy the `midgley-cache-worker` proxy ([workers/cache_worker.ts](file:///workers/cache_worker.ts)) which supports key-value storage, expiration purging, and batch prediction history sync (`POST /api/v1/sync/predictions`). Predictions are automatically chunked in batches of 50 statements to adhere strictly to Cloudflare D1's 100-statement batch limit:
+3. Deploy the `midgley-cache-worker` proxy (`workers/cache_worker.ts`) which supports key-value storage, expiration purging, and batch prediction history sync (`POST /api/v1/sync/predictions`). Predictions are automatically chunked in batches of 50 statements to adhere strictly to Cloudflare D1's 100-statement batch limit:
    ```bash
    npx wrangler deploy --config wrangler.cache.toml
    ```
@@ -220,10 +220,11 @@ Midgley includes a 3-tier caching system (`src/lookup_cache.py`) that eliminates
    ```
 
 ### Deploying the Intraday RSS Monitoring Worker (`midgley-intraday-monitor`)
-1. Deploy the 15-minute intraday RSS monitor worker ([workers/intraday_monitor_worker.ts](file:///c:/Users/concentus/Documents/Random%20Ideas%20-%20LLM%20Unleaded%20Gas%20Price%20Prediction%20Modelling/workers/intraday_monitor_worker.ts)), which evaluates breaking energy headlines against the full 47+ domain trigger lexicon (Form 8-K disclosures, refinery trips, waterway chokepoints, pipeline halts, and volatility spikes):
+1. Deploy the 15-minute intraday RSS monitor worker (`workers/intraday_monitor_worker.ts`), which evaluates breaking energy headlines against the full 47+ domain trigger lexicon (Form 8-K disclosures, refinery trips, waterway chokepoints, pipeline halts, and volatility spikes):
    ```bash
    npx wrangler deploy
    ```
+
 2. Configure worker secrets:
    ```bash
    npx wrangler secret put GH_PAT
