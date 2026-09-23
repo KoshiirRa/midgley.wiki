@@ -9,12 +9,13 @@ This document provides a comprehensive guide for self-hosting custom instances o
 1. [System Requirements & Prerequisites](#1-system-requirements--prerequisites)
 2. [Environment Configuration & API Keys](#2-environment-configuration--api-keys)
 3. [Setting Up the 3-Tier Multi-Tier Edge Cache Gateway](#3-setting-up-the-3-tier-multi-tier-edge-cache-gateway)
-4. [Standalone Linux Server & VM Deployment](#4-standalone-linux-server--vm-deployment)
-5. [Systemd Services & Automated Timer Schedules](#5-systemd-services--automated-timer-schedules)
-6. [Cloud & GitHub Actions Self-Hosting (Fork Deployment)](#6-cloud--github-actions-self-hosting-fork-deployment)
-7. [LLM Guidance Prompts for Econometric & Logistics Discovery](#7-llm-guidance-prompts-for-econometric--logistics-discovery)
-8. [Step-by-Step Developer Guide: Adding New Metro Regions](#8-step-by-step-developer-guide-adding-new-metro-regions)
-9. [Verification, Health Checks & Diagnostics](#9-verification-health-checks--diagnostics)
+4. [Production Docker Container & Durable State Architecture](#4-production-docker-container--durable-state-architecture)
+5. [Standalone Linux Server & VM Deployment](#5-standalone-linux-server--vm-deployment)
+6. [Systemd Services & Automated Timer Schedules](#6-systemd-services--automated-timer-schedules)
+7. [Cloud & GitHub Actions Self-Hosting (Fork Deployment)](#7-cloud--github-actions-self-hosting-fork-deployment)
+8. [LLM Guidance Prompts for Econometric & Logistics Discovery](#8-llm-guidance-prompts-for-econometric--logistics-discovery)
+9. [Step-by-Step Developer Guide: Adding New Metro Regions](#9-step-by-step-developer-guide-adding-new-metro-regions)
+10. [Verification, Health Checks & Diagnostics](#10-verification-health-checks--diagnostics)
 
 ---
 
@@ -83,7 +84,7 @@ ANTHROPIC_API_KEY="sk-ant-..."
 MIDGLEY_WEBHOOK_SECRET="super-secret-hmac-key-change-me"
 
 # IPASIS API Gateway Security Key & Controls (ipasis.com - 100 req/day free)
-IPASIS_API_KEY="ipasis_c92c28445c93_d65965edd3bfc851770b9573f777e152"
+IPASIS_API_KEY="ipasis_live_key_here"
 IPASIS_BLOCK_HIGH_RISK="1"       # Set to 1 to block Tor/Abuse origins with HTTP 403
 MIDGLEY_IP_SECURITY_ENABLED="1"   # Set to 0 to disable IP reputation checking
 
@@ -205,7 +206,7 @@ Midgley includes a 3-tier caching system (`src/lookup_cache.py`) that eliminates
    ```bash
    npx wrangler d1 execute midgley-cache-d1 --file=scripts/init_d1_schema.sql
    ```
-3. Deploy the `midgley-cache-worker` proxy (`workers/cache_worker.ts`) which supports key-value storage, expiration purging, and batch prediction history sync (`POST /api/v1/sync/predictions`). Predictions are automatically chunked in batches of 50 statements to adhere strictly to Cloudflare D1's 100-statement batch limit:
+3. Deploy the `midgley-cache-worker` proxy (`workers/cache_worker.ts`) which supports key-value storage, expiration purging, and batch prediction history sync (`POST /api/v1/sync/predictions`):
    ```bash
    npx wrangler deploy --config wrangler.cache.toml
    ```
@@ -220,12 +221,16 @@ Midgley includes a 3-tier caching system (`src/lookup_cache.py`) that eliminates
    ```
 
 ### Deploying the Intraday RSS Monitoring Worker (`midgley-intraday-monitor`)
-1. Deploy the 15-minute intraday RSS monitor worker (`workers/intraday_monitor_worker.ts`), which evaluates breaking energy headlines against the full 47+ domain trigger lexicon (Form 8-K disclosures, refinery trips, waterway chokepoints, pipeline halts, and volatility spikes):
+1. Validate TypeScript types and run automated Worker test suite:
+   ```bash
+   npm run typecheck
+   npm test
+   ```
+2. Deploy the 15-minute intraday RSS monitor worker (`workers/intraday_monitor_worker.ts`):
    ```bash
    npx wrangler deploy
    ```
-
-2. Configure worker secrets:
+3. Configure worker secrets:
    ```bash
    npx wrangler secret put GH_PAT
    npx wrangler secret put SENTRY_DSN
@@ -260,40 +265,199 @@ For managed cloud deployment without managing containers or incurring serverless
    HINDSIGHT_API_KEY="hsk_..."
    HINDSIGHT_BANK_ID="Midgley"
    ```
-3. **Configure Bank Settings in Hindsight Control Plane (`Midgley`):**
-   * **Retain (Ingestion & Extraction):**
-     * **Chunk Size:** `1500` (Default)
-     * **Extraction Mode:** `Concise`
-     * **Mission:** Extract quantitative price anomalies, physical supply catalysts (refinery flaring, pipeline outages, river navigation restrictions, RVP blend deadlines), and forecasting post-mortem facts.
-   * **Observations (Consolidation):**
-     * **Enable Observations:** On
-     * **Mission:** Synthesize durable market relationships, regional fuel pricing dynamics (Tulsa, Newark, Cincinnati, Carolinas, Oakland, Port St. Lucie), regulatory RVP transitions, and forecasting calibration lessons while ignoring transient daily price noise (<$0.02/gal).
-   * **Reflect (Post-Mortem & Analogy Reasoning):**
-     * **Mission:** Act as an expert quantitative energy economist and commodity forecasting analyst. Ground post-mortems in observed historical price spreads, actual vs predicted errors, physical refining constraints, and verifiable market catalysts.
-     * **Sliders:** Skepticism `4/5` (Skeptical), Literalism `4/5` (Literal), Empathy `1/5` (Detached).
-4. **Migration & Zero Cold Starts:** Hindsight-Hosted is always warm ($0$ cold-start latency) and operates on a purely pay-per-token/call pricing model (~$3.50/month for daily + weekly forecasting workloads). Historical SQLite memories can be bulk-uploaded using `python scripts/migrate_memory_to_hosted.py`.
+3. **Migration & Zero Cold Starts:** Hindsight-Hosted is always warm ($0$ cold-start latency) and operates on a purely pay-per-token/call pricing model (**~$3.50/month** for daily + weekly forecasting workloads, with initial \$5.00 free credit balance). Historical SQLite memories can be bulk-uploaded using `python scripts/migrate_memory_to_hosted.py`.
+
+> [!CAUTION]
+> **Cloud Run Scale-to-Zero Cost Overrun Warning (Issue #421):**
+> Deploying the `vectorize-io/hindsight` container to Google Cloud Run with `--min-instances 0` (scale-to-zero) was found in production to incur **~$17.14–$35.66/month** in GCP billing. Because the container was provisioned with 2 vCPU / 2GiB RAM and frequently woken up by daily forecast pipelines, weekly model reviews, and telemetry syncs, accumulated container boot/keep-alive seconds exceeded the cost of a dedicated VPS or hosted SaaS. Self-hosted Docker or Hindsight-Hosted SaaS is recommended.
 
 ### Option B: Local Dev-VM / Linux Server Self-Hosting ($0 / Dedicated Host)
 To run Hindsight on your own infrastructure (e.g. `dev-vm` / `10.42.42.54`):
-1. Execute `scripts/init_supabase_hindsight.sql` in your Supabase SQL editor.
-2. Run Docker Container:
+1. **Initialize Supabase PostgreSQL Schema:**
+   - Execute [`scripts/init_supabase_hindsight.sql`](scripts/init_supabase_hindsight.sql) in your Supabase SQL editor.
+
+2. **Run Docker Container on Host:**
    ```bash
-   docker run -d --name midgley-hindsight --restart unless-stopped -p 8888:8888 \
-     -e HINDSIGHT_API_PORT="8888" -e DATABASE_URL="$SUPABASE_DATABASE_URL" \
-     -e HINDSIGHT_API_LLM_PROVIDER="gemini" -e HINDSIGHT_API_LLM_MODEL="gemini-2.5-flash" \
-     -e HINDSIGHT_API_LLM_API_KEY="$GEMINI_API_KEY" ghcr.io/vectorize-io/hindsight:latest
+   docker run -d \
+     --name midgley-hindsight \
+     --restart unless-stopped \
+     -p 8888:8888 \
+     -e HINDSIGHT_API_PORT="8888" \
+     -e DATABASE_URL="$SUPABASE_DATABASE_URL" \
+     -e HINDSIGHT_API_LLM_PROVIDER="gemini" \
+     -e HINDSIGHT_API_LLM_MODEL="gemini-2.5-flash" \
+     -e HINDSIGHT_API_LLM_API_KEY="$GEMINI_API_KEY" \
+     ghcr.io/vectorize-io/hindsight:latest
    ```
-3. Point `HINDSIGHT_API_URL="http://10.42.42.54:8888"` in `.env`.
+3. **Configure Endpoint:** Point `HINDSIGHT_API_URL="http://10.42.42.54:8888"` in `.env`.
 
 ### Option C: Zero-Cost Local SQLite FTS5 Fallback ($0 / Standalone Default)
 If no remote Hindsight or Supabase credentials are configured, Midgley automatically activates `SQLiteMemoryStore` at `data/agent_memory.sqlite`:
 * **Zero external services or cloud accounts required.**
 * Uses SQLite FTS5 with Porter stemming and BM25 ranking for analogy recall.
 * Generates structured post-mortems and parameter calibration recommendations via Gemini 2.5 Flash (or the Tier 3 Offline Rule-Based Lexicon).
+* **Region-Scoped Memory Retention (Issue #326):** Memory shock ingestion is scoped specifically to the regional hub being evaluated (`backfill_actual_prices_and_evaluate(target_region=...)`), eliminating redundant global tail re-evaluations and protecting cloud API quotas.
 
 ---
 
-## 4. Standalone Linux Server & VM Deployment
+## 4. Production Docker Container & Durable State Architecture
+
+Midgley provides a production-hardened multi-stage Docker container built on `python:3.13-slim` with `uv`, OpenMP acceleration for XGBoost, and FastAPI/MCP transport.
+
+```
+       ┌─────────────────────────────────────────────────────────────┐
+       │              HOST PERSISTENT VOLUME: ./data                 │
+       │  • security.db (PBKDF2 Keys & Rate Limits)                  │
+       │  • agent_memory.sqlite (Hindsight Episodic Memory)          │
+       │  • lookup_cache.sqlite (Geocoding & Edge Cache)             │
+       │  • prediction_history.csv (Out-of-Time Prediction Ledger)   │
+       │  • intraday_events.json & evaluated_headlines.json          │
+       │  • finlight_quota.json & firecrawl_quota.json               │
+       └──────────────────────────────┬──────────────────────────────┘
+                                      │  Mount: -v $(pwd)/data:/app/data
+                                      ▼
+       ┌─────────────────────────────────────────────────────────────┐
+       │             MIDGLEY CONTAINER (PORT 8000)                   │
+       │  • FastAPI REST Server & Model Inference Pipeline           │
+       │  • MCP Standard Model Context Protocol Server               │
+       │  • Automatic SQLite Schema Bootstrap on Fresh Mount         │
+       └─────────────────────────────────────────────────────────────┘
+```
+
+### Docker Quick Start with Persistent Host Volume
+
+```bash
+# 1. Pull the pinned release container image
+docker pull ghcr.io/koshiirra/midgley:v0.6.8
+
+# 2. Ensure host data directory exists
+mkdir -p data backups
+
+# 3. Run container with persistent volume mount (Issue #375)
+docker run -d \
+  --name midgley \
+  --restart unless-stopped \
+  -p 8000:8000 \
+  -v $(pwd)/data:/app/data \
+  -e GEMINI_API_KEY="AIzaSy..." \
+  -e FINLIGHT_API_KEY="fl_live_..." \
+  -e MIDGLEY_ADMIN_SECRET="sec_admin_secret_here" \
+  ghcr.io/koshiirra/midgley:v0.6.8
+
+# 4. Verify unauthenticated API server health
+curl http://localhost:8000/health
+
+# 5. Verify authenticated functional prediction route
+curl -H "X-API-Key: $MIDGLEY_API_KEY" "http://localhost:8000/api/v1/forecast/predict?locale=national"
+```
+
+### Docker Compose Configuration (`docker-compose.yml`)
+
+```yaml
+version: '3.8'
+
+services:
+  midgley:
+    image: ghcr.io/koshiirra/midgley:v0.6.8
+    container_name: midgley
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - FINLIGHT_API_KEY=${FINLIGHT_API_KEY}
+      - MIDGLEY_ADMIN_SECRET=${MIDGLEY_ADMIN_SECRET}
+      - MIDGLEY_ENABLED_REGIONS=national,tulsa,newark,cincinnati,greenville,charlotte,oakland,port_st_lucie
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+```
+
+### Durable Container State Inventory
+
+The container writes all persistent application state into `/app/data`. When mounted to the host via `-v $(pwd)/data:/app/data`, all records remain durable across container upgrades:
+
+| Path on Host / Container | Storage Engine | Purpose & Operator Impact |
+| :--- | :--- | :--- |
+| `data/security.db` | SQLite 3 | Stores PBKDF2 hashed API keys, roles, and rate limit counters. |
+| `data/agent_memory.sqlite` | SQLite 3 + FTS5 | Stores episodic memory vectors and qualitative root-cause reflections. |
+| `data/lookup_cache.sqlite` | SQLite 3 | Stores geocoding results, HTTP cache responses, and EIA vintages. |
+| `data/prediction_history.csv` | CSV Ledger | Continuous historical record of 5-day out-of-time forecasts and actuals. |
+| `data/intraday_events.json` | JSON Ledger | Deduplication ledger and audit log of evaluated breaking news shocks. |
+| `data/evaluated_headlines.json` | JSON Ledger | 24-hour headline hash deduplication ledger. |
+| `data/finlight_quota.json` | JSON Ledger | Monthly and daily API quota counter for `finlight.me` (150 call limit). |
+| `data/firecrawl_quota.json` | JSON Ledger | Monthly and daily API quota counter for `firecrawl.dev` (800 call limit). |
+| `data/telemetry_alerts.json` | JSON Ledger | Active MLOps model degradation threshold alerts. |
+| `data/fallback_telemetry.json` | JSON Ledger | Cumulative token and dollar savings from Tier 3 offline lexicon fallbacks. |
+
+### Empty Volume Bootstrap Lifecycle
+
+When launching a container with an empty host volume (e.g. fresh `./data` folder):
+1. **KeyManager Bootstrap:** Automatically executes schema migrations, creating `api_keys` and `rate_limits` tables in `data/security.db`.
+2. **Episodic Memory Bootstrap:** Initializes `memories` table with FTS5 virtual tables and Porter stemming tokenizer in `data/agent_memory.sqlite`.
+3. **Lookup Cache Bootstrap:** Initializes key-value HTTP cache tables in `data/lookup_cache.sqlite`.
+4. **Prediction History Bootstrap:** Generates standard CSV headers with full 8-dimensional MLOps attribution fields on first forecast run.
+5. **Quota Safety Valves:** Initializes zeroed JSON ledgers with statutory safety caps.
+6. **Regional Metadata:** Regional driver profiles reside within the versioned application image (`data/regional_metadata/`) and fall back cleanly if customized profiles are omitted.
+
+### Online Backup Runbook
+
+Execute atomic, zero-downtime backups of live SQLite databases and flat-file ledgers on the host:
+
+```bash
+# 1. Create timestamped backup destination
+BACKUP_DATE=$(date +%F_%H%M%S)
+mkdir -p backups/${BACKUP_DATE}
+
+# 2. Atomic online SQLite database snapshots
+sqlite3 data/security.db ".backup 'backups/${BACKUP_DATE}/security.db'"
+sqlite3 data/agent_memory.sqlite ".backup 'backups/${BACKUP_DATE}/agent_memory.sqlite'"
+if [ -f data/lookup_cache.sqlite ]; then
+  sqlite3 data/lookup_cache.sqlite ".backup 'backups/${BACKUP_DATE}/lookup_cache.sqlite'"
+fi
+
+# 3. Archive prediction logs and JSON deduplication ledgers
+tar -czf backups/${BACKUP_DATE}/midgley_ledgers.tar.gz data/*.csv data/*.json
+
+echo "Backup completed successfully at backups/${BACKUP_DATE}"
+```
+
+### Restore & Stateful Rollback Runbook
+
+If rolling back a deployment or restoring from disaster:
+
+```bash
+# 1. Stop and remove the active container
+docker stop midgley && docker rm midgley
+
+# 2. Restore databases and ledgers from backup snapshot
+RESTORE_DATE="2026-09-23_120000"
+sqlite3 data/security.db ".restore 'backups/${RESTORE_DATE}/security.db'"
+sqlite3 data/agent_memory.sqlite ".restore 'backups/${RESTORE_DATE}/agent_memory.sqlite'"
+tar -xzf backups/${RESTORE_DATE}/midgley_ledgers.tar.gz -C .
+
+# 3. Pin and run the target release image
+docker run -d \
+  --name midgley \
+  --restart unless-stopped \
+  -p 8000:8000 \
+  -v $(pwd)/data:/app/data \
+  --env-file .env \
+  ghcr.io/koshiirra/midgley:v0.6.8
+
+# 4. Verify API recovery
+curl http://localhost:8000/health
+curl http://localhost:8000/api/v1/system/quota
+```
+
+---
+
+## 5. Standalone Linux Server & VM Deployment
 
 Follow these steps to deploy Midgley on a dedicated Linux host (e.g. `dev-vm` / Ubuntu host):
 
@@ -347,7 +511,7 @@ curl -X GET "http://localhost:8000/api/v1/forecast/scoreboard?locale=tulsa&windo
 
 ---
 
-## 5. Systemd Services & Automated Timer Schedules
+## 6. Systemd Services & Automated Timer Schedules
 
 To run Midgley 24/7 on a Linux machine with automated background execution, set up `systemd` user services and timers.
 
@@ -459,7 +623,7 @@ systemctl --user list-timers
 
 ---
 
-## 6. Cloud & GitHub Actions Self-Hosting (Fork Deployment)
+## 7. Cloud & GitHub Actions Self-Hosting (Fork Deployment)
 
 If you prefer serverless execution via GitHub Actions:
 
@@ -473,15 +637,29 @@ If you prefer serverless execution via GitHub Actions:
    - `DISCORD_INTRADAY_WEBHOOK_URL` (or `DISCORD_WEBHOOK_URL`, optional for intraday revision alerts)
    - `TURSO_DATABASE_URL` (optional)
    - `TURSO_AUTH_TOKEN` (optional)
-3. **Configure GitHub Pages:**
+3. **Configure GitHub Pages (Issue #378):**
    - Navigate to **Settings -> Pages**.
-   - Under **Build and deployment**, set **Source** to `Deploy from a branch`.
-   - Select branch `main` (or `dev`) and folder `/docs`.
-4. **Automated Workflows:**
-   - `.github/workflows/gas_price_forecast.yml`: Runs daily forecasting & updates GitHub Pages.
-   - `.github/workflows/intraday_event_monitor.yml`: Runs 15-minute event monitoring & webhook gateways.
-   - `.github/workflows/weekly_model_review.yml`: Runs Saturday performance audits.
-   - `.github/workflows/nightly_dev_release.yml`: Builds nightly releases at 08:00 UTC.
+   - Under **Build and deployment**, set **Source** to `GitHub Actions`.
+   - The repository uses modern Pages Artifact deployment (`actions/configure-pages@v6`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`) in `.github/workflows/gas_price_forecast.yml`.
+   - *Do NOT select "Deploy from a branch", as that legacy mechanism conflicts with the artifact workflow.*
+
+### Dual-Tier Intraday Monitoring Architecture
+
+Midgley uses a resilient dual-tier architecture for intraday headline monitoring:
+- **Tier 1 (Primary — 15-minute Edge Polling):** Cloudflare Worker cron (`workers/intraday_monitor_worker.ts`) executing on a `*/15 * * * *` schedule. Ingests free RSS feeds, evaluates price impact, dispatches real-time Discord Embed alerts, and triggers a repository dispatch when thresholds are tripped.
+- **Tier 2 (Fallback — 2-hour Scheduled Runner):** GitHub Actions workflow (`.github/workflows/intraday_event_monitor.yml`) running on a `0 */2 * * *` schedule. Provides reliable scheduled execution and processes incoming webhook push dispatches.
+
+### Master Workflow Cron Schedule Matrix
+
+All workflow triggers in `.github/workflows/` evaluate strictly against UTC. The table below provides the exact schedule mappings:
+
+| Workflow Name | Workflow File | Cron Expression | UTC Time | US Central Time (CDT / CST) | US Eastern Time (EDT / EST) | Purpose |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Daily Gas Price Forecast** | `.github/workflows/gas_price_forecast.yml` | `17 7 * * *` | 07:17 UTC | 02:17 AM CDT / 01:17 AM CST | 03:17 AM EDT / 02:17 AM EST | Full multi-region forecasting & Pages deployment |
+| **Weekly Model Review** | `.github/workflows/weekly_model_review.yml` | `12 13 * * 6` | Sat 13:12 UTC | Sat 08:12 AM CDT / 07:12 AM CST | Sat 09:12 AM EDT / 08:12 AM EST | Saturday performance audit & Hindsight reflection |
+| **Intraday Fallback Monitor** | `.github/workflows/intraday_event_monitor.yml` | `0 */2 * * *` | Every 2 hours | Every 2 hours | Every 2 hours | 2-hour fallback RSS polling & webhook gateway |
+| **Nightly Dev Release** | `.github/workflows/nightly_dev_release.yml` | `0 8 * * *` | 08:00 UTC | 03:00 AM CDT / 02:00 AM CST | 04:00 AM EDT / 03:00 AM EST | Automated nightly development snapshot release |
+| **Edge Intraday Monitor** | `workers/intraday_monitor_worker.ts` | `*/15 * * * *` | Every 15 min | Every 15 min | Every 15 min | Primary edge headline evaluation & Discord alerts |
 
 ---
 
@@ -612,6 +790,10 @@ Output ONLY valid JSON following this schema:
     {
       "name": "[Scenario Name]",
       "subtitle": "[Scenario Subtitle]",
+      "category": "meteorological | hydrological | convective_severe | regulatory_spec | infrastructure | geopolitical",
+      "active_window": [6, 1, 11, 30],
+      "peak_window": [8, 15, 10, 15],
+      "telemetry_hook": "noaa_nhc | noaa_spc | usgs_temp | usgs_stage | evergreen",
       "price_impact_per_gal": 0.150,
       "pct_impact": 4.25,
       "description": "..."
@@ -619,6 +801,9 @@ Output ONLY valid JSON following this schema:
   ]
 }
 ```
+
+> [!TIP]
+> **Seasonal Plausibility Gating (Issue #300):** Regional shock scenarios integrated into `src/scenario_engine.py` automatically inherit dynamic plausibility evaluation (`ACTIVE_THREAT`, `SEASONALLY_PLAUSIBLE`, `SEASONALLY_DORMANT`, `EVERGREEN`, `PROSPECTIVE_FORWARD`), ensuring simulations conducted via `POST /api/v1/forecast/simulate` or MCP tool `simulate_fuel_market_shock` respect physical climatological and statutory windows.
 
 ---
 
@@ -752,7 +937,8 @@ Verify that `docs/index.html` and regional HTML pages compile without errors.
 ### 3. Verify System Quota & REST API Health
 ```bash
 curl -s http://localhost:8000/api/v1/system/quota | jq .
-curl -s http://localhost:8000/api/v1/forecast/latest | jq .
+curl -s http://localhost:8000/api/v1/forecast/predict | jq .
+curl -s http://localhost:8000/api/v1/macro/freight-tsi | jq .
 ```
 
 ### 4. Verify Systemd Timers (Linux Deployment)
@@ -800,38 +986,6 @@ python3 -m src.lookup_cache --test-cloudflare
 curl -s "http://localhost:8000/api/v1/system/cache-status?probe=true" | jq .
 ```
 
-### Zero-Cost Dynamic Open Data Feeds & Bitemporal Storage Architecture
-Midgley enforces dynamic zero-cost open-access data ingestion across all physical, regulatory, and macro metrics, maintaining bitemporal vintage ledgers (`data/*_vintages.json`) with `global_cache` (`data/lookup_cache.sqlite`):
-- **U.S. BTS Freight TSI & Truck Demand (`src/bts_transportation.py`)**: Dynamic SODA API query (`bw6n-ddqk.json`) with 7-day cache and bitemporal tracking (`data/bts_vintages.json`).
-- **Executive Social Feed (`src/executive_social_feed.py`)**: Dynamic Truth Social & Twitter/X syndication polling with 15-min cache and weekend gap analysis (`data/executive_social_vintages.json`).
-- **Baker Hughes Rig Counts (`src/alternative_data_feeds.py`)**: Dynamic FRED `OILRESUS` / EIA open series query with 7-day cache (`data/baker_hughes_vintages.json`).
-- **Key Movers Energy Feed (`src/key_movers_feed.py`)**: Dynamic commodity momentum driver feed with 15-min cache (`data/key_movers_vintages.json`).
-- **EIA PADD Inventories & Utilization (`src/data_ingestion.py`)**: Dynamic weekly FRED series `WPULEUS1`-`5` & `WGFUPUS2` with 7-day cache (`data/eia_vintages.json`).
-- **EIA-930 Grid Monitor (`src/data_ingestion.py`)**: Dynamic balancing authority load and diurnal solar curves for ERCOT, MISO, PJM, CAISO with 4-hour cache (`data/eia930_vintages.json`).
-- **USDA Biofuel & RIN Blending (`src/data_ingestion.py`)**: Dynamic ethanol rack and RIN D6 offset with 7-day cache (`data/usda_biofuel_vintages.json`).
-- **EIA State & Metro Surveys (`src/data_ingestion.py`)**: Dynamic FRED regional gasoline index series with 7-day cache (`data/eia_vintages.json`).
-- **FERC Form 6 Tariffs (`src/data_ingestion.py`)**: Dynamic FRED pipeline PPI `PCU486110486110` tariff indexing with 7-day cache (`data/ferc_vintages.json`).
-- **USACE Inland Locks Navigation (`src/usace_locks.py`)**: Dynamic USGS river streamflow & stage queries (`03255000`) for Ohio/Mississippi bottlenecks with 6-hour cache (`data/usace_lock_vintages.json`).
-
 ---
 
-*Midgley Version: `v0.6.5` | Engine: Gemini 2.5 Flash + Ridge (α=10.0) | License: Apache 2.0*
-
-### NASA POWER Climatology API
-- **Endpoint:** `https://power.larc.nasa.gov/api/temporal/daily/point`
-- **Authentication:** Public open access ($0 cost, no API key).
-- **Caching:** Automatically cached at `data/nasa_power_cache.json` with 24-hour TTL.
-
-### Headline Arena Multi-Asset Benchmark
-- **Assets:** `RB`, `CL`, `NG`, `DXY`
-- **Environment:** `HEADLINE_ARENA_CLIENT_ID`, `HEADLINE_ARENA_CLIENT_SECRET`, `HEADLINE_ARENA_DEV_SUBMIT`
-
-### FHWA Traffic Volume Trends (TVT) API
-- **Endpoint:** `GET /api/v1/macro/traffic-volume`
-- **Source:** Federal Highway Administration monthly reports.
-- **Authentication:** Public open access ($0 cost, no API key required).
-- **Vintages:** Automatically tracked at `data/fhwa_traffic_vintages.json` with 60-day lag enforcement.
-
-### Discord Webhook Configuration
-- **Environment:** `DISCORD_WEBHOOK_URL`
-- **Compatibility:** Standard Discord incoming webhooks (`https://discord.com/api/webhooks/...`) render clean markdown action links (`🚩 Flag False Positive` • `📋 Tracking Thread #258`), preventing component rejections (HTTP 400).
+*Midgley Version: `v0.6.3` | Engine: Gemini 2.5 Flash + Ridge (α=10.0) | License: Apache 2.0*
