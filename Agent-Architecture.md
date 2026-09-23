@@ -166,3 +166,14 @@ The mathematical framework is structured in strict chronological multi-agent exe
 * **NASA POWER Climatology Agent:** Integrates daily meteorological reanalysis from NASA Langley POWER API to drive heating oil degree days ($HDD$) and ethanol feedstock agroclimatology ($GDD$).
 * **Multi-Asset Headline Arena Calibration:** Continuous probability distributions evaluated across RBOB Gasoline (`RB`), WTI Crude (`CL`), Natural Gas (`NG`), and US Dollar Index (`DXY`).
 * **Hindsight Hosted Observability:** Direct reporting of durable observations, cloud reconciliation queues, and upstream latency on the telemetry dashboard.
+
+---
+
+## 13. Timezone-Aware Trading Hours & FHWA Macroeconomic Travel Demand (Issues #328 & #369)
+* **Timezone-Aware Trading Hours (`src/finlight_feed.py` & `src/data_ingestion.py`):**
+  - Uses `zoneinfo.ZoneInfo("America/New_York")` to evaluate US commodity trading hours (08:00 AM – 05:00 PM Eastern, Monday through Friday).
+  - Handles both naive and timezone-aware timestamps seamlessly across cloud runners and CI environments, avoiding unnecessary API consumption during market closures.
+* **FHWA Monthly Traffic Volume Trends (`src/bts_transportation.py` & `src/fhwa_traffic_volume.py`):**
+  - Ingests monthly vehicle miles traveled across national and 5 regional corridors (Northeast, South Atlantic, North Central, South Central, West).
+  - Features a strict 60-day publication lag rule for lookahead protection and bitemporal vintage tracking in `data/fhwa_traffic_vintages.json`.
+  - Seamlessly merged into regularized Ridge and XGBoost feature matrices (`fhwa_vmt_national_billions`, `fhwa_vmt_yoy_growth_pct`, `fhwa_gasoline_demand_proxy`).

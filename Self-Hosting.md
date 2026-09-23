@@ -817,3 +817,13 @@ Midgley enforces dynamic zero-cost open-access data ingestion across all physica
 ### Headline Arena Multi-Asset Benchmark
 - **Assets:** `RB`, `CL`, `NG`, `DXY`
 - **Environment:** `HEADLINE_ARENA_CLIENT_ID`, `HEADLINE_ARENA_CLIENT_SECRET`, `HEADLINE_ARENA_DEV_SUBMIT`
+
+### FHWA Traffic Volume Trends (TVT) API
+- **Endpoint:** `GET /api/v1/macro/traffic-volume`
+- **Source:** Federal Highway Administration monthly reports.
+- **Authentication:** Public open access ($0 cost, no API key required).
+- **Vintages:** Automatically tracked at `data/fhwa_traffic_vintages.json` with 60-day lag enforcement.
+
+### Discord Webhook Configuration
+- **Environment:** `DISCORD_WEBHOOK_URL`
+- **Compatibility:** Standard Discord incoming webhooks (`https://discord.com/api/webhooks/...`) render clean markdown action links (`🚩 Flag False Positive` • `📋 Tracking Thread #258`), preventing component rejections (HTTP 400).

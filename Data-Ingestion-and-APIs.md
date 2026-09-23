@@ -906,3 +906,18 @@ ight)$
   - `NG`: Henry Hub Natural Gas Futures (dead zone = $\pm0.50\%$, unit = "$/MMBtu")
   - `DXY`: US Dollar Index (dead zone = $\pm0.20\%$, unit = "pts")
 - **Forecasting Pipeline**: Daily forecast decoupling via `data/headline_arena_pending_forecasts.json` (24h TTL) and 30-minute sync loops (`scripts/sync_headline_arena.py`).
+
+### 20. FHWA Monthly Traffic Volume Trends (TVT) Macroeconomic Ingestion (`FHWATrafficVolumeConnector`, Issue #369)
+- **Source**: Federal Highway Administration (FHWA) Traffic Volume Trends (TVT) monthly reports (`https://www.fhwa.dot.gov/policyinformation/travel_monitoring/tvt.cfm`).
+- **Data Series Ingested**:
+  - National Vehicle Miles Traveled (VMT, Billions of Miles)
+  - Regional VMT across 5 US corridors: Northeast, South Atlantic, North Central, South Central, West.
+- **Engineered Econometric Indicators**:
+  - `fhwa_vmt_national_billions`: National monthly VMT volume.
+  - `fhwa_vmt_yoy_growth_pct`: Year-over-Year percent growth in travel demand.
+  - `fhwa_vmt_mom_pct`: Month-over-Month seasonally unadjusted volume change.
+  - `fhwa_vmt_12m_moving_total`: Trailing 12-month rolling sum of vehicle miles traveled.
+  - `fhwa_gasoline_demand_proxy`: Macroeconomic index reflecting vehicle fleet utilization and retail fuel draw.
+  - Regional VMT indexes: `fhwa_vmt_northeast`, `fhwa_vmt_south_atlantic`, `fhwa_vmt_north_central`, `fhwa_vmt_south_central`, `fhwa_vmt_west`.
+- **Bitemporal Lag & Persistence**: Enforces a strict 60-day publication lag to prevent forward-looking data leakage, persisting vintage records in `data/fhwa_traffic_vintages.json`.
+- **API Endpoint**: Exposed via `GET /api/v1/macro/traffic-volume`.
