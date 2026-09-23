@@ -5,13 +5,9 @@ The Midgley forecasting system operates an ensemble of 8 specialized, loosely co
 ---
 
 ## 1. Event, Weather & Social Media Extraction Agent
-
-* **DefusedXML Remote Feed Hardening (`defusedxml` - Issue #351):** All unauthenticated upstream XML feeds (arXiv, BSEE, EDGAR 8-K, NHC, RSS syndication) are parsed using `defusedxml.ElementTree` to defuse Billion Laughs and XML entity expansion exploits.
-
 * **Modules:** `src/event_analyzer.py`, `src/firecrawl_scraper.py`, `src/finlight_feed.py`, `src/key_movers_feed.py`, `src/noaa_weather.py`, `src/nhc_hurricane.py`, `src/bsee_shutins.py`, `src/usace_locks.py`, `src/geopolitical_feeds.py`, `src/executive_social_feed.py`, `src/bts_transportation.py, src/alternative_data_feeds.py`, `src/data_ingestion.py`
 * **Primary Role:** Converts raw, unstructured financial headlines, market key movers (`src/key_movers_feed.py`), NOAA weather alerts, NOAA NHC Hurricane advisories, BSEE offshore Gulf platform shut-ins, SEC EDGAR 8-K refinery operator operational disruption disclosures, EIA-930 hourly grid stress & diurnal load modeling, expanded EIA weekly petroleum balance & PADD inventory series, USDA biofuel & RIN D6 offset pricing, EIA state/metro retail gasoline surveys, FERC Form 6 PPI-indexed pipeline tariffs, USACE LPMS Ohio River streamflow lock delays, global maritime chokepoints and inland waterway draft/shipping constraints, executive social media posts, options volatility (Cboe OVX), Baker Hughes drilling rig counts, and U.S. BTS Freight Transportation Index (TSI) & Truck Tonnage (BTSTransportationConnector, Issue #74) into structured numerical impact vectors with bitemporal vintage persistence (`data/*_vintages.json`).
 * **LLM Engine:** Google Gemini 2.5 Flash (`google-genai` SDK) with multi-provider failover (OpenAI `gpt-4o-mini` / Anthropic `claude-3-5-haiku`), `ZeroCostProviderHook` (Kaggle GPU Open-Source LLM hook readiness for Issue #102), and a 100% offline rule-based NLP lexicon fallback.
-* **Batch Extraction Itemized Fallback (Issue #334):** `extract_batch_event_features_llm()` validates structured output counts against requested batches. If a size mismatch (`len(parsed_list) != len(uncached)`) or JSON parsing failure occurs, it executes itemized single-headline extractions across the LLM cascade before defaulting to the offline lexicon.
 * **Basic Tier Zero-Cost API Routing (Issue #196):** Requests authenticated with `basic` API tier keys automatically bypass paid Cloud LLMs, routing through `ZeroCostProviderHook` ($0 paid token spend) and logging token savings to `data/fallback_telemetry.json`.
 * **Quota Safety Valve:** `src/finlight_feed.py` enforces a persistent 150 call/month safety cap ledger at `data/finlight_quota.json` (with a 10 call/day burst limit) out of the 250 free tier API allowance.
 * **Intraday Anomaly Gate & Cloudflare Queues Buffer:** Fast-path regex trigger gate evaluating headline shock intensity (**|overall_price_pressure| >= 0.40** or **supply_disruption >= 0.50**). Enforces contextual energy validation on generic tariff mentions while strictly excluding non-energy macro trade policy and agricultural cooking oils (`canola`, `cooking oil`, `palm oil`, `olive oil`, `soybean oil`). Integrated with Cloudflare Queues (`intraday-event-queue` producer/consumer with DLQ `intraday-event-dlq` - Issue #194) to buffer high-frequency headline bursts and incoming webhooks asynchronously before origin execution.
@@ -46,7 +42,6 @@ $$
 * **Nixtla `NeuralForecast` Roadmap Specification (Issue #93 Pivot):** Issue #93 has been pivoted from unmaintained NeuralProphet (stagnant since v0.9.0 in June 2024) to **Nixtla `NeuralForecast`** (`N-BEATSx` / `NHITS` with `MQLoss`), providing PyTorch deep learning models with historical exogenous shock vector ingestion.
 * **Benchmark Target:** National Wholesale RBOB Gasoline Futures (`RB=F`).
 * **Naive Persistence & Benchmark Comparisons (`evaluate_baseline_comparisons()`) (Issue #43):** Evaluates out-of-time benchmarks for Naive Persistence ($\hat{y}_{t+5} = y_t$) and 5-Day Moving Average ($\hat{y}_{t+5} = \text{MA}_{5d}(y_t)$), calculating model MAE uplift percentage over trivial guesses ($\text{Uplift}_{\text{MAE}} = \frac{\text{MAE}_{\text{Persistence}} - \text{MAE}_{\text{Model}}}{\text{MAE}_{\text{Persistence}}} \times 100\%$).
-* **Discrete Multi-Horizon Models & Inference Freshness (`train_multi_horizon_models()`, Issues #314 & #353):** Trains separate models across 1D to 5D horizons. Preserves unlabelled trailing rows in `labelled_df.attrs["unlabelled_inference_frame"]`, ensuring that all horizons evaluate contemporary $t=0$ features while training sets strictly enforce lookahead-safe label maturity ($t \le T-h$).
 * **Directional Hit Rates (Model v1.4 "Dubbs" Finlight-LLM Out-of-Time Test):**
   - National Model: **60.79% Directional Accuracy** ($0.1069 MAE).
   - Tulsa Model: **58.15% Directional Accuracy** ($0.1331 MAE).
@@ -72,13 +67,11 @@ $$
 ---
 
 ## 5. Synthesis, Seasonal Plausibility & Scenario Simulator Agent
-* **Modules:** `src/scenario_engine.py`, `src/scenario_simulator.py`, `src/api_server.py`, `src/locations/<location>/main.py` (Issues #300 & #307)
-* **Primary Role:** Evaluates counterfactual "What-If" market shocks across geopolitical, refining, weather, and executive social vectors with **dynamic seasonal, climatological, and regulatory plausibility gating**, and simulates cross-commodity equilibrium via a **4-persona deliberative market cohort** (`Agent_Refiner`, `Agent_Logistics`, `Agent_Consumer`, `Agent_Macro`).
-* **MiroFish Multi-Agent Financial Simulation:** Single-round structured prompt consensus contract, Behavioral Divergence Index ($\sigma$) quantifying market sentiment dispersion, cross-commodity vectors (RBOB, ULSD HO, Regional Freight Basis), Tier 3 Deterministic Elasticity Matrix for 100% offline fallback ($0 cost), and automatic Mermaid decision graph exports.
-* **Feature Toggle & Observability:** Configurable via `MIDGLEY_ENABLE_MULTI_AGENT_SIMULATION` (`0` default / `1` active) or `enable_cohort_simulation: bool` on API requests. Renders public dashboard status badge (`Multi-Agent Cohort: ON` vs `OFF`).
+* **Modules:** `src/scenario_engine.py`, `src/api_server.py`, `src/locations/<location>/main.py` (Issue #300)
+* **Primary Role:** Evaluates counterfactual "What-If" market shocks across geopolitical, refining, weather, and executive social vectors with **dynamic seasonal, climatological, and regulatory plausibility gating**.
 * **Plausibility Status Tiers:** `ACTIVE_THREAT` (1.0), `SEASONALLY_PLAUSIBLE` (0.70–0.90), `SEASONALLY_DORMANT` (0.10 with counterfactual warnings), `EVERGREEN` (0.80), and `PROSPECTIVE_FORWARD` (0.85).
 * **Prospective Forward Precursor Synthesis:** Formulates predictive forward shock scenarios 1–14 days ahead of reality using leading precursor telemetry (NOAA NHC tropical wave tracks, NOAA SPC convective outlooks, USGS hydrological drought velocity $\frac{dQ}{dt}$, statutory CARB RVP countdowns).
-* **API & MCP Surfaces:** Exposes `GET /api/v1/forecast/scenarios`, `POST /api/v1/forecast/simulate` (with plausibility and optional multi-agent deliberation metadata), and MCP tools `simulate_fuel_market_shock` and `list_market_shock_scenarios`.
+* **API & MCP Surfaces:** Exposes `GET /api/v1/forecast/scenarios`, `POST /api/v1/forecast/simulate` (with plausibility metadata), and MCP tools `simulate_fuel_market_shock` and `list_market_shock_scenarios`.
 
 ---
 
@@ -119,9 +112,13 @@ $$
 
 
 ### Agent 7: Weekly Review 2.0 & Episodic Agent Memory (Issues #230 & #421)
-- **Retain-Recall-Reflect Triad**: Implements episodic memory (`src/agent_memory.py`) capturing resolved prediction experiences and residual outliers ($|error| \ge \$0.25/\text{gal}$).
-- **Vectorize Hindsight-Hosted SaaS Gateway (Issue #421)**: Connects to managed Vectorize Hindsight cloud service (`https://api.hindsight.vectorize.io`, bank `Midgley`) with Bearer token authentication, zero cold starts, and token-efficient pricing (~$3.50/mo), migrating from self-managed Google Cloud Run scale-to-zero container to eliminate serverless compute overruns.
-- **Zero-Data-Loss Pending Memory Reconciliation Ledger**: Dual-state SQLite tracking (`cloud_synced` column). Un-synced experiences buffered during offline runs or network blips are automatically drained to Hindsight Cloud via `sync_pending_memories()` once healthy.
+- **Retain-Recall-Reflect Triad**: Implements episodic memory (`src/agent_memory.py`) capturing resolved prediction experiences and residual outliers ($|error| \ge \$0.25/\text{gal}$ or directional flips).
+- **Vectorize Hindsight-Hosted SaaS Gateway**: Connects to `https://api.hindsight.vectorize.io` (bank `Midgley`) with Bearer token authentication, zero cold-start latency, and token-efficient cost structure (~$3.50/mo).
+- **Standardized Bank Mission & Reasoning Profiles (`Midgley`)**:
+  - **Retain Extraction**: Concise extraction of quantitative prediction deviations, physical supply catalysts (refinery outages, pipeline shut-ins, maritime navigation restrictions, EPA/CARB RVP deadlines), and calendar spreads.
+  - **Observations Consolidation**: Consolidates durable market dynamics, localized basis spreads (Tulsa, Newark, Cincinnati, Carolinas, Oakland, Port St. Lucie), regulatory blend transitions, and weekly model recalibration lessons into persistent economic beliefs.
+  - **Reflect Post-Mortems & Analogies**: Synthesizes qualitative root causes and parameter adjustments (shock decay half-lives $t_{1/2}$, seasonal transition buffers), parameterized with Skepticism 4/5, Literalism 4/5, and Empathy 1/5 (Detached).
+- **Zero-Data-Loss Pending Memory Reconciliation Ledger**: Dual-state SQLite tracking (`cloud_synced` column). Un-synced experiences buffered during network blips are automatically drained to Hindsight Cloud via `sync_pending_memories()` once healthy.
 - **Zero-Cost SQLite FTS5 Fallback**: 100% offline local memory store (`data/agent_memory.sqlite`) with BM25 keyword matching for $0 cost execution.
 - **Qualitative Anomaly Post-Mortems**: Synthesizes root-cause diagnoses, historical shock analogies, and parameter calibration recommendations in Saturday review reports.
 
@@ -165,23 +162,7 @@ The mathematical framework is structured in strict chronological multi-agent exe
 
 ---
 
-## 📈 Quantitative Modeling & Temporal Leakage Elimination (Issue #354)
-
-Midgley enforces rigorous point-in-time isolation to eliminate lookahead bias across feature extraction, splitting, and meta-ensembling:
-
-1. **Forward Imputation Standard:** Lags and rolling statistical features use forward-filling (`ffill()`) followed by neutral initialization (`fillna(0.0)`), completely eliminating backward filling (`bfill()`).
-2. **Chronological Boundary Purging:** The chronological dataset splitter (`prepare_chronological_splits()`) enforces an $h$-step boundary purge gap (`train_slice_end = max(1, split_idx - forecast_horizon)`), ensuring training target values ($y_t = P_{t+h}$) cannot leak future test set prices.
-3. **Train-Slice Diagnostic Evaluation:** Context routing diagnostics (`compute_context_routing_diagnostic()`) compute autocorrelation and volatility dynamics strictly over the training slice rather than the entire timeline.
-4. **Purged Group Time-Series Cross-Validation:** Stacking ensemble pipelines default to `PurgedGroupTimeSeriesSplit(n_splits=5, label_horizon_steps=5, embargo_steps=5)` with contiguous test partitions, eliminating out-of-fold leakage in meta-regressors.
-
----
-
-## 12. Dynamic Dashboard Accuracy Metrics & Ground Truth Gating (Issue #393, #403)
-* **Dynamic Ground Truth Backfill:** Regional retail metro forecasts are continuously verified against point-in-time EIA Weekly Retail Gasoline prices (`EIARetailFeed`), evaluating directional hit rate, MAE, RMSE, and MAPE.
-* **Elimination of Static Literals:** Public web dashboards (`docs/*.html`) compute performance metrics dynamically directly from `data/prediction_history.csv`, completely eliminating hardcoded placeholder arrays.
-* **Insufficient Data Gating ($N < 30$):** Hubs with fewer than 30 evaluated out-of-time predictions render explicit `Insufficient Data (N < 30)` state badges to guarantee statistical validity before publishing accuracy metrics.
-
-## 13. Stationary Return Target Modeling & Purged Embargo Cross-Validation (Issues #396, #397, #401)
-* **3-2-1 Crack Spread Margin Standardization (Issue #401):** Standardized mathematical calculation for physical refinery 3-2-1 crack spreads across both barrel-equivalent ($/bbl:  \cdot (P_{RBOB} \cdot 42) + 1 \cdot (P_{HO} \cdot 42) - 3 \cdot P_{WTI}$) and gallon ($/gal: \frac{2 \cdot P_{RBOB} + 1 \cdot P_{HO} - 3 \cdot (P_{WTI}/42)}{3}$) units alongside prompt 1:1 crack spread proxies in src/feature_engineering.py and docs/math.html.
-* **Stationary Return Target Formulation & Price Level Reconstruction (Issue #397):** Regressors train on stationary forward price returns ($\hat{r}_{t+h} = \frac{P_{t+h} - P_t}{P_t}$) rather than non-stationary raw price levels, reconstructing calibrated dollar price levels out-of-sample via $\hat{P}_{t+h} = P_t \times (1 + \hat{r}_{t+h})$.
-* **Purged Chronological Embargo Splits & RidgeCV Tuning (Issue #396):** Enforces explicit boundary gaps of $\text{forecast\_horizon} + \text{embargo\_steps}$ in chronological train/test partitioning (prepare_chronological_splits()) to eliminate overlapping multi-day target autocorrelation leakage, and routes time-series hyperparameter tuning (alpha penalties) through PurgedGroupTimeSeriesSplit(chronological_only=True) with RidgeCV.
+## 12. NASA POWER & Multi-Asset Headline Arena Calibration (Issues #370, #410, #420, #422)
+* **NASA POWER Climatology Agent:** Integrates daily meteorological reanalysis from NASA Langley POWER API to drive heating oil degree days ($HDD$) and ethanol feedstock agroclimatology ($GDD$).
+* **Multi-Asset Headline Arena Calibration:** Continuous probability distributions evaluated across RBOB Gasoline (`RB`), WTI Crude (`CL`), Natural Gas (`NG`), and US Dollar Index (`DXY`).
+* **Hindsight Hosted Observability:** Direct reporting of durable observations, cloud reconciliation queues, and upstream latency on the telemetry dashboard.

@@ -78,15 +78,8 @@ ANTHROPIC_API_KEY="sk-ant-..."
 # Security Secret for Incoming Webhook Ingestion Gate (HMAC-SHA256 Validation)
 MIDGLEY_WEBHOOK_SECRET="super-secret-hmac-key-change-me"
 
-# Admin API Gateway Secret for Key Provisioning (/api/v1/admin/keys - Issue #341)
-# MANDATORY: Fails closed (HTTP 401) if unset, empty, or whitespace-only.
-MIDGLEY_ADMIN_SECRET="super-secret-admin-token-change-me"
-
-# Master API Key for Administrative System Access (Bypasses per-key rate limits)
-MIDGLEY_API_KEY="mg_master_secret_key_change_me"
-
 # IPASIS API Gateway Security Key & Controls (ipasis.com - 100 req/day free)
-IPASIS_API_KEY="ipasis_live_key_here"
+IPASIS_API_KEY="ipasis_c92c28445c93_d65965edd3bfc851770b9573f777e152"
 IPASIS_BLOCK_HIGH_RISK="1"       # Set to 1 to block Tor/Abuse origins with HTTP 403
 MIDGLEY_IP_SECURITY_ENABLED="1"   # Set to 0 to disable IP reputation checking
 
@@ -262,30 +255,30 @@ For managed cloud deployment without managing containers or incurring serverless
    HINDSIGHT_API_KEY="hsk_..."
    HINDSIGHT_BANK_ID="Midgley"
    ```
-3. **Migration & Zero Cold Starts:** Hindsight-Hosted is always warm ($0$ cold-start latency) and operates on a purely pay-per-token/call pricing model (**~$3.50/month** for daily + weekly forecasting workloads, with initial \$5.00 free credit balance). Historical SQLite memories can be bulk-uploaded using `python scripts/migrate_memory_to_hosted.py`.
-
-> [!CAUTION]
-> **Cloud Run Scale-to-Zero Cost Overrun Warning (Issue #421):**
-> Deploying the `vectorize-io/hindsight` container to Google Cloud Run with `--min-instances 0` (scale-to-zero) was found in production to incur **~$17.14–$35.66/month** in GCP billing. Because the container was provisioned with 2 vCPU / 2GiB RAM and frequently woken up by daily forecast pipelines, weekly model reviews, and telemetry syncs, accumulated container boot/keep-alive seconds exceeded the cost of a dedicated VPS or hosted SaaS. Self-hosted Docker or Hindsight-Hosted SaaS is recommended.
+3. **Configure Bank Settings in Hindsight Control Plane (`Midgley`):**
+   * **Retain (Ingestion & Extraction):**
+     * **Chunk Size:** `1500` (Default)
+     * **Extraction Mode:** `Concise`
+     * **Mission:** Extract quantitative price anomalies, physical supply catalysts (refinery flaring, pipeline outages, river navigation restrictions, RVP blend deadlines), and forecasting post-mortem facts.
+   * **Observations (Consolidation):**
+     * **Enable Observations:** On
+     * **Mission:** Synthesize durable market relationships, regional fuel pricing dynamics (Tulsa, Newark, Cincinnati, Carolinas, Oakland, Port St. Lucie), regulatory RVP transitions, and forecasting calibration lessons while ignoring transient daily price noise (<$0.02/gal).
+   * **Reflect (Post-Mortem & Analogy Reasoning):**
+     * **Mission:** Act as an expert quantitative energy economist and commodity forecasting analyst. Ground post-mortems in observed historical price spreads, actual vs predicted errors, physical refining constraints, and verifiable market catalysts.
+     * **Sliders:** Skepticism `4/5` (Skeptical), Literalism `4/5` (Literal), Empathy `1/5` (Detached).
+4. **Migration & Zero Cold Starts:** Hindsight-Hosted is always warm ($0$ cold-start latency) and operates on a purely pay-per-token/call pricing model (~$3.50/month for daily + weekly forecasting workloads). Historical SQLite memories can be bulk-uploaded using `python scripts/migrate_memory_to_hosted.py`.
 
 ### Option B: Local Dev-VM / Linux Server Self-Hosting ($0 / Dedicated Host)
 To run Hindsight on your own infrastructure (e.g. `dev-vm` / `10.42.42.54`):
-1. **Initialize Supabase PostgreSQL Schema:**
-   - Execute [`scripts/init_supabase_hindsight.sql`](scripts/init_supabase_hindsight.sql) in your Supabase SQL editor.
-2. **Run Docker Container on Host:**
+1. Execute `scripts/init_supabase_hindsight.sql` in your Supabase SQL editor.
+2. Run Docker Container:
    ```bash
-   docker run -d \
-     --name midgley-hindsight \
-     --restart unless-stopped \
-     -p 8888:8888 \
-     -e HINDSIGHT_API_PORT="8888" \
-     -e DATABASE_URL="$SUPABASE_DATABASE_URL" \
-     -e HINDSIGHT_API_LLM_PROVIDER="gemini" \
-     -e HINDSIGHT_API_LLM_MODEL="gemini-2.5-flash" \
-     -e HINDSIGHT_API_LLM_API_KEY="$GEMINI_API_KEY" \
-     ghcr.io/vectorize-io/hindsight:latest
+   docker run -d --name midgley-hindsight --restart unless-stopped -p 8888:8888 \
+     -e HINDSIGHT_API_PORT="8888" -e DATABASE_URL="$SUPABASE_DATABASE_URL" \
+     -e HINDSIGHT_API_LLM_PROVIDER="gemini" -e HINDSIGHT_API_LLM_MODEL="gemini-2.5-flash" \
+     -e HINDSIGHT_API_LLM_API_KEY="$GEMINI_API_KEY" ghcr.io/vectorize-io/hindsight:latest
    ```
-3. **Configure Endpoint:** Point `HINDSIGHT_API_URL="http://10.42.42.54:8888"` in `.env`.
+3. Point `HINDSIGHT_API_URL="http://10.42.42.54:8888"` in `.env`.
 
 ### Option C: Zero-Cost Local SQLite FTS5 Fallback ($0 / Standalone Default)
 If no remote Hindsight or Supabase credentials are configured, Midgley automatically activates `SQLiteMemoryStore` at `data/agent_memory.sqlite`:
@@ -799,7 +792,6 @@ python3 -m src.lookup_cache --test-cloudflare
 curl -s "http://localhost:8000/api/v1/system/cache-status?probe=true" | jq .
 ```
 
-<<<<<<< HEAD
 ### Zero-Cost Dynamic Open Data Feeds & Bitemporal Storage Architecture
 Midgley enforces dynamic zero-cost open-access data ingestion across all physical, regulatory, and macro metrics, maintaining bitemporal vintage ledgers (`data/*_vintages.json`) with `global_cache` (`data/lookup_cache.sqlite`):
 - **U.S. BTS Freight TSI & Truck Demand (`src/bts_transportation.py`)**: Dynamic SODA API query (`bw6n-ddqk.json`) with 7-day cache and bitemporal tracking (`data/bts_vintages.json`).
@@ -813,50 +805,15 @@ Midgley enforces dynamic zero-cost open-access data ingestion across all physica
 - **FERC Form 6 Tariffs (`src/data_ingestion.py`)**: Dynamic FRED pipeline PPI `PCU486110486110` tariff indexing with 7-day cache (`data/ferc_vintages.json`).
 - **USACE Inland Locks Navigation (`src/usace_locks.py`)**: Dynamic USGS river streamflow & stage queries (`03255000`) for Ohio/Mississippi bottlenecks with 6-hour cache (`data/usace_lock_vintages.json`).
 
-
----
-## 10. Upstream Release Manifest & Agent Migration Protocol (Issue #299)
-
-Self-hosted instances and autonomous coding agents maintaining forks can detect upstream schema drifts, feature matrix expansions, and migration actions using the **Machine-Readable Upstream Release Manifest**:
-
-### 1. Query Upstream Release Manifest via REST API
-```bash
-curl -s http://localhost:8000/api/v1/system/releases/latest | jq .
-```
-
-### 2. Run the Compatibility & Upgrade Reconciler CLI (Issue #343)
-The upgrade reconciler audits local environment configuration against upstream release manifests. To prevent Arbitrary Code Execution (RCE), the reconciler strictly validates upstream URLs (enforcing HTTPS scheme) and executes only pre-defined, parameterized allowlisted actions without shell interpolation (`shell=False`):
-* `retrain_regional_models`: Executes `scripts/manage_regions.py retrain --all`
-* `update_static_dashboard`: Executes `src/dashboard_generator.py`
-* `run_migrations`: Executes migration utilities with safe argument vectors
-
-```bash
-# Audit local configuration vs. upstream manifest (Dry-Run)
-python3 scripts/check_updates.py --dry-run
-
-# Automatically apply database migrations and retrain custom regional estimators safely
-python3 scripts/check_updates.py --auto-reconcile
-```
-
-### 🤖 AI Agent Reconciliation Block
-When upstream releases include new econometric features (e.g. Cboe OVX volatility, USGS river tow gauges, maritime chokepoints), autonomous AI agents can execute the following deterministic reconciliation sequence:
-1. Fetch latest upstream manifest: `python3 -m src.release_manifest`
-2. Run update audit: `python3 scripts/check_updates.py --dry-run`
-3. Execute regional model realignment: `python3 scripts/manage_regions.py retrain --all`
-4. Confirm test suite passes: `pytest tests/`
-
-### 10. Multi-Horizon Inference Freshness & Unlabelled Frame Validation (Issue #353)
-Verify that multi-horizon models (1D–5D) evaluate contemporary $t=0$ features without stale input lag:
-```bash
-python3 -m pytest tests/test_multi_horizon_inference_freshness.py -v
-```
-
-### 11. Run Ruff Fatal-Error & Syntax Static Analysis Gate (Issue #350)
-Validate that all source modules, maintenance scripts, and unit tests pass static syntax and fatal error checks:
-```bash
-ruff check src/ scripts/ tests/
-```
-
 ---
 
-*Midgley Version: `v0.7.0` | Engine: Gemini 2.5 Flash + Stacking Ensemble & Purged CV | License: Apache 2.0*
+*Midgley Version: `v0.6.5` | Engine: Gemini 2.5 Flash + Ridge (α=10.0) | License: Apache 2.0*
+
+### NASA POWER Climatology API
+- **Endpoint:** `https://power.larc.nasa.gov/api/temporal/daily/point`
+- **Authentication:** Public open access ($0 cost, no API key).
+- **Caching:** Automatically cached at `data/nasa_power_cache.json` with 24-hour TTL.
+
+### Headline Arena Multi-Asset Benchmark
+- **Assets:** `RB`, `CL`, `NG`, `DXY`
+- **Environment:** `HEADLINE_ARENA_CLIENT_ID`, `HEADLINE_ARENA_CLIENT_SECRET`, `HEADLINE_ARENA_DEV_SUBMIT`

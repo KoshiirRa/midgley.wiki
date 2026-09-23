@@ -70,7 +70,6 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 * **Zero-Cost RSS Feed Polling (Strategy 2):** Scrapes free energy RSS feeds (Google News, NYT, CNBC) with zero API cost.
 * **Cascading Anomaly Gate (Strategy 1):** Evaluates headline shock intensity via fast-path regex rules (`tariff`, `retaliat`, `opec emergency`, `pipeline halt`, `tornado`). Tripping threshold: **|overall_price_pressure| >= 0.40** or **supply_disruption >= 0.50**. Enforces energy context validation for tariff keywords while excluding non-energy trade policy (Section 232/301, Congressional procedure) and agricultural cooking oils (`canola`, `cooking oil`, `palm oil`, `olive oil`, `soybean oil`).
 * **Global D1 Edge & Origin 24-Hour Deduplication Engine (Issue #239):** `workers/intraday_monitor_worker.ts` enforces edge deduplication via Cloudflare D1 table `seen_rss_headlines` in `midgley-cache-d1` (24h TTL) across global PoPs, while origin `src/intraday_event_monitor.py` persists non-anomalous evaluated articles to `data/evaluated_headlines.json` (48h rolling pruning) and normalizes headlines by stripping syndication attribution suffixes (` - <Source>`).
-* **Diagnostic Health Check Resiliency (Issue #347):** `check_feed_health()` verifies connectivity and latency across news and social feeds. When `feedparser` is absent, standard library `re` parses XML `<item>` and `<entry>` elements directly, guaranteeing zero `NameError` exceptions and accurate health reporting in minimal environments.
 * **Automatic Forecast Revision:** Automatically updates prediction matrices and dashboard state upon detecting major market anomalies.
 
 ---
@@ -197,9 +196,8 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 ---
 
 ## 21. 4-Tier ZIP Code Geocoding & PADD Resolution Engine (src/zip_geocoding.py)
-* **Module:** `src/zip_geocoding.py` (Issues #50, #195, & #335)
+* **Module:** `src/zip_geocoding.py` (Issue #50)
 * **Function:** Resolves any 5-digit US ZIP code or 3-digit prefix to mapped metro area locale, PADD region, state, and statutory state fuel tax policy via a 4-tier fallback engine:
-  - **Leading-Zero Zero-Padding (Issue #335):** Automatically zero-pads numeric integer/string ZIP codes (`.zfill(5)`) so East Coast ZIPs starting with 0 (e.g. `7001` -> `07001` NJ, `2138` -> `02138` MA) are preserved and correctly routed to PADD 1B/1A models rather than being truncated and misrouted to PADD 3 Gulf Coast (`700` Louisiana).
   1. **Tier 1 (Metro Cluster Hit):** Maps 3-digit prefix directly to supported metro area (`tulsa`, `newark`, `cincinnati`, `greenville`, `charlotte`, `oakland`, `port_st_lucie`, `bayarea`).
   2. **Tier 2 (State & PADD Fallback):** Resolves state postal code and PADD region, routing 5-day forecast through the nearest calibrated PADD model (e.g. CA ZIPs $
 ightarrow$ `Oakland_CA` CARB model; NY/NJ/PA $
@@ -227,9 +225,8 @@ ightarrow$ `Newark_DE` PADD 1B) and applying state fuel excise tax burdens.
 ---
 
 ## 22. User Authentication, Tiered Access Control & Dual Provisioning Framework (Issue #40)
-* **Module:** `src/key_manager.py`, `scripts/manage_keys.py`, `src/api_server.py` (Issues #40, #196, #329, #341, #344)
+* **Module:** `src/key_manager.py`, `scripts/manage_keys.py`, `src/api_server.py` (Issue #40 & #196)
 * **Function:** Restricts REST API endpoints (`/api/v1/prices/*`, `/api/v1/forecast/*`, `/api/v1/combined`, `/api/v1/forecast/simulate`) and MCP transport (`/mcp/sse`, `/mcp/messages`) to authenticated users with salted PBKDF2 SHA-256 token hashing and 30 RPM sliding-window rate limiting.
-* **Atomic SQLite Concurrency (Issue #329):** Enforces 1-minute rate limits via atomic SQLite UPSERT (`INSERT ... ON CONFLICT DO UPDATE`), eliminating race conditions and `UNIQUE constraint failed` errors when concurrent async requests arrive simultaneously.
 * **Authentication Headers:**
   - `X-API-Key: mg_prod_...`
   - `Authorization: Bearer mg_prod_...`
@@ -444,21 +441,20 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
 * **Primary Role:** Programmatic evaluation harness enabling LLM agents to formulate empirical feature engineering hypotheses, run out-of-sample backtests, compute paired $t$-tests and $p$-values, and execute parameter sweeps (Ridge $\alpha$, decay half-life $t_{1/2}$).
 
 
-### Vectorize Hindsight Agent Memory API Gateway (`src/hindsight_client.py`, Issues #230 & #421)
+### Vectorize Hindsight Agent Memory API Gateway (`src/hindsight_client.py`, Issue #230)
 | Endpoint | Method | Purpose | Payload |
 | :--- | :---: | :--- | :--- |
 | `/v1/default/banks/{bank_id}/memories` | `POST` | Ingests resolved prediction experience & shock tags | `RetainRequest` (`items: [{content, tags, document_id}]`) |
 | `/v1/default/banks/{bank_id}/memories/recall` | `POST` | Dense vector & BM25 analogy search | `RecallRequest` (`query, tags, budget`) |
 | `/v1/default/banks/{bank_id}/reflect` | `POST` | Agentic synthesis of anomaly post-mortems | `ReflectRequest` (`query, budget`) |
-| `/v1/default/banks/{bank_id}/stats` | `GET` | Live telemetry bank inventory stats | Response (`total_nodes, total_documents, total_observations`) |
 
 
-## 29. Hindsight Agent Memory & Episodic Reflection Telemetry (Issues #230 & #421)
+## 29. Hindsight Agent Memory & Episodic Reflection Telemetry (Issue #230)
 
 * **Modules:** `src/agent_memory.py`, `src/hindsight_client.py`, `src/telemetry.py`
 * **Prometheus Metrics Stream (`GET /metrics`):**
   - `agent_memory_operations_total{environment, operation}`: Operational counter tracking `retain`, `recall`, and `reflect` invocations.
-  - `agent_memory_backend_calls_total{environment, backend}`: Tracks routing between Vectorize Hindsight Hosted SaaS (`hindsight_cloud`) and local SQLite FTS5 (`sqlite_fts5`).
+  - `agent_memory_backend_calls_total{environment, backend}`: Tracks routing between Google Cloud Run Hindsight (`hindsight_cloud`) and local SQLite FTS5 (`sqlite_fts5`).
   - `agent_memory_stored_experiences_total{environment}`: Live gauge count of retained prediction experience records in local SQLite storage.
   - `agent_memory_stored_reflections_total{environment}`: Live gauge count of synthesized anomaly post-mortems and mental models.
 * **Grafana Dashboards:** Ready-to-import panels configured in `grafana/dashboard_observability.json` for memory operations throughput, backend distribution, and retained experience growth.
@@ -868,22 +864,45 @@ ight)$
   - Station `8722237` (Fort Pierce / Port St. Lucie, FL) -> South Florida Waterborne Fuel Delivery
 - **Disruption Indices**: Evaluates storm surge residuals and shallow draft anomalies against operational physical thresholds, persisting bitemporal snapshots in `data/noaa_coops_vintages.json`.
 
----
+### 16. U.S. EIA Weekly Retail Gasoline Prices Ground Truth (`EIARetailFeed`, Issue #403)
+- **Source**: U.S. Energy Information Administration (EIA) Weekly Retail Gasoline Prices API / FRED series.
+- **Regional Series Mappings**:
+  - National Regular (`GASREGW` / `TOTAL.EER_EPMRU_PFG_Y05R_DPG.W`)
+  - PADD 2 Midwest & Oklahoma (`GASMIDW` / `TOTAL.EER_EPMRU_PFG_R20_DPG.W`)
+  - PADD 1B Central Atlantic & New Jersey (`GASCAW` / `TOTAL.EER_EPMRU_PFG_R1Y_DPG.W`)
+  - PADD 2 Ohio / Cincinnati (`TOTAL.EER_EPMRU_PFG_SOH_DPG.W`)
+  - PADD 1C Lower Atlantic & North Carolina (`GASLAW` / `TOTAL.EER_EPMRU_PFG_SNC_DPG.W`)
+  - PADD 1C Florida (`TOTAL.EER_EPMRU_PFG_SFL_DPG.W`)
+  - PADD 5 West Coast & California (`GASCALW` / `TOTAL.EER_EPMRU_PFG_SCA_DPG.W`)
+- **Point-in-Time Persistence**: Preserves weekly release snapshots in `data/eia_retail_vintages.json` and evaluates out-of-time regional metro predictions via `EIARetailFeed.get_retail_price_for_date()`.
 
-## 25. README Live Forecast Automation & Workflow Freshness Gating (Issue #398)
-* **README Table Injector (`scripts/readme_updater.py` / `src/readme_updater.py`):** Automatically compiles multi-horizon projections across all 10 active regional hubs into the Markdown live summary table between `<!-- START_LIVE_FORECAST -->` and `<!-- END_LIVE_FORECAST -->` tags.
-* **UTC vs Central DST Schedule Alignment:** GitHub Actions cron schedules (`17 7 * * *`) evaluate strictly on UTC (07:17 UTC); during Daylight Saving Time (March to November), US Central Time is CDT (02:17 AM CDT / UTC-5), and during standard time (November to March), Central Time is CST (01:17 AM CST / UTC-6).
-* **Forecast Freshness Gating:** The public dashboard (`src/dashboard_generator.py`) evaluates the timestamp of the latest prediction record; if data age exceeds 36 hours, a warning badge (`Forecast Stale (>36h)`) is rendered to alert operators.
+### 17. NYMEX Futures Forward Curve, Calendar Spreads & 3-2-1 Crack Margins (`NYMEXForwardCurveConnector`, Issue #404)
+- **Source**: Free financial market feeds (Yahoo Finance / Market Data API).
+- **Futures Contracts Monitored**:
+  - Front-month ($M_1$) & Second-month ($M_2$) RBOB Gasoline (`RB=F`, `RB2=F`)
+  - Front-month ($M_1$) & Second-month ($M_2$) WTI Crude Oil (`CL=F`, `CL2=F`)
+  - Front-month ($M_1$) & Second-month ($M_2$) Heating Oil / ULSD (`HO=F`, `HO2=F`)
+- **Engineered Econometric Indicators**:
+  - Calendar Spreads: $M_1 - M_2$ for RBOB and WTI
+  - Term Structure Regimes: Backwardation ($M_1 > M_2$) vs. Contango ($M_1 < M_2$)
+  - 1:1 Prompt Crack Spread: $P_{\text{RBOB}} - P_{\text{WTI}} / 42$
+  - 3-2-1 Refinery Crack Margin: $\frac{2 \cdot P_{\text{RBOB}} \cdot 42 + 1 \cdot P_{\text{HO}} \cdot 42 - 3 \cdot P_{\text{WTI}}}{3}$
+- **Bitemporal Snapshot**: Point-in-time curves tracked in `data/nymex_forward_vintages.json`.
 
+### 18. NASA POWER Point Daily Climatology & Agroclimatology (`NASAPowerClient`, Issues #370, #420)
+- **Source**: NASA Langley POWER Point Daily API (`https://power.larc.nasa.gov/api/temporal/daily/point`).
+- **Target Hubs Monitored**:
+  - PADD 1 Distillate Terminals: New York Harbor (`NY_HARBOR`), Delaware City (`DELAWARE_CITY`), Boston Harbor (`BOSTON`).
+  - PADD 2 Biofuel/Ethanol Belts: Des Moines IA (`DES_MOINES_IA`), Peoria IL (`PEORIA_IL`), Omaha NE (`OMAHA_NE`).
+- **Telemetry Ingestion**: Surface temperatures (`T2M`, `T2M_MAX`, `T2M_MIN`), precipitation (`PRECTOTCORR`), relative humidity (`RH2M`), and solar irradiance (`ALLSKY_SFC_SW_DWN`).
+- **Engineered Metrics**: Cumulative Heating Degree Days ($HDD = \max(0, 65 - T_{\text{mean}})$), Cooling Degree Days ($CDD = \max(0, T_{\text{mean}} - 65)$), Corn Growing Degree Days ($GDD = \max(0, \frac{\min(86, T_{\text{max}}) + \max(50, T_{\text{min}})}{2} - 50)$), and 30-day precipitation anomalies.
+- **Cache Persistence**: Zero API key required; automatic 24-hour disk caching at `data/nasa_power_cache.json`.
 
-## 22. Defused XML Feed Parsing & Ingestion Security Hardening (src/*, Issue #351)
-* **Objective:** Eliminates XML Entity Expansion (Billion Laughs / quadratic blowup attacks) and denial-of-service vulnerabilities across unauthenticated external remote feeds.
-* **Hardened Modules:**
-  - `src/arxiv_monitor.py` (arXiv research preprint API query feeds)
-  - `src/bsee_shutins.py` (BSEE offshore Gulf production shut-in bulletins)
-  - `src/edgar_8k_monitor.py` (SEC EDGAR 8-K refinery operator outage Atom feeds)
-  - `src/fireworks_tech_graph.py` (Fireworks architecture SVG diagram validator)
-  - `src/geopolitical_feeds.py` (Maritime chokepoint and geopolitical RSS streams)
-  - `src/nhc_hurricane.py` (NOAA NHC tropical cyclone advisory feeds)
-  - `src/reachability_adapters.py` (Agent-reach RSS syndication adapters)
-* **Security Model:** Uses `defusedxml.ElementTree.fromstring()` to reject malicious entity expansion, forbid untrusted DTD entities, and safely trap `DefusedXmlException` and XML parse errors with zero pipeline disruptions.
+### 19. Headline Arena Multi-Asset Continuous Settlement Benchmark (`HeadlineArenaConnector`, Issues #182, #408, #410, #418)
+- **Source**: Headline Arena Benchmark API (`https://headlinearena.com`).
+- **Supported Assets & Dead-Zones**:
+  - `RB`: RBOB Wholesale Gasoline Futures (dead zone = $\pm0.30\%$, unit = "$/gal")
+  - `CL`: Cushing WTI Crude Oil Futures (dead zone = $\pm0.20\%$, unit = "$/bbl")
+  - `NG`: Henry Hub Natural Gas Futures (dead zone = $\pm0.50\%$, unit = "$/MMBtu")
+  - `DXY`: US Dollar Index (dead zone = $\pm0.20\%$, unit = "pts")
+- **Forecasting Pipeline**: Daily forecast decoupling via `data/headline_arena_pending_forecasts.json` (24h TTL) and 30-minute sync loops (`scripts/sync_headline_arena.py`).

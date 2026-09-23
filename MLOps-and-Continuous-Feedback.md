@@ -47,7 +47,7 @@ Midgley maintains persistent prediction tracking and automated model performance
 * **Proactive Scale-to-Zero Warmup:** Step 0 non-blocking background initialization thread in `run_all.py` wakes Cloud Run scale-to-zero containers (`midgley-hindsight`) concurrently with feature ingestion.
 * **Socket Resilience & Retries:** 30.0s configurable socket timeout (`HINDSIGHT_TIMEOUT`) with 2-attempt retries and exponential backoff on HTTP read timeouts or connection resets.
 * **Zero-Data-Loss Pending Memory Reconciliation Ledger:** Dual-state SQLite tracking (`cloud_synced` column). Automatically drains queued local experiences to remote pgvector via `sync_pending_memories()` whenever connection is active.
-* **Zero-Cost SQLite FTS5 Fallback (Issue #331):** Automatically falls back to local SQLite FTS5 index (`data/agent_memory.sqlite`) with BM25 ranking when offline or unconfigured ($0 paid cost). Sanitizes boolean operators and special punctuation (`+`, `-`, `*`, `:`, `^`, `AND`, `OR`, `NOT`) by wrapping search tokens in double quotes to eliminate syntax exceptions on complex energy queries.
+* **Zero-Cost SQLite FTS5 Fallback:** Automatically falls back to local SQLite FTS5 index (`data/agent_memory.sqlite`) with BM25 ranking when offline or unconfigured ($0 paid cost).
 
 ---
 
@@ -154,25 +154,19 @@ The weekly audit and continuous feedback loop dynamically iterates across all ac
 
 ---
 
-## 8. Injectable MLOps Evaluation Architecture (Issue #395)
-`backfill_actual_prices_and_evaluate()` in `src/prediction_logger.py` accepts dependency injection parameters:
-* `actuals_map_override: Optional[dict]`: Injects point-in-time futures price dictionaries without network calls.
-* `eia_feed_override: Optional[Any]`: Injects mock or cached regional retail ground truth instances (`EIARetailFeed`).
-* `csv_path: Optional[str]`: Evaluates against isolated temporary test ledgers.
-* `force_eval: bool`: Bypasses `TESTING=1` execution guards, allowing full automated test coverage of actual direction assignment, directional hits, error calculations, and confidence interval bounds in CI pipelines.
+## 🛡️ MLOps Ground Truth Integrity & Production History Cleansing (Issues #391, #392, #399)
 
----
+* **Elimination of Synthetic Ground-Truth Fabrication (Issue #391):** Historical regional actual prices are resolved exclusively from official observed weekly EIA retail series via `EIARetailFeed` (`src/eia_retail_feed.py`), eliminating synthetic offset additions (`RB=F + $0.55`, `RB=F + $2.05`).
+* **Unbiased Missing Evaluation Gating (Issue #392):** Unmapped regional hubs or unavailable evaluation dates are preserved as unobserved (`np.nan`) rather than triggering identity fallbacks (`margin_offset = base_price - raw_actual`) that synthetically force `actual_direction = UP`.
+* **Economic Plausibility Validation Guards (Issue #399):** `validate_price_plausibility()` strictly validates retail gasoline prices within $[\$1.00, \$10.00]/\text{gal}$ and wholesale futures within $[\$0.50, \$7.00]/\text{gal}$.
+* **Production History Cleansing Routine (Issue #399):** `cleanse_prediction_history()` purges test fixture entries (`Test_Region`, `Test_*`) and corrupted rows from `data/prediction_history.csv`.
+* **Disk-Backed Actuals Cache (Issue #399):** yfinance futures series downloads are cached in `data/rbob_actuals_cache.json` to prevent repeated network queries during backfill execution.
 
-## 9. Calibrated 95% Confidence Interval Evaluation & Horizon Scaling (Issue #394)
-Prediction intervals are evaluated strictly against explicit bounds without arbitrary fixed fallback bands:
-$$
-\text{Hit}_{95\text{CI}, i} = \begin{cases} 1 & \text{if } \hat{P}_{\text{lower}, 95, i} \le P_{\text{actual}, i} \le \hat{P}_{\text{upper}, 95, i} \\ 0 & \text{otherwise} \end{cases}
-$$
-When interval bounds are missing, calibrated bands are dynamically reconstructed using regional residual standard error scaled by forecast horizon:
-$$
-\sigma_{\text{res}}(h) = \sigma_{\text{res}} \times \sqrt{\frac{h}{5}}, \quad \hat{P}_{\pm 95} = \hat{P}_{\text{pred}} \pm 1.96 \cdot \sigma_{\text{res}}(h)
-$$
-The empirical 95% CI coverage rate is tracked in rolling scoreboard metrics:
-$$
-\text{Coverage}_{95\text{CI}} = \frac{1}{N} \sum_{i=1}^{N} \text{Hit}_{95\text{CI}, i} \times 100\%
-$$
+### Headline Arena Multi-Asset Calibration Tracking (Issues #408, #410, #418)
+Midgley benchmarks continuous probability distributions across 4 major macroeconomic commodity and currency assets:
+1. **RBOB Gasoline (`RB`):** $\pm0.30\%$ dead zone, settlement against NYMEX prompt close.
+2. **Cushing WTI Crude (`CL`):** $\pm0.20\%$ dead zone, settlement against NYMEX prompt close.
+3. **Henry Hub Natural Gas (`NG`):** $\pm0.50\%$ dead zone, settlement against NYMEX prompt close.
+4. **US Dollar Index (`DXY`):** $\pm0.20\%$ dead zone, settlement against ICE DXY close.
+
+Submissions are scored via CRPS and multi-category Brier score matrices, providing third-party verification of probabilistic calibration.
