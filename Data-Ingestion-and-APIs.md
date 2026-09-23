@@ -196,8 +196,9 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 ---
 
 ## 21. 4-Tier ZIP Code Geocoding & PADD Resolution Engine (src/zip_geocoding.py)
-* **Module:** `src/zip_geocoding.py` (Issue #50)
+* **Module:** `src/zip_geocoding.py` (Issues #50, #195, & #335)
 * **Function:** Resolves any 5-digit US ZIP code or 3-digit prefix to mapped metro area locale, PADD region, state, and statutory state fuel tax policy via a 4-tier fallback engine:
+  - **Leading-Zero Zero-Padding (Issue #335):** Automatically zero-pads numeric integer/string ZIP codes (`.zfill(5)`) so East Coast ZIPs starting with 0 (e.g. `7001` -> `07001` NJ, `2138` -> `02138` MA) are preserved and correctly routed to PADD 1B/1A models rather than being truncated and misrouted to PADD 3 Gulf Coast (`700` Louisiana).
   1. **Tier 1 (Metro Cluster Hit):** Maps 3-digit prefix directly to supported metro area (`tulsa`, `newark`, `cincinnati`, `greenville`, `charlotte`, `oakland`, `port_st_lucie`, `bayarea`).
   2. **Tier 2 (State & PADD Fallback):** Resolves state postal code and PADD region, routing 5-day forecast through the nearest calibrated PADD model (e.g. CA ZIPs $
 ightarrow$ `Oakland_CA` CARB model; NY/NJ/PA $
