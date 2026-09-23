@@ -933,14 +933,22 @@ ight)$
   - `disruption_risk_score`: Bounded $[0.0, 1.0]$ disruption severity score measuring tanker transit throttling and maritime recovery rates.
 - **Bitemporal Persistence**: Point-in-time observations persisted in `data/imf_portwatch_vintages.json`.
 
-### 22. CARB LCFS & Cap-and-Trade Regulatory Compliance Engine (`CARBComplianceConnector`, Issue #383)
-- **Source**: California Air Resources Board (CARB) / CalEPA (`https://ww2.arb.ca.gov/`).
-- **Data Series Ingested**:
-  - CARB Weekly Low Carbon Fuel Standard (LCFS) credit transfer average prices (\$/MT) and transaction volumes.
-  - Western Climate Initiative (WCI) Cap-and-Trade quarterly Joint Auction settlement prices (\$/allowance).
-- **Statutory $/gal Dimensional Conversion Formulas**:
-  - LCFS Gasoline Deficit Fee: $\tau_{\text{LCFS}} = P_{\text{credit}} \times \left(\frac{\text{CI}_{\text{baseline}} - \text{CI}_{\text{target}}}{10^6}\right) \times \text{Energy Density}$
-  - Cap-and-Trade Pass-Through: $\tau_{\text{CapTrade}} = P_{\text{allowance}} \times \text{Emission Factor}_{\text{gasoline}}$
-  - Dynamic Total Tax Burden: Automatically updates `TOTAL_CARB_TAX_BURDEN` in `src/locations/oakland/regional.py`.
-- **Bitemporal Persistence**: Point-in-time observations persisted in `data/carb_compliance_vintages.json` and `data/carb_compliance_history.csv`.
+### 23. PHMSA Hazardous-Liquid Pipeline Incident Connector (`PHMSAPipelineConnector`, Issue #386)
+- **Source**: Pipeline and Hazardous Materials Safety Administration (PHMSA / U.S. Department of Transportation) Form F 7000-1 Incident Data.
+- **Monitored Pipeline Corridors**:
+  - Colonial Pipeline Lines 1 & 2 (`Colonial_Mainline_PADD1`)
+  - Explorer Pipeline 28-inch Mainline (`Explorer_Midwest_PADD2`)
+  - SFPP / Kinder Morgan Pacific Pipeline (`SFPP_KinderMorgan_PADD5`)
+  - Enterprise Crude Pipeline (`Enterprise_Pipeline`)
+  - Marathon Pipe Line Network (`Marathon_Pipeline`)
+  - Buckeye Pipe Line Logistics Network (`Buckeye_Pipeline`)
+- **Data Series Ingested**: Incident report number, operator name, commodity type (Gasoline, Crude, Refined Products), unintentional release volume (barrels), shutdown indication, and shutdown duration in hours.
+- **Empirical Disruption Matrix**: Computes retrospective disruption matrices cataloging shutdown severity (Low, Medium, High) for empirical model stress audits and scenario simulator calibration, persisted in `data/benchmarks/phmsa_pipeline_incidents.csv`.
+
+### 24. Asymmetric Error-Correction Model (ECM) Engine (`AsymmetricECM`, Issue #402)
+- **Model Framework**: Two-step Engle-Granger asymmetric cointegration modeling rockets-and-feathers retail-to-wholesale pass-through dynamics.
+- **Long-Run Cointegration**: $\text{Retail}_t = \beta \cdot \text{Wholesale}_t + c + u_t$
+- **Asymmetric Error Correction**: $\Delta \text{Retail}_t = \alpha^+ z_{t-1}^+ + \alpha^- z_{t-1}^- + \sum_{i=0}^k \gamma_i \Delta \text{Wholesale}_{t-i} + \sum_{j=1}^p \delta_j \Delta \text{Retail}_{t-j} + \varepsilon_t$
+- **Diagnostics**: Quantitatively computes asymmetric adjustment speed ratio ($\text{ratio} = |\alpha^-| / |\alpha^+|$) and confirms empirical downward pump price stickiness.
+
 
