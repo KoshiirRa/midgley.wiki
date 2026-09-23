@@ -6,9 +6,9 @@ Midgley maintains persistent prediction tracking and automated model performance
 
 ## 1. MLOps Prediction Logging (src/prediction_logger.py)
 
-* **Out-of-Time Target Calculation:** Every daily run calculates a target evaluation date as `run_date + 5 days` (e.g. run date 2026-08-24 -> target date 2026-08-29).
-* **Persistent Ledger (`data/prediction_history.csv`):** Stores timestamped out-of-time forecasts across all 8 modeled national and metro regions.
-* **Ground-Truth Backfilling:** As target dates mature, `backfill_actual_prices_and_evaluate()` queries live market settlement prices from yfinance and fills in actual market prices alongside recorded predictions.
+* **Out-of-Time Target Calculation:** Every daily run calculates a target evaluation date using business trading days via `pd.bdate_range(start=base_dt, periods=h_days + 1)[-1]` (e.g., run date Monday 2026-08-24 with $h=5$ business days $\rightarrow$ target date Monday 2026-08-31, strictly excluding weekend non-trading days, Issue #380).
+* **Persistent Ledger (`data/prediction_history.csv`):** Stores timestamped out-of-time forecasts across all 8 modeled national and metro regions with `run_type` segregation (`LIVE_PROSPECTIVE` vs `RETROSPECTIVE_BACKTEST`, Issue #357).
+* **Ground-Truth Backfilling:** As target dates mature, `backfill_actual_prices_and_evaluate()` queries live market settlement prices from `yfinance` for wholesale RBOB futures (`RB=F`) and official observed U.S. EIA weekly retail series by PADD/State (`src/eia_retail_feed.py`, Issue #403) for regional metro pump prices, methodologically distinguishing observed retail ground truth from proxy margin reconstructions (Issue #380).
 * **Dynamic Model Version Resolution (Issue #303):** Dynamically binds model tag prefixes to `src.version.get_model_version()` (e.g., `resolve_model_tag(region, model_type)` -> `v1.6-Ipatieff-TulsaOK-Ridge`), eliminating brittle hardcoded version strings across regional runners and prediction logs.
 * **Discrete Multi-Horizon Step-Ahead Training & Backfilling (Issue #314 - v0.6.6):** Trains un-interpolated, discrete 1D, 2D, 3D, 4D, and 5D step-ahead estimators via `train_multi_horizon_models()` and backfills historical out-of-time test split predictions via `backfill_new_region_history(..., forecast_horizon_days=h)` into `data/prediction_history.csv` with horizon-aware deduplication.
 
@@ -38,7 +38,7 @@ Midgley maintains persistent prediction tracking and automated model performance
 
 ## 2. Automated Saturday Performance Review Workflow
 * **Workflow File:** `.github/workflows/weekly_model_review.yml`
-* **Schedule:** Executes automatically every **Saturday at 08:00 AM Central / 13:00 UTC**.
+* **Schedule:** Executes automatically every **Saturday at 08:12 AM Central / 13:12 UTC** (`12 13 * * 6`, Issues #378, #380).
 * **Rolling Error Metrics:** Evaluates rolling MAE (Mean Absolute Error), RMSE (Root Mean Squared Error), and Directional Hit Rates across 30-day, 60-day, and 90-day evaluation windows.
 
 ### 2.1 Vectorize Hindsight Episodic Memory & Qualitative Post-Mortems (Issue #230)
