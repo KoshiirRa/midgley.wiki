@@ -45,6 +45,7 @@ $$
 * **Nixtla `NeuralForecast` Roadmap Specification (Issue #93 Pivot):** Issue #93 has been pivoted from unmaintained NeuralProphet (stagnant since v0.9.0 in June 2024) to **Nixtla `NeuralForecast`** (`N-BEATSx` / `NHITS` with `MQLoss`), providing PyTorch deep learning models with historical exogenous shock vector ingestion.
 * **Benchmark Target:** National Wholesale RBOB Gasoline Futures (`RB=F`).
 * **Naive Persistence & Benchmark Comparisons (`evaluate_baseline_comparisons()`) (Issue #43):** Evaluates out-of-time benchmarks for Naive Persistence ($\hat{y}_{t+5} = y_t$) and 5-Day Moving Average ($\hat{y}_{t+5} = \text{MA}_{5d}(y_t)$), calculating model MAE uplift percentage over trivial guesses ($\text{Uplift}_{\text{MAE}} = \frac{\text{MAE}_{\text{Persistence}} - \text{MAE}_{\text{Model}}}{\text{MAE}_{\text{Persistence}}} \times 100\%$).
+* **Discrete Multi-Horizon Models & Inference Freshness (`train_multi_horizon_models()`, Issues #314 & #353):** Trains separate models across 1D to 5D horizons. Preserves unlabelled trailing rows in `labelled_df.attrs["unlabelled_inference_frame"]`, ensuring that all horizons evaluate contemporary $t=0$ features while training sets strictly enforce lookahead-safe label maturity ($t \le T-h$).
 * **Directional Hit Rates (Model v1.4 "Dubbs" Finlight-LLM Out-of-Time Test):**
   - National Model: **60.79% Directional Accuracy** ($0.1069 MAE).
   - Tulsa Model: **58.15% Directional Accuracy** ($0.1331 MAE).

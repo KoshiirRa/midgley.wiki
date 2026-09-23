@@ -799,6 +799,7 @@ python3 -m src.lookup_cache --test-cloudflare
 curl -s "http://localhost:8000/api/v1/system/cache-status?probe=true" | jq .
 ```
 
+<<<<<<< HEAD
 ### Zero-Cost Dynamic Open Data Feeds & Bitemporal Storage Architecture
 Midgley enforces dynamic zero-cost open-access data ingestion across all physical, regulatory, and macro metrics, maintaining bitemporal vintage ledgers (`data/*_vintages.json`) with `global_cache` (`data/lookup_cache.sqlite`):
 - **U.S. BTS Freight TSI & Truck Demand (`src/bts_transportation.py`)**: Dynamic SODA API query (`bw6n-ddqk.json`) with 7-day cache and bitemporal tracking (`data/bts_vintages.json`).
@@ -844,7 +845,12 @@ When upstream releases include new econometric features (e.g. Cboe OVX volatilit
 3. Execute regional model realignment: `python3 scripts/manage_regions.py retrain --all`
 4. Confirm test suite passes: `pytest tests/`
 
+### 10. Multi-Horizon Inference Freshness & Unlabelled Frame Validation (Issue #353)
+Verify that multi-horizon models (1D–5D) evaluate contemporary $t=0$ features without stale input lag:
+```bash
+python3 -m pytest tests/test_multi_horizon_inference_freshness.py -v
+```
+
 ---
 
-
-*Midgley Version: `v0.7.0` | Engine: Gemini 2.5 Flash + Ridge (α=10.0) | License: Apache 2.0*
+*Midgley Version: `v0.7.0` | Engine: Gemini 2.5 Flash + Stacking Ensemble & Purged CV | License: Apache 2.0*
