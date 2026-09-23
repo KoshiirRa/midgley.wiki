@@ -226,8 +226,9 @@ ightarrow$ `Newark_DE` PADD 1B) and applying state fuel excise tax burdens.
 ---
 
 ## 22. User Authentication, Tiered Access Control & Dual Provisioning Framework (Issue #40)
-* **Module:** `src/key_manager.py`, `scripts/manage_keys.py`, `src/api_server.py` (Issue #40 & #196)
+* **Module:** `src/key_manager.py`, `scripts/manage_keys.py`, `src/api_server.py` (Issues #40, #196, #329, #341, #344)
 * **Function:** Restricts REST API endpoints (`/api/v1/prices/*`, `/api/v1/forecast/*`, `/api/v1/combined`, `/api/v1/forecast/simulate`) and MCP transport (`/mcp/sse`, `/mcp/messages`) to authenticated users with salted PBKDF2 SHA-256 token hashing and 30 RPM sliding-window rate limiting.
+* **Atomic SQLite Concurrency (Issue #329):** Enforces 1-minute rate limits via atomic SQLite UPSERT (`INSERT ... ON CONFLICT DO UPDATE`), eliminating race conditions and `UNIQUE constraint failed` errors when concurrent async requests arrive simultaneously.
 * **Authentication Headers:**
   - `X-API-Key: mg_prod_...`
   - `Authorization: Bearer mg_prod_...`
