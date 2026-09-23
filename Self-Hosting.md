@@ -851,6 +851,12 @@ Verify that multi-horizon models (1D–5D) evaluate contemporary $t=0$ features 
 python3 -m pytest tests/test_multi_horizon_inference_freshness.py -v
 ```
 
+### 11. Run Ruff Fatal-Error & Syntax Static Analysis Gate (Issue #350)
+Validate that all source modules, maintenance scripts, and unit tests pass static syntax and fatal error checks:
+```bash
+ruff check src/ scripts/ tests/
+```
+
 ---
 
 *Midgley Version: `v0.7.0` | Engine: Gemini 2.5 Flash + Stacking Ensemble & Purged CV | License: Apache 2.0*
