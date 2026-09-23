@@ -921,3 +921,26 @@ ight)$
   - Regional VMT indexes: `fhwa_vmt_northeast`, `fhwa_vmt_south_atlantic`, `fhwa_vmt_north_central`, `fhwa_vmt_south_central`, `fhwa_vmt_west`.
 - **Bitemporal Lag & Persistence**: Enforces a strict 60-day publication lag to prevent forward-looking data leakage, persisting vintage records in `data/fhwa_traffic_vintages.json`.
 - **API Endpoint**: Exposed via `GET /api/v1/macro/traffic-volume`.
+
+### 21. IMF PortWatch Shipping Activity & Maritime Chokepoint Ingestion (`IMFPortWatchConnector`, Issue #384)
+- **Source**: IMF PortWatch Platform (International Monetary Fund & Oxford University) (`https://portwatch.imf.org/api/`).
+- **Data Series Ingested**:
+  - Global Chokepoints: Strait of Hormuz, Suez Canal, Bab el-Mandeb, Panama Canal.
+  - Petroleum Marine Ports: Port of Houston, Port of NY/NJ, Port of LA/LB.
+  - Metrics: Daily vessel count, daily tanker count (wet bulk), total metric tonnage, and tanker metric tonnage.
+- **Engineered Econometric Indicators**:
+  - `transit_anomaly_7d_28d`: Normalized 7-day vs. 28-day tanker tonnage rolling deviation ($\Delta_{\text{chokepoint}} = (V_{7\text{d}} - \mu_{28\text{d}}) / \sigma_{28\text{d}}$).
+  - `disruption_risk_score`: Bounded $[0.0, 1.0]$ disruption severity score measuring tanker transit throttling and maritime recovery rates.
+- **Bitemporal Persistence**: Point-in-time observations persisted in `data/imf_portwatch_vintages.json`.
+
+### 22. CARB LCFS & Cap-and-Trade Regulatory Compliance Engine (`CARBComplianceConnector`, Issue #383)
+- **Source**: California Air Resources Board (CARB) / CalEPA (`https://ww2.arb.ca.gov/`).
+- **Data Series Ingested**:
+  - CARB Weekly Low Carbon Fuel Standard (LCFS) credit transfer average prices (\$/MT) and transaction volumes.
+  - Western Climate Initiative (WCI) Cap-and-Trade quarterly Joint Auction settlement prices (\$/allowance).
+- **Statutory $/gal Dimensional Conversion Formulas**:
+  - LCFS Gasoline Deficit Fee: $\tau_{\text{LCFS}} = P_{\text{credit}} \times \left(\frac{\text{CI}_{\text{baseline}} - \text{CI}_{\text{target}}}{10^6}\right) \times \text{Energy Density}$
+  - Cap-and-Trade Pass-Through: $\tau_{\text{CapTrade}} = P_{\text{allowance}} \times \text{Emission Factor}_{\text{gasoline}}$
+  - Dynamic Total Tax Burden: Automatically updates `TOTAL_CARB_TAX_BURDEN` in `src/locations/oakland/regional.py`.
+- **Bitemporal Persistence**: Point-in-time observations persisted in `data/carb_compliance_vintages.json` and `data/carb_compliance_history.csv`.
+

@@ -170,3 +170,14 @@ Midgley benchmarks continuous probability distributions across 4 major macroecon
 4. **US Dollar Index (`DXY`):** $\pm0.20\%$ dead zone, settlement against ICE DXY close.
 
 Submissions are scored via CRPS and multi-category Brier score matrices, providing third-party verification of probabilistic calibration.
+
+---
+
+## 4. Horizon-Calibrated Prediction Intervals & Conformal Methods (Issue #358)
+
+Midgley replaces symmetric Gaussian approximations with horizon-segmented empirical residual distributions and distribution-free split conformal prediction intervals:
+
+* **Discrete Horizon Residual Segmentation:** `compute_regional_residual_std()` segments out-of-sample prediction residuals by discrete forecast horizon ($h \in [1..5]$) and regional market, eliminating pooled horizon variance distortions and ensuring uncertainty intervals expand monotonically with multi-day forecasting horizons.
+* **Split Conformal Prediction Intervals:** `compute_conformal_prediction_intervals()` calculates nonconformity scores $s_i = |y_i - \hat{y}_i|$ across calibration partitions to guarantee finite-sample $(1 - \alpha)$ distribution-free prediction coverage without normality assumptions.
+* **Interval Quality Metrics:** `evaluate_prediction_interval_quality()` continuously reports nominal coverage, empirical coverage percentage ($[90\%, 98\%]$ target on 95% intervals), mean interval width (\$/gal), and pinball quantile loss across out-of-time evaluation runs.
+
