@@ -871,3 +871,16 @@ ight)$
 * **README Table Injector (`scripts/readme_updater.py` / `src/readme_updater.py`):** Automatically compiles multi-horizon projections across all 10 active regional hubs into the Markdown live summary table between `<!-- START_LIVE_FORECAST -->` and `<!-- END_LIVE_FORECAST -->` tags.
 * **UTC vs Central DST Schedule Alignment:** GitHub Actions cron schedules (`17 7 * * *`) evaluate strictly on UTC (07:17 UTC); during Daylight Saving Time (March to November), US Central Time is CDT (02:17 AM CDT / UTC-5), and during standard time (November to March), Central Time is CST (01:17 AM CST / UTC-6).
 * **Forecast Freshness Gating:** The public dashboard (`src/dashboard_generator.py`) evaluates the timestamp of the latest prediction record; if data age exceeds 36 hours, a warning badge (`Forecast Stale (>36h)`) is rendered to alert operators.
+
+
+## 22. Defused XML Feed Parsing & Ingestion Security Hardening (src/*, Issue #351)
+* **Objective:** Eliminates XML Entity Expansion (Billion Laughs / quadratic blowup attacks) and denial-of-service vulnerabilities across unauthenticated external remote feeds.
+* **Hardened Modules:**
+  - `src/arxiv_monitor.py` (arXiv research preprint API query feeds)
+  - `src/bsee_shutins.py` (BSEE offshore Gulf production shut-in bulletins)
+  - `src/edgar_8k_monitor.py` (SEC EDGAR 8-K refinery operator outage Atom feeds)
+  - `src/fireworks_tech_graph.py` (Fireworks architecture SVG diagram validator)
+  - `src/geopolitical_feeds.py` (Maritime chokepoint and geopolitical RSS streams)
+  - `src/nhc_hurricane.py` (NOAA NHC tropical cyclone advisory feeds)
+  - `src/reachability_adapters.py` (Agent-reach RSS syndication adapters)
+* **Security Model:** Uses `defusedxml.ElementTree.fromstring()` to reject malicious entity expansion, forbid untrusted DTD entities, and safely trap `DefusedXmlException` and XML parse errors with zero pipeline disruptions.
