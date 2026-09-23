@@ -47,7 +47,7 @@ Midgley maintains persistent prediction tracking and automated model performance
 * **Proactive Scale-to-Zero Warmup:** Step 0 non-blocking background initialization thread in `run_all.py` wakes Cloud Run scale-to-zero containers (`midgley-hindsight`) concurrently with feature ingestion.
 * **Socket Resilience & Retries:** 30.0s configurable socket timeout (`HINDSIGHT_TIMEOUT`) with 2-attempt retries and exponential backoff on HTTP read timeouts or connection resets.
 * **Zero-Data-Loss Pending Memory Reconciliation Ledger:** Dual-state SQLite tracking (`cloud_synced` column). Automatically drains queued local experiences to remote pgvector via `sync_pending_memories()` whenever connection is active.
-* **Zero-Cost SQLite FTS5 Fallback:** Automatically falls back to local SQLite FTS5 index (`data/agent_memory.sqlite`) with BM25 ranking when offline or unconfigured ($0 paid cost).
+* **Zero-Cost SQLite FTS5 Fallback (Issue #331):** Automatically falls back to local SQLite FTS5 index (`data/agent_memory.sqlite`) with BM25 ranking when offline or unconfigured ($0 paid cost). Sanitizes boolean operators and special punctuation (`+`, `-`, `*`, `:`, `^`, `AND`, `OR`, `NOT`) by wrapping search tokens in double quotes to eliminate syntax exceptions on complex energy queries.
 
 ---
 
