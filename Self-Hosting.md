@@ -80,8 +80,14 @@ SEMANTIC_SCHOLAR_API_KEY="semantic_scholar_api_key_here"
 OPENAI_API_KEY="sk-proj-..."
 ANTHROPIC_API_KEY="sk-ant-..."
 
-# Security Secret for Incoming Webhook Ingestion Gate (HMAC-SHA256 Validation)
+# Security Secret for Incoming Webhook Ingestion Gate (HMAC-SHA256 Validation with Timestamp Replay Defense)
 MIDGLEY_WEBHOOK_SECRET="super-secret-hmac-key-change-me"
+
+# REST & MCP API Gateway Master Key (Full Privileged Access)
+MIDGLEY_API_KEY="mg_prod_master_key_change_me"
+
+# Admin Secret for Key Provisioning & Edge Probe Diagnostics (Fail-Closed)
+MIDGLEY_ADMIN_SECRET="admin-secret-provisioning-token-change-me"
 
 # IPASIS API Gateway Security Key & Controls (ipasis.com - 100 req/day free)
 IPASIS_API_KEY="ipasis_live_key_here"
@@ -206,14 +212,20 @@ Midgley includes a 3-tier caching system (`src/lookup_cache.py`) that eliminates
    ```bash
    npx wrangler d1 execute midgley-cache-d1 --file=scripts/init_d1_schema.sql
    ```
-3. Deploy the `midgley-cache-worker` proxy (`workers/cache_worker.ts`) which supports key-value storage, expiration purging, and batch prediction history sync (`POST /api/v1/sync/predictions`):
+3. Deploy the `midgley-cache-worker` proxy (`workers/cache_worker.ts` with `workers/wrangler.cache.toml`):
    ```bash
-   npx wrangler deploy --config wrangler.cache.toml
+   # Deploy staging or production environment
+   npx wrangler deploy --config workers/wrangler.cache.toml --env staging
+   # Or for production:
+   npx wrangler deploy --config workers/wrangler.cache.toml --env production
    ```
-4. Configure optional telemetry & auth secrets for Option A2 (Axiom & Sentry):
+4. Configure required authentication token and optional telemetry secrets (Axiom & Sentry):
+   > [!IMPORTANT]
+   > **Fail-Closed Security (Issue #438)**: `midgley-cache-worker` strictly enforces Bearer token authentication against `CLOUDFLARE_AUTH_TOKEN`. If `CLOUDFLARE_AUTH_TOKEN` is unset or invalid, all cache write, read, and sync endpoints reject requests with `401 Unauthorized`.
    ```bash
-   npx wrangler secret put SENTRY_DSN --config wrangler.cache.toml
-   npx wrangler secret put AXIOM_TOKEN --config wrangler.cache.toml
+   npx wrangler secret put CLOUDFLARE_AUTH_TOKEN --config workers/wrangler.cache.toml --env staging
+   npx wrangler secret put SENTRY_DSN --config workers/wrangler.cache.toml --env staging
+   npx wrangler secret put AXIOM_TOKEN --config workers/wrangler.cache.toml --env staging
    ```
 5. Set `CLOUDFLARE_CACHE_URL` and `CLOUDFLARE_AUTH_TOKEN` in `.env`. Test connectivity via CLI:
    ```bash
@@ -226,15 +238,18 @@ Midgley includes a 3-tier caching system (`src/lookup_cache.py`) that eliminates
    npm run typecheck
    npm test
    ```
-2. Deploy the 15-minute intraday RSS monitor worker (`workers/intraday_monitor_worker.ts`):
+2. Deploy the 15-minute intraday RSS monitor worker (`workers/intraday_monitor_worker.ts` with `wrangler.toml`):
    ```bash
-   npx wrangler deploy
+   npx wrangler deploy --env staging
+   # Or for production:
+   npx wrangler deploy --env production
    ```
-3. Configure worker secrets:
+3. Configure worker secrets (including `CLOUDFLARE_AUTH_TOKEN` for authenticating `POST /flag`, `/run`, `/trigger` endpoints):
    ```bash
-   npx wrangler secret put GH_PAT
-   npx wrangler secret put SENTRY_DSN
-   npx wrangler secret put AXIOM_TOKEN
+   npx wrangler secret put CLOUDFLARE_AUTH_TOKEN --env staging
+   npx wrangler secret put GH_PAT --env staging
+   npx wrangler secret put SENTRY_DSN --env staging
+   npx wrangler secret put AXIOM_TOKEN --env staging
    ```
 
 ### Option C: Standalone Local Fallback (Tier 3 Default)
@@ -515,6 +530,23 @@ curl -X GET "http://localhost:8000/api/v1/forecast/scoreboard?locale=tulsa&windo
 
 To run Midgley 24/7 on a Linux machine with automated background execution, set up `systemd` user services and timers.
 
+### Process Concurrency & Advisory Lock Barrier (Issue #425)
+
+Scheduled execution units (`midgley-daily-forecast`, `midgley-intraday-polling`, and `midgley-weekly-review`) serialize access to the `data/` directory using an advisory lock barrier (`flock` on file descriptor 9):
+```bash
+LOCK="${XDG_RUNTIME_DIR:-/tmp}/midgley-data.lock"
+exec 9>"$LOCK"
+if ! flock -w 900 9; then
+    echo "midgley: timed out waiting for data lock" >&2
+    exit 75   # EX_TEMPFAIL
+fi
+```
+* **Timeout & Queueing:** Run scripts queue behind active jobs for up to 900 seconds (15 minutes). If a lock acquisition times out, the runner exits with code `75` (`EX_TEMPFAIL`), signalling transient failure rather than terminal corruption.
+* **Timer Jitter (`RandomizedDelaySec=120`):** All timers include a 120-second randomized jitter window to prevent simultaneous execution spikes across overlapping cron events or following system cold boots.
+* **Intraday Timer Offset (`*:7/15`):** The intraday poller triggers on the 7th minute past each quarter hour (`:07`, `:22`, `:37`, `:52`), eliminating collisions with daily (07:00 UTC) and weekly (13:00 UTC) pipelines.
+
+---
+
 ### 1. API Server Service (`~/.config/systemd/user/midgley-api.service`)
 ```ini
 [Unit]
@@ -561,24 +593,54 @@ After=network.target
 [Service]
 Type=oneshot
 WorkingDirectory=/home/marty/projects/midgley
-ExecStart=/bin/bash -c "/home/marty/projects/midgley/.venv/bin/python run_all.py --use-llm-api && /home/marty/projects/midgley/.venv/bin/python scripts/readme_updater.py"
+ExecStart=/home/marty/projects/midgley/scripts/run_local_daily_forecast.sh
 EnvironmentFile=/home/marty/projects/midgley/.env
 ```
 
 **`midgley-daily-forecast.timer`:**
 ```ini
 [Unit]
-Description=Run Midgley Daily Gas Price Forecast at 06:00 AM Central
+Description=Run Midgley Daily Gas Price Forecast at 02:00 AM Central / 07:00 UTC
 
 [Timer]
-OnCalendar=*-*-* 06:00:00 America/Chicago
+OnCalendar=*-*-* 07:00:00 UTC
+RandomizedDelaySec=120
 Persistent=true
 
 [Install]
 WantedBy=timers.target
 ```
 
-### 4. Weekly Model Review Timer (`~/.config/systemd/user/midgley-weekly-review.service` & `.timer`)
+### 4. Intraday Event Polling Timer (`~/.config/systemd/user/midgley-intraday-polling.service` & `.timer`)
+
+**`midgley-intraday-polling.service`:**
+```ini
+[Unit]
+Description=Midgley Intraday Event Polling & Anomaly Monitor
+After=network.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/marty/projects/midgley
+ExecStart=/home/marty/projects/midgley/scripts/run_local_intraday_polling.sh
+EnvironmentFile=/home/marty/projects/midgley/.env
+```
+
+**`midgley-intraday-polling.timer`:**
+```ini
+[Unit]
+Description=Run Midgley Intraday Event Polling Every 15 Minutes (Offset :07/:22/:37/:52)
+
+[Timer]
+OnCalendar=*:7/15
+RandomizedDelaySec=120
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+### 5. Weekly Model Review Timer (`~/.config/systemd/user/midgley-weekly-review.service` & `.timer`)
 
 **`midgley-weekly-review.service`:**
 ```ini
@@ -589,17 +651,18 @@ After=network.target
 [Service]
 Type=oneshot
 WorkingDirectory=/home/marty/projects/midgley
-ExecStart=/home/marty/projects/midgley/.venv/bin/python -m src.weekly_issue_reporter
+ExecStart=/home/marty/projects/midgley/scripts/run_local_weekly_review.sh
 EnvironmentFile=/home/marty/projects/midgley/.env
 ```
 
 **`midgley-weekly-review.timer`:**
 ```ini
 [Unit]
-Description=Run Midgley Weekly Review Every Saturday at 08:00 AM Central
+Description=Run Midgley Weekly Review Every Saturday at 08:00 AM Central / 13:00 UTC
 
 [Timer]
-OnCalendar=Sat *-*-* 08:00:00 America/Chicago
+OnCalendar=Sat *-*-* 13:00:00 UTC
+RandomizedDelaySec=120
 Persistent=true
 
 [Install]
@@ -615,6 +678,7 @@ systemctl --user daemon-reload
 systemctl --user enable --now midgley-api.service
 systemctl --user enable --now midgley-dev.service
 systemctl --user enable --now midgley-daily-forecast.timer
+systemctl --user enable --now midgley-intraday-polling.timer
 systemctl --user enable --now midgley-weekly-review.timer
 
 # Check active status
