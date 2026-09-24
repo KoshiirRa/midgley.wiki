@@ -968,6 +968,44 @@ ight)$
 - **Coverage**: Macroeconomic & energy series publication vintages (`GASREGW`, `WPULEUS1-5`, `CUUR0000SETB01`, `WGFUPUS2`).
 - **Point-in-Time Reconstruction**: Reconstructs time-series data as it was known to economic participants on historical calendar dates without lookahead revision leakage, persisting vintages in `data/alfred_vintages.json`.
 
+### 30. Louisiana DEQ (LDEQ) Emissions Events & Incident Telemetry (LDEQEmissionsConnector, Issue #406)
+- **Source**: Louisiana Department of Environmental Quality (LDEQ) Electronic Document Management System (EDMS) and Incident Notification Portal.
+- **Coverage**: Major Louisiana Mississippi River / Lake Charles petroleum refineries (Marathon Garyville AI#3026, ExxonMobil Baton Rouge AI#2638, Shell Norco AI#3167, Valero St. Charles AI#3149, Phillips 66 Lake Charles AI#3147, Chalmette Refining AI#3155).
+- **Data Series Ingested**: Incident notification ID, agency interest (AI) number, event start date, duration (hours), process unit affected (FCCU, Alky, Hydrocracker), $	ext{SO}_2$ and $	ext{VOC}$ emitted amounts (lbs), and operational disruption severity.
+- **Benchmark Persistence & Vintages**: Quarantined incident logs saved to data/benchmarks/ldeq_emissions_events.csv with publication snapshots in data/ldeq_emissions_vintages.json.
 
+### 31. USCG National Response Center (NRC) Hazardous Liquid & Pipeline Feed (NRCIncidentConnector, Issue #406)
+- **Source**: United States Coast Guard (USCG) National Response Center (NRC) Incident Reporting System.
+- **Coverage**: Hazardous liquid refinery trips, offshore pipeline leaks, and marine terminal spills affecting refined products and crude oil infrastructure across PADD 1, 2, 3, and 5.
+- **Data Series Ingested**: NRC incident report number, incident date, facility/pipeline name, material involved, quantity spilled (barrels), water body affected, and pipeline/facility operational shutdown flag.
+- **Benchmark Persistence & Vintages**: Incident records persisted in data/benchmarks/nrc_incidents.csv with publication snapshots in data/nrc_incidents_vintages.json.
 
+### 32. 5-Tier Nested Model Evaluation Hierarchy & Statistical Validation (ModelEvaluationHierarchy, Issue #362)
+- **Module**: src/model_evaluation.py & scripts/evaluate_model_hierarchy.py
+- **Methodology**: Evaluates 5 strictly nested model tiers across 10 regional hubs and multi-horizon matrix ( \in [1..5]$):
+  - **Tier 0**: Naive Persistence ({t+h} = P_t$)
+  - **Tier 1**: Price-Only ARX ($	ext{lagged wholesale returns}, 	ext{crack margins}, 	ext{calendar spreads}$)
+  - **Tier 2**: Price + Physical Features ($	ext{EIA inventories}, 	ext{refinery utilization}, 	ext{NOAA weather}, 	ext{river gages}, 	ext{rigs}$)
+  - **Tier 3**: Price + Qualitative Events ($	ext{decayed LLM news shocks}, 	ext{geopolitical}, 	ext{executive social}$)
+  - **Tier 4**: Full Hybrid Ensemble (Price + Physical + Qualitative Features)
+- **Statistical Protocols**:
+  - Diebold-Mariano test with Harvey-Leybourne-Newbold (HLN) small-sample and forecast horizon correction ( = (n + 1 - 2h + h(h-1)/n) / n$).
+  - Stationary Block Bootstrap (Politis & Romano) for empirical difference distributions.
+  - Pinball Quantile Loss evaluated across $	au \in [0.10, 0.50, 0.90]$.
 
+### 33. Empirical Event Parameter Calibration & Optimization (EmpiricalEventCalibrator, Issue #361)
+- **Module**: src/event_calibration.py & src/praxist_engine.py
+- **Methodology**: Matches verified real-world historical energy events (2022–2026) against commodity futures abnormal return residuals.
+- **L-BFGS-B Solver**: Optimizes empirical category half-lives {1/2} \in [1.0, 30.0]	ext{ days}$ and sensitivity weights $eta_{	ext{event}}$ by minimizing squared abnormal return loss:
+  \min_{t_{1/2}, eta} \sum_{t} \left(R_t^{	ext{abnormal}} - eta \sum_{i} S_i \cdot e^{-rac{\ln 2}{t_{1/2}}(t - t_i)}ight)^2
+- **PRAXIST Decoupling**: Replaces synthetic data generation in PraxistResearchHarness with historical market ground truth datasets via _load_historical_benchmark_dataset().
+
+### 34. Alternative Forecasting Target Formulations & Residual Modeling (	ransform_target, Issue #360)
+- **Module**: src/models.py
+- **Supported Target Modes**:
+  - level: Raw price level {t+h}$.
+  - difference: Absolute price change $\Delta P_{t+h} = P_{t+h} - P_t$.
+  - 
+eturn: Percentage return {t+h} = (P_{t+h} - P_t) / P_t$.
+  - persistence_residual: Residual relative to naive persistence $\epsilon_{t+h} = P_{t+h} - P_t^{	ext{persistence}}$.
+- **Reconstruction & Stability**: Reconstructs forecast prices $\hat{P}_{t+h}$ with robust clipping bounds ($[\.50, \.00]/	ext{gal}$) to eliminate unbounded variance during market regime shifts.

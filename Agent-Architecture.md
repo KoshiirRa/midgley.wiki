@@ -177,3 +177,12 @@ The mathematical framework is structured in strict chronological multi-agent exe
   - Ingests monthly vehicle miles traveled across national and 5 regional corridors (Northeast, South Atlantic, North Central, South Central, West).
   - Features a strict 60-day publication lag rule for lookahead protection and bitemporal vintage tracking in `data/fhwa_traffic_vintages.json`.
   - Seamlessly merged into regularized Ridge and XGBoost feature matrices (`fhwa_vmt_national_billions`, `fhwa_vmt_yoy_growth_pct`, `fhwa_gasoline_demand_proxy`).
+
+---
+
+## 14. Refinery Outage Telemetry, Empirical Calibration & 5-Tier Evaluation Hierarchy (Issues #406, #362, #361, #360)
+* **Live Outage & Flaring Connectors (src/tceq_emissions.py, src/ldeq_emissions.py, src/nrc_incidents.py):** Ingests real-time flaring alerts and refinery disruption filings across Texas and Louisiana Gulf Coast refining complexes and hazardous liquid pipelines, feeding unified datasets into data/benchmarks/gulf_coast_refinery_outages.csv and weekly model performance reviews.
+* **5-Tier Nested Model Hierarchy (src/model_evaluation.py & scripts/evaluate_model_hierarchy.py):** Establishes rigorous statistical validation protocol comparing nested model tiers (Tier 0: Naive Persistence $	o$ Tier 1: Price-Only $	o$ Tier 2: Price + Physical $	o$ Tier 3: Price + Qualitative Events $	o$ Tier 4: Full Hybrid) using Diebold-Mariano HLN adjustments and Stationary Block Bootstrap.
+* **Empirical Event Calibration (src/event_calibration.py & src/praxist_engine.py):** L-BFGS-B parameter solver calibrating category decay half-lives {1/2}$ and sensitivity scaling $eta_{	ext{event}}$ on historical market returns, decoupling PRAXIST empirical research from synthetic mocks.
+* **Alternative Target Formulations (src/models.py):** Parameterized target transformations (level, difference, 
+eturn, persistence_residual) improving stationarity and forecast stability across multi-day prediction horizons.
