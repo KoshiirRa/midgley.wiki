@@ -945,10 +945,23 @@ ight)$
 - **Data Series Ingested**: Incident report number, operator name, commodity type (Gasoline, Crude, Refined Products), unintentional release volume (barrels), shutdown indication, and shutdown duration in hours.
 - **Empirical Disruption Matrix**: Computes retrospective disruption matrices cataloging shutdown severity (Low, Medium, High) for empirical model stress audits and scenario simulator calibration, persisted in `data/benchmarks/phmsa_pipeline_incidents.csv`.
 
-### 24. Asymmetric Error-Correction Model (ECM) Engine (`AsymmetricECM`, Issue #402)
-- **Model Framework**: Two-step Engle-Granger asymmetric cointegration modeling rockets-and-feathers retail-to-wholesale pass-through dynamics.
-- **Long-Run Cointegration**: $\text{Retail}_t = \beta \cdot \text{Wholesale}_t + c + u_t$
-- **Asymmetric Error Correction**: $\Delta \text{Retail}_t = \alpha^+ z_{t-1}^+ + \alpha^- z_{t-1}^- + \sum_{i=0}^k \gamma_i \Delta \text{Wholesale}_{t-i} + \sum_{j=1}^p \delta_j \Delta \text{Retail}_{t-j} + \varepsilon_t$
-- **Diagnostics**: Quantitatively computes asymmetric adjustment speed ratio ($\text{ratio} = |\alpha^-| / |\alpha^+|$) and confirms empirical downward pump price stickiness.
+### 25. JODI Oil World Database & Global Supply-Regime Ingestion (`JODIOilConnector`, Issue #388)
+- **Source**: Joint Organisations Data Initiative (JODI / International Energy Forum) World Oil Database.
+- **Coverage**: Monthly petroleum balances across core global producers (Saudi Arabia, US, Russia, Iraq, UAE, Canada, Brazil, Mexico).
+- **Engineered Metrics**: Total crude production, refinery runs, monthly stock change momentum, and normalized global supply-demand tightness indices.
+- **Bitemporal Lag & Persistence**: Enforces 50-day publication lag with vintage tracking in `data/jodi_oil_vintages.json`.
+
+### 26. U.S. Census Bureau Port-Level Petroleum Trade Feed (`CensusTradeConnector`, Issue #387)
+- **Source**: U.S. Census Bureau International Trade API (`porthsimport`).
+- **Coverage**: Port districts (NY/Newark, Houston, San Francisco/Oakland, Los Angeles, Miami/Tampa) across energy HS codes (HS 2709 crude, HS 2710 refined products).
+- **Engineered Metrics**: Total import valuation ($ USD), vessel shipping weight (MT), and Supplier Origin Concentration Index (Herfindahl-Hirschman Index $HHI = \sum s_i^2$).
+- **Bitemporal Lag & Persistence**: Enforces 45-day publication delay with vintage tracking in `data/census_trade_vintages.json`.
+
+### 27. BAAQMD Bay Area Refinery Flare Incident Connector (`BAAQMDFlareConnector`, Issue #385)
+- **Source**: Bay Area Air Quality Management District (BAAQMD) Regulation 12 Rule 11/12 Flare Causal Reports.
+- **Coverage**: Northern California refineries (Chevron Richmond, Valero Benicia, Phillips 66 Rodeo, PBF Martinez).
+- **Structured Categorization**: Standardizes unit upsets (`unplanned_power_outage`, `compressor_trip`, `unit_turnaround`, `flaring_safety_relief`), flared gas volume (scf), and $\text{SO}_2$ emissions.
+- **Benchmark Persistence**: Quarantines retrospective incident benchmarks in `data/benchmarks/baaqmd_refinery_events.csv` for detector evaluation and scenario engine tuning.
+
 
 
