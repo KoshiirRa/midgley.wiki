@@ -957,11 +957,17 @@ ight)$
 - **Engineered Metrics**: Total import valuation ($ USD), vessel shipping weight (MT), and Supplier Origin Concentration Index (Herfindahl-Hirschman Index $HHI = \sum s_i^2$).
 - **Bitemporal Lag & Persistence**: Enforces 45-day publication delay with vintage tracking in `data/census_trade_vintages.json`.
 
-### 27. BAAQMD Bay Area Refinery Flare Incident Connector (`BAAQMDFlareConnector`, Issue #385)
-- **Source**: Bay Area Air Quality Management District (BAAQMD) Regulation 12 Rule 11/12 Flare Causal Reports.
-- **Coverage**: Northern California refineries (Chevron Richmond, Valero Benicia, Phillips 66 Rodeo, PBF Martinez).
-- **Structured Categorization**: Standardizes unit upsets (`unplanned_power_outage`, `compressor_trip`, `unit_turnaround`, `flaring_safety_relief`), flared gas volume (scf), and $\text{SO}_2$ emissions.
-- **Benchmark Persistence**: Quarantines retrospective incident benchmarks in `data/benchmarks/baaqmd_refinery_events.csv` for detector evaluation and scenario engine tuning.
+### 28. TCEQ Air Emissions Events & Gulf Coast Disruption Connector (`TCEQEmissionsConnector`, Issue #382)
+- **Source**: Texas Commission on Environmental Quality (TCEQ) Air Emission Event Report Database (EEERD) / STEERS.
+- **Coverage**: Major Texas Gulf Coast petroleum refineries (ExxonMobil Baytown `RN102579307`, Marathon Galveston Bay `RN102535077`, Motiva Port Arthur `RN100209451`, TotalEnergies Port Arthur `RN100214626`, Valero Corpus Christi `RN100211879`, Valero Houston `RN100219310`, LyondellBasell Houston `RN100216613`).
+- **Data Series Ingested**: Incident tracking number, event start date, duration (hours), affected refinery process unit (FCCU, CDU, Coker, Alkylation), $\text{SO}_2$ and $\text{VOC}$ emitted volumes (lbs), and disruption severity classification.
+- **Benchmark Persistence & Vintages**: Quarantines incident catalogs in `data/benchmarks/tceq_emissions_events.csv` with live scraped publication snapshots in `data/tceq_emissions_vintages.json`.
+
+### 29. ALFRED Historical Publication Vintages Connector (`ALFREDVintageConnector`, Issue #367)
+- **Source**: St. Louis Fed ALFRED (ArchivaL Federal Reserve Economic Data) REST API.
+- **Coverage**: Macroeconomic & energy series publication vintages (`GASREGW`, `WPULEUS1-5`, `CUUR0000SETB01`, `WGFUPUS2`).
+- **Point-in-Time Reconstruction**: Reconstructs time-series data as it was known to economic participants on historical calendar dates without lookahead revision leakage, persisting vintages in `data/alfred_vintages.json`.
+
 
 
 
