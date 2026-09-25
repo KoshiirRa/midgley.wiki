@@ -1,6 +1,10 @@
 # 🚛 Ultra-Low Sulfur Diesel (ULSD) & Distillate Forecasting Engine
 
-Midgley features a dedicated **Ultra-Low Sulfur Diesel (ULSD) & Distillate Regional Forecasting Engine** (`src/diesel_regional.py`, Issue #41) that models national wholesale distillate crack spreads, heating oil futures (`HO=F`), regional transportation logistics, state/CARB regulatory overheads, and extreme weather shock dynamics.
+Midgley features a dedicated **Ultra-Low Sulfur Diesel (ULSD) & Distillate Regional Forecasting Engine** (`src/diesel_regional.py`, Issues #41, #461, #463) that models national wholesale distillate crack spreads, heating oil futures (`HO=F`), regional transportation logistics, state/CARB regulatory overheads, and extreme weather shock dynamics.
+
+> [!NOTE]
+> **Experimental Simulation Engine (Issue #463):** The regional diesel forecasting agent is currently operating as an **Experimental Simulation** (`status: "EXPERIMENTAL_SIMULATION"`, `is_simulation: True`) evaluated alongside weekly model reviews. Ground truth backfills are routed directly to official EIA weekly retail diesel series (`GASDESW`, `GASDESWMW`, `GASDESW01B`, `GASDESWCA`, Issue #461) within a 7-day survey window.
+
 
 ---
 

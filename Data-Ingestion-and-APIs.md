@@ -824,23 +824,24 @@ ight)$
   - `scripts/check_updates.py` detects configuration drifts and executes automated reconciliation with `--auto-reconcile`.
   - Standardized `🤖 AI Agent Reconciliation Block` for autonomous coding assistants in release workflows.
 
-### 11. U.S. EIA Daily Regional Spot Wholesale Prices (`EIARegionalSpotConnector`, Issue #363)
+### 11. U.S. EIA Daily Regional Spot Wholesale Prices (`EIARegionalSpotConnector`, Issues #363, #456)
 - **Source**: U.S. Energy Information Administration (EIA) Daily Petroleum Spot Prices / FRED daily series (`DGASUSGULF`, `DGASNYH`).
 - **Series**:
   - `USGC`: U.S. Gulf Coast Conventional Gasoline Regular Spot Price ($/gal)
   - `NYH`: New York Harbor Conventional Gasoline Regular Spot Price ($/gal)
   - `LA`: Los Angeles Reformulated RBOB Gasoline Regular Spot Price ($/gal basis)
 - **Basis Features**: Dynamically computes spot-to-futures physical basis spreads (`eia_regional_spot_basis`, `eia_spot_gulf_coast`, `eia_spot_ny_harbor`, `eia_spot_los_angeles`) with $T+1$ publication lag tracking in `data/eia_spot_vintages.json`.
+- **Data Provenance & Persistence Suppression (Issue #456)**: Tagged with structured `provenance_type` (`OBSERVED`, `ESTIMATED_PROXY`, `SYNTHETIC_FALLBACK`, `UNAVAILABLE`). Bitemporal persistence to disk (`data/eia_spot_vintages.json`) is suppressed for synthetic fallbacks to guarantee feature ledger purity.
 
-### 12. U.S. EPA Weekly EMTS RIN Credit Data (`EPARINDataConnector`, Issue #365)
+### 12. U.S. EPA Weekly EMTS RIN Credit Data (`EPARINDataConnector`, Issues #365, #456)
 - **Source**: U.S. Environmental Protection Agency (EPA) Moderated Transaction System (EMTS).
 - **Metrics**:
   - D6 Renewable Fuel (Ethanol) RIN Weekly Average ($/credit)
   - D4 Biomass-Based Diesel RIN Weekly Average ($/credit)
   - D3 Cellulosic Biofuel RIN Weekly Average ($/credit)
-- **RVO Cost Calculation**: Dynamically computes the embedded Renewable Volume Obligation compliance cost component in E10 blendstock pricing, persisted in `data/epa_rin_vintages.json`.
+- **RVO Cost Calculation**: Dynamically computes the embedded Renewable Volume Obligation compliance cost component in E10 blendstock pricing, persisted in `data/epa_rin_vintages.json` with provenance tracking (`OBSERVED`, `ESTIMATED_PROXY`, `SYNTHETIC_FALLBACK`). Synthetic fallbacks are excluded from vintage files.
 
-### 13. California Energy Commission (CEC) Weekly Fuels Watch (`CECWeeklyFuelsConnector`, Issue #364)
+### 13. California Energy Commission (CEC) Weekly Fuels Watch (`CECWeeklyFuelsConnector`, Issues #364, #456)
 - **Source**: California Energy Commission (CEC) Weekly Fuels Watch Report / FRED PADD 5 Utilization.
 - **Metrics**:
   - California Refinery Crude Oil Input (thousand bpd)
@@ -848,7 +849,7 @@ ight)$
   - California CARBOB & Total Gasoline Stocks (thousand barrels)
   - Northern vs. Southern California Refinery Utilization Rate (%)
   - Waterborne Blendstock Imports (thousand barrels)
-- **Publication Vintage**: Published Thursday afternoon (~T+6 days after Friday close of reporting period), with bitemporal lookahead-safe tracking in `data/cec_fuels_vintages.json`.
+- **Publication Vintage & Provenance**: Published Thursday afternoon (~T+6 days after Friday close of reporting period), with bitemporal lookahead-safe tracking in `data/cec_fuels_vintages.json` and explicit `provenance_type` metadata. Disk persistence is suppressed for synthetic values.
 
 ### 14. EPA & CARB Reid Vapor Pressure (RVP) Regulatory Standards & Seasonal Blend Engine (`RVPRegulatoryEngine`, Issue #366)
 - **Source**: U.S. EPA Title 40 CFR Part 1090 & California Air Resources Board (CARB) Phase 3 CaRFG.
