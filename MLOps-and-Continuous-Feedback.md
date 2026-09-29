@@ -50,6 +50,7 @@ Midgley maintains persistent prediction tracking and automated model performance
 * **Socket Resilience & Retries:** 30.0s configurable socket timeout (`HINDSIGHT_TIMEOUT`) with 2-attempt retries and exponential backoff on HTTP read timeouts or connection resets.
 * **Zero-Data-Loss Pending Memory Reconciliation Ledger:** Dual-state SQLite tracking (`cloud_synced` column). Automatically drains queued local experiences to remote pgvector via `sync_pending_memories()` whenever connection is active.
 * **Zero-Cost SQLite FTS5 Fallback:** Automatically falls back to local SQLite FTS5 index (`data/agent_memory.sqlite`) with BM25 ranking when offline or unconfigured ($0 paid cost).
+* **Dynamic Anomaly Retention & Historical Reconciliation (Issue #557):** In `src/prediction_logger.py` (`backfill_actual_prices_and_evaluate()`), memory retention directly evaluates newly backfilled rows (`evaluated_rows_indices`) rather than sampling static DataFrame tails. Provides automated and manual historical reconciliation via `AgentMemoryManager.reconcile_unretained_prediction_anomalies()` and `scripts/reconcile_hindsight_memory.py` to ensure continuous episodic memory capture.
 
 ---
 
