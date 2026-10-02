@@ -155,7 +155,7 @@ HEADLINE_ARENA_CLIENT_SECRET="ha_sec_..."  # Or HEADLINE_ARENA_API_KEY
 HEADLINE_ARENA_DEV_SUBMIT="0"              # Set to 1 in dev to execute live test submissions (tagged [DEV-TEST])
 
 # Healthchecks Cron & Execution Heartbeat Monitoring (healthchecks.io, Issue #98)
-HEALTHCHECKS_PING_URL="https://hc-ping.com/12ab7587-e0ed-40ac-83ad-822f9eb56a3b"
+HEALTHCHECKS_PING_URL="https://hc-ping.com/<your-healthchecks-uuid-here>"
 # Or separate daily/weekly endpoints:
 # HEALTHCHECKS_DAILY_PING_URL="https://hc-ping.com/<uuid>"
 # HEALTHCHECKS_WEEKLY_PING_URL="https://hc-ping.com/<uuid>"
@@ -221,7 +221,7 @@ Midgley includes a 3-tier caching system (`src/lookup_cache.py`) that eliminates
    ```
 4. Configure required authentication token and optional telemetry secrets (Axiom & Sentry):
    > [!IMPORTANT]
-   > **Fail-Closed Security (Issue #438)**: `midgley-cache-worker` strictly enforces Bearer token authentication against `CLOUDFLARE_AUTH_TOKEN`. If `CLOUDFLARE_AUTH_TOKEN` is unset or invalid, all cache write, read, and sync endpoints reject requests with `401 Unauthorized`.
+   > **Fail-Closed & Constant-Time Security (Issues #438, #559)**: `midgley-cache-worker` and `midgley-intraday-monitor` strictly enforce constant-time `timingSafeEqual()` Bearer token authentication against `CLOUDFLARE_AUTH_TOKEN`. If `CLOUDFLARE_AUTH_TOKEN` is unset or invalid, all cache write, read, sync, and admin trigger endpoints reject requests with `401 Unauthorized` without timing side-channels.
    ```bash
    npx wrangler secret put CLOUDFLARE_AUTH_TOKEN --config workers/wrangler.cache.toml --env staging
    npx wrangler secret put SENTRY_DSN --config workers/wrangler.cache.toml --env staging
@@ -254,6 +254,22 @@ Midgley includes a 3-tier caching system (`src/lookup_cache.py`) that eliminates
 
 ### Option C: Standalone Local Fallback (Tier 3 Default)
 If no edge credentials are supplied, Midgley defaults to local SQLite persistence at `data/lookup_cache.sqlite` with an in-memory fast dict lookup ($0 cloud infrastructure cost, zero external setup required).
+
+### Direct Cloud Database Engine & Legacy Migration (`scripts/migrate_csv_to_turso.py`)
+Midgley v0.8.0 introduces the direct `DatabaseClient` (`src/db/client.py`) connecting directly to Turso libSQL REST pipeline v2 or Cloudflare D1, or local SQLite (`data/midgley.db`).
+
+1. **Initialize Relational Schema:**
+   Midgley automatically executes `src/db/schema.sql` upon initial startup. To initialize or inspect manually:
+   ```bash
+   python3 -c "from src.db.client import get_db; db = get_db(); db.init_schema(); print('Schema initialized successfully.')"
+   ```
+
+2. **Deduplicate & Migrate Legacy CSV Prediction Ledgers:**
+   If upgrading from a prior version with a large `data/prediction_history.csv`, execute the migration script to deduplicate redundant backtest runs (collapsing identical runs by 80% with deterministic SHA-256 primary keys):
+   ```bash
+   python3 scripts/migrate_csv_to_turso.py
+   ```
+   The migration populates normalized relational tables (`forecasts`, `ground_truth`, and `evaluations`) in the configured database.
 
 ---
 
@@ -321,6 +337,12 @@ python scripts/reconcile_hindsight_memory.py --start-date 2026-09-25
 ```
 This CLI tool automatically detects whether Vectorize Hindsight Hosted SaaS (`HINDSIGHT_API_KEY`) or local SQLite FTS5 is active and dual-dispatches any unretained prediction shocks ($|\text{error}| \ge \$0.25/\text{gal}$ or directional flips), ensuring zero loss of episodic memory context.
 
+### 3.5.2. Closed-Loop Episodic Grounding & Relational Telemetry (`src/hindsight_context.py`, Issue #559)
+Midgley v0.8.0 closes the loop between qualitative LLM forecasting and historical market experience:
+* **Pre-Forecast Precedent Injection:** When news or scenario prompts contain disruption catalyst terms (refinery unit outages, pipeline closures, river draft constraints, hurricane threats, RVP compliance deadlines), `src/hindsight_context.py` injects empirical precedents (`[HISTORICAL EPISODIC MEMORY PRECEDENT]`) into LLM scoring prompts, grounding qualitative forecasts with historical outage durations, pass-through lags, and realized price reaction bounds.
+* **Post-Settlement Causal Reflection:** `evaluate_and_reflect_settled_anomalies()` classifies large deviations ($>2\sigma$ or directional flips) into structured failure modes (`OVERESTIMATED_SHOCK`, `UNDERESTIMATED_SHOCK`, `DIRECTIONAL_FLIP`, `BASIS_DIVERGENCE`), recording durable reflections into Hindsight memory.
+* **Relational Telemetry Table (`hindsight_telemetry`):** All `RECALL`, `REFLECT`, and `RETAIN` operations log audit records (query, result summary, latency, status) directly into the unified database schema (`src/db/schema.sql`).
+
 ---
 
 ## 4. Production Docker Container & Durable State Architecture
@@ -351,7 +373,7 @@ Midgley provides a production-hardened multi-stage Docker container built on `py
 
 ```bash
 # 1. Pull the pinned release container image
-docker pull ghcr.io/koshiirra/midgley:v0.7.0
+docker pull ghcr.io/koshiirra/midgley:v0.8.0
 
 # 2. Ensure host data directory exists
 mkdir -p data backups
@@ -365,7 +387,7 @@ docker run -d \
   -e GEMINI_API_KEY="AIzaSy..." \
   -e FINLIGHT_API_KEY="fl_live_..." \
   -e MIDGLEY_ADMIN_SECRET="sec_admin_secret_here" \
-  ghcr.io/koshiirra/midgley:v0.7.0
+  ghcr.io/koshiirra/midgley:v0.8.0
 
 # 4. Verify unauthenticated API server health
 curl http://localhost:8000/health
@@ -381,7 +403,7 @@ version: '3.8'
 
 services:
   midgley:
-    image: ghcr.io/koshiirra/midgley:v0.7.0
+    image: ghcr.io/koshiirra/midgley:v0.8.0
     container_name: midgley
     restart: unless-stopped
     ports:
@@ -471,7 +493,7 @@ docker run -d \
   -p 8000:8000 \
   -v $(pwd)/data:/app/data \
   --env-file .env \
-  ghcr.io/koshiirra/midgley:v0.7.0
+  ghcr.io/koshiirra/midgley:v0.8.0
 
 # 4. Verify API recovery
 curl http://localhost:8000/health
@@ -516,6 +538,26 @@ python3 run_all.py --use-llm-api
 
 > [!NOTE]
 > If you wish to run only the standalone National Wholesale RBOB model without calibrating regional metros, execute `python3 -m src.locations.national.main --use-llm-api`. Note that `--use-llm-api` is the canonical CLI flag (the `--llm` flag is deprecated and ignored). If `GEMINI_API_KEY` is omitted, `--use-llm-api` gracefully routes event scoring to the zero-cost Tier 3 offline lexicon.
+
+#### Forward Regulatory & Tax Calendar Customization (`data/known_future_events.json`)
+Midgley models deterministic forward shifts (e.g., annual California SB 1 excise tax rate updates on July 1, EPA summer RVP terminal deadlines on May 1, and winter transition on Sept 16) via `data/known_future_events.json`. To register custom state fuel tax adjustments or municipal fee changes:
+```json
+[
+  {
+    "effective_date": "2027-07-01",
+    "region": "Oakland_CA",
+    "event_type": "EXCISE_TAX_ADJUSTMENT",
+    "delta_tax_dollars": 0.022,
+    "description": "California annual statutory fuel excise tax inflation reset"
+  }
+]
+```
+
+#### Mixed-Frequency Kalman Filter Metro Nowcasting (`src/metro_nowcast.py`)
+To generate point-in-time filtered nowcasts fusing daily AAA station prices, crowdsourced GasBuddy metrics, and weekly EIA surveys:
+```bash
+python3 -c "from src.metro_nowcast import nowcast_metro_price; print(nowcast_metro_price('Tulsa_OK'))"
+```
 
 Mine Qlib symbolic alpha factors and evaluate DDG-DA domain adaptation benchmarks:
 ```bash
@@ -1097,14 +1139,19 @@ Verify spatial hierarchy consistency (Metros -> PADDs -> National) and test MinT
 python3 -c "from src.hierarchical_engine import build_aggregation_matrix, reconcile_mint; S, n, b = build_aggregation_matrix(); print(f'Aggregation Matrix shape: {S.shape}, Bottom nodes: {b}, Total nodes: {n}')"
 ```
 
-### 15. Verify Adaptive Conformal Inference (ACI) & Calibrated Quantiles (Issue #449)
-Verify dynamic non-stationary step updating and calibrated asymmetric quantile bounds ($P_{10}, P_{50}, P_{90}$):
+### 16. Verify Dashboard Generation & WCAG 2.1 AA Accessibility (Issue #569)
+Generate all static dashboard HTML pages and execute full accessibility test assertions:
 ```bash
-python3 -c "from src.models import AdaptiveConformalInference, compute_calibrated_quantiles; aci = AdaptiveConformalInference(alpha=0.10, gamma=0.05); print(f'ACI initialized, target alpha: {aci.alpha_target}')"
+# Generate public web dashboard and telemetry views
+python3 -c "from src.dashboard_generator import generate_public_dashboard, generate_telemetry_page; generate_public_dashboard(); generate_telemetry_page()"
+
+# Run comprehensive accessibility and dashboard test suite
+pytest tests/test_dashboard_generator.py -v
 ```
 
 ---
 
-*Midgley Version: `v0.8.0` | Engine: Gemini 2.5 Flash + Ridge (α=10.0) | License: Apache 2.0*
+*Midgley Version: `v0.8.3` | Engine: Gemini 2.5 Flash + Ridge (α=10.0) | License: Apache 2.0*
+
 
 
