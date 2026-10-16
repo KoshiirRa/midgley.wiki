@@ -1,6 +1,6 @@
-# Release Notes - v0.8.6 (Draft)
+# Release Notes - v0.8.6
 
-Midgley **v0.8.6** *(In-Progress Draft on `dev`)* expands the regional metro calibration footprint with twelve major U.S. refining, pipeline, and island consumption corridors (**Greater Chicago**, **Houston & USGC**, **Los Angeles Basin**, **Denver & Rocky Mountain**, **New York Harbor & New York State**, **Boston & New England**, the decoupled PADD 5 sub-markets: **Seattle & Puget Sound**, **Phoenix & Desert Southwest**, **Anchorage & Cook Inlet**, and **Honolulu & Oahu Island System**, the PADD 6 Caribbean hub: **San Juan & U.S. Caribbean Territories**, and the PADD 7 trans-Pacific island hub: **Guam & U.S. Pacific Island Territories**) and introduces the **Multi-Subscriber Discord Webhook, Direct Message (`discord_dm`) & `/midgley` Slash Command Notification Gateway** so teams and individual server members can receive tailored, locale-filtered alerts without cluttering shared chat channels.
+Midgley **v0.8.6** *(Released 2026-10-16)* expands the regional metro calibration footprint with twelve major U.S. refining, pipeline, and island consumption corridors (**Greater Chicago**, **Houston & USGC**, **Los Angeles Basin**, **Denver & Rocky Mountain**, **New York Harbor & New York State**, **Boston & New England**, the decoupled PADD 5 sub-markets: **Seattle & Puget Sound**, **Phoenix & Desert Southwest**, **Anchorage & Cook Inlet**, and **Honolulu & Oahu Island System**, the PADD 6 Caribbean hub: **San Juan & U.S. Caribbean Territories**, and the PADD 7 trans-Pacific island hub: **Guam & U.S. Pacific Island Territories**) and introduces the **Multi-Subscriber Discord Webhook, Direct Message (`discord_dm`) & `/midgley` Slash Command Notification Gateway** so teams and individual server members can receive tailored, locale-filtered alerts without cluttering shared chat channels.
 
 ---
 
@@ -59,7 +59,7 @@ Midgley **v0.8.6** *(In-Progress Draft on `dev`)* expands the regional metro cal
 - **Safe Edge Subscription Sync Testing**: Added `force: bool = False` to `sync_edge_subscriptions()` in [`src/discord_notifier.py`](src/discord_notifier.py) to allow test execution without disabling `TESTING="1"` process-wide.
 
 ### 9. Google Gemini 3.8 Flash Migration & Thinking Level Configuration (Issue #616, PR #638)
-- **Gemini 3.8 Flash Upgrade Ahead of Oct 20 Retirement**: Upgraded all runtime Gemini model identifiers from `gemini-3.8-flash` to `gemini-3.8-flash` across all operational pipelines:
+- **Gemini 3.8 Flash Upgrade Ahead of Oct 20 Retirement**: Upgraded all runtime Gemini model identifiers from `gemini-2.5-flash` to `gemini-3.8-flash` across all operational pipelines:
   - Qualitative event shock feature extraction ([`src/event_analyzer.py`](src/event_analyzer.py), single & batch extractions).
   - Episodic memory post-mortem reflections ([`src/agent_memory.py`](src/agent_memory.py)).
   - Counterfactual 4-persona cohort market simulation ([`src/scenario_simulator.py`](src/scenario_simulator.py)).
@@ -74,7 +74,7 @@ Midgley **v0.8.6** *(In-Progress Draft on `dev`)* expands the regional metro cal
   - Explicitly configured `thinking_config=types.ThinkingConfig(thinking_level="low")` on structured JSON extraction and evaluation tasks ([`src/event_analyzer.py`](src/event_analyzer.py), [`src/alpha_factor_miner.py`](src/alpha_factor_miner.py), [`src/pasa_research_agent.py`](src/pasa_research_agent.py)), preventing default `"medium"` reasoning token inflation ($3.75/1M output tokens) while preserving sharp extraction precision and bounded costs.
 - **Telemetry, Prometheus & TokenTab Cost Accounting**:
   - Registered `gemini-3.8-flash` in [`src/telemetry.py`](src/telemetry.py) (`MODEL_PRICING`) and [`src/tokentab_accounting.py`](src/tokentab_accounting.py) (`PROVIDER_PRICING`) with introductory rates ($0.75 / 1M prompt tokens, $3.75 / 1M output tokens).
-  - Maintained legacy `gemini-3.8-flash` entries ($0.075 / $0.300) for historical cost calculations.
+  - Maintained legacy `gemini-2.5-flash` entries ($0.075 / $0.300) for historical cost calculations.
   - Updated Prometheus metrics in `format_prometheus_metrics()` to export `model="gemini-3.8-flash"`.
   - Updated public telemetry dashboard ([`src/dashboard_generator.py`](src/dashboard_generator.py)) to aggregate historical and active Gemini metrics under the `Gemini 3.8 Flash (Tier 1)` audit card.
 - **Hermetic Test Suite Verification**:
@@ -209,7 +209,7 @@ Midgley **v0.8.6** *(In-Progress Draft on `dev`)* expands the regional metro cal
 | **#221** | `feat(regions): Implement Los Angeles Basin Metro Calibration Hub (PADD 5 / CaRFG & El Segundo/Torrance)` | Locations / Regional Hubs |
 | **#235** | `feat(api): Multi-subscriber Discord webhook & DM alert subscriptions with /midgley slash commands & 20-hub edge reconciliation` | API / Notifications / Edge / Telemetry |
 | **#533** | `[Tool Evaluation] Drillinginfo / Enverus API Spec (Energy Analytics & Basin Data)` | Ingestion / Upstream / Alternative Feeds |
-| **#616 / #638** | `feat(llm): Migrate from Gemini 3.8 Flash to Gemini 3.8 Flash with low thinking level before Oct 20 retirement` | Core / LLM / Telemetry |
+| **#616 / #638** | `feat(llm): Migrate from Gemini 2.5 Flash to Gemini 3.8 Flash with low thinking level before Oct 20 retirement` | Core / LLM / Telemetry |
 | **#618 / #636** | `feat(regions): Implement Denver & Rocky Mountain Metro Calibration Hub (PADD 4 / Suncor Commerce City)` | Locations / Regional Hubs |
 | **#619 / #639** | `feat(regions): Implement Boston & New England Metro Calibration Hub (PADD 1A / Waterborne & Pipeline Terminals)` | Locations / Regional Hubs |
 | **#620** | `feat(regions): Implement San Juan & Caribbean Territories Calibration Hub (PADD 6 / DACO Price Regulation)` | Locations / Regional Hubs / PADD 6 |
@@ -257,7 +257,7 @@ For autonomous AI coding assistants, downstream forks, and self-hosted deploymen
 * **Local Dev Environment Regional Backfill Policy**:
   - Enforced operational policy directing multi-year regional historical backfilling (`backfill_new_region_history()`) to local dev environment (`dev-vm`), saving GitHub runner compute and avoiding cloud timeout bottlenecks.
 * **LLM Engine & Deprecation Migration**:
-  - Runtime generative extractions and agent tasks migrated from deprecated `gemini-3.8-flash` to `gemini-3.8-flash`.
+  - Runtime generative extractions and agent tasks migrated from deprecated `gemini-2.5-flash` to `gemini-3.8-flash`.
   - Deprecated sampling parameters (`temperature`, `top_p`, `top_k`, `thinking_budget`) are completely removed; structured JSON extraction and evaluation tasks explicitly configure `thinking_level="low"`.
   - Telemetry rates updated to $0.75 / 1M prompt and $3.75 / 1M output tokens while preserving legacy rates for historical accounting.
 * **Database Schema Additions**:
