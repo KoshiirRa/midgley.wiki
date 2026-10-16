@@ -21,7 +21,7 @@ This page details the evolution of the **Midgley** forecasting engine from its i
 | **Regular Model v1.4 (Current)** | **"Dubbs"** | **Carbon Petroleum Dubbs** (1881–1962)<br>*Chemical Engineer (Thermal Cracking)* | `finlight.me` real-time news integration, 150 call/mo quota safety valve, executive social media weekend gap analysis, catalog & arXiv monitors. |
 | **Regular Model v1.5 (Future)** | **"Houdry"** | **Eugène Houdry** (1892–1962)<br>*Chemist (Catalytic Cracking)* | Intraday high-frequency 15-minute tick calibration during active commodity trading hours. |
 | **Regular Model v1.6 (Future)** | **"Ipatieff"** | **Vladimir Ipatieff** (1867–1952)<br>*Chemist (High-Octane Alkylation)* | PADD 3 Gulf Coast marine export terminal dynamics, Houston/Galveston berth loadings, & Beaumont-Port Arthur refining capacity. |
-| **Regular Model v2.0 (Future)** | **"Hubbert"** | **M. King Hubbert** (1903–1989)<br>*Geophysicist (Peak Oil Curve Modeling)* | Multi-LLM consensus voting engine (Gemini 2.5 Flash + Claude 3.5 Haiku + GPT-4o-mini). |
+| **Regular Model v2.0 (Future)** | **"Hubbert"** | **M. King Hubbert** (1903–1989)<br>*Geophysicist (Peak Oil Curve Modeling)* | Multi-LLM consensus voting engine (Gemini 3.8 Flash + Claude 3.5 Haiku + GPT-4o-mini). |
 
 ### 🚛 Commercial Diesel & Distillate Lineage
 
@@ -137,7 +137,7 @@ This page details the evolution of the **Midgley** forecasting engine from its i
 ### Near-Term Milestones (Regular Gasoline Model Lineage)
 * **Milestone 1: Regular Model v1.5 "Houdry"** — Intraday 15-minute tick calibration during active commodity trading hours (Issue #54 Multi-Feed AQI Flaring Ingestion, Issue #55 USGS Seismic, Issue #56 USGS Water Data).
 * **Milestone 2: Regular Model v1.6 "Ipatieff"** — PADD 3 Gulf Coast marine export terminal dynamics & waterborne export pricing.
-* **Milestone 3: Regular Model v2.0 "Hubbert"** — Multi-LLM consensus voting engine (Gemini 2.5 Flash + Claude 3.5 Haiku + GPT-4o-mini).
+* **Milestone 3: Regular Model v2.0 "Hubbert"** — Multi-LLM consensus voting engine (Gemini 3.8 Flash + Claude 3.5 Haiku + GPT-4o-mini).
 
 ### Long-Term Product Lineage Expansion Milestones
 * **Diesel Model v1.0 "Diesel":** Ultra-Low Sulfur Diesel (ULSD) retail & wholesale price forecasting, distillate crack spreads, and freight logistics.
@@ -157,7 +157,7 @@ This page details the evolution of the **Midgley** forecasting engine from its i
 * **USGS Water Data Telemetry (Issue #56):** Built USGSWaterFeedConnector (src/usgs_water_feed.py) ingesting streamflow, gage height, water temperature, and specific conductance across 13 stations in 6 hydrological clusters.
 
 ### Phase 11: System Release v0.5.2 — CoSPOT Spectral Prompting, Hindsight Memory, Discord Webhooks, Math Pipeline & Telemetry Expansion (#215, #224-#227, #229, #230, #234, #237)
-* **CoSPOT Compositional Spectral & Wavelet Feature Prompting (Issue #215, arXiv:2609.02093):** Implemented `CoSPOTSpectralEngine` (`src/cospot_spectral_engine.py`) extracting DFT dominant periods, spectral entropy, and DWT multi-resolution wavelet shock components, enriched directly into Gemini 2.5 Flash prompts.
+* **CoSPOT Compositional Spectral & Wavelet Feature Prompting (Issue #215, arXiv:2609.02093):** Implemented `CoSPOTSpectralEngine` (`src/cospot_spectral_engine.py`) extracting DFT dominant periods, spectral entropy, and DWT multi-resolution wavelet shock components, enriched directly into Gemini 3.8 Flash prompts.
 * **Vectorize Hindsight Episodic Agent Memory (Issue #230):** Implemented Retain-Recall-Reflect triad (`src/agent_memory.py`) connecting to Cloud Run + Supabase pgvector and offline SQLite FTS5 fallback for automated root-cause post-mortems during Saturday weekly model reviews.
 * **Real-Time Discord Webhook Notification Gateway (Issue #234):** Built `src/discord_notifier.py` with multi-environment detection (`[PRODUCTION]` vs `[DEVELOPMENT]`), detailed catalyst telemetry embeds, Wayback archive links, and severity color-coding.
 * **Mathematical Specification & Multi-Agent Pipeline Alignment (Issues #224, #225, #226, #227, #229):** Chronologically restructured `docs/math.html` and `src/dashboard_generator.py` into 15 pipeline sections, formalized executive social media weekend open volatility ($1.42\times$), alternative physical data feeds, live news tiered failovers, and category exponential memory half-lives ($t_{1/2} \in [2.5, 14.0]\text{d}$).

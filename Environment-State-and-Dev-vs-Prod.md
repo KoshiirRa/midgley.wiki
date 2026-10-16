@@ -35,7 +35,7 @@ This page provides a detailed breakdown of the operational environments for the 
 * **Web Dashboard Server (`midgley-dev.service`):** Serves the live web dashboard on port 8080 from the `dev` branch.
 
 ### 3. Data & API Quota Handling
-* **Production:** Ingests live financial headlines via `finlight.me` and executes Gemini 2.5 Flash calls via `GEMINI_API_KEY`. API quota consumption is strictly monitored by the hard quota safety valve ledger at `data/finlight_quota.json`.
+* **Production:** Ingests live financial headlines via `finlight.me` and executes Gemini 3.8 Flash calls via `GEMINI_API_KEY`. API quota consumption is strictly monitored by the hard quota safety valve ledger at `data/finlight_quota.json`.
 * **Development:** Uses cached news entries in `data/lookup_cache.sqlite` or offline Tier 3 Lexicon processing to preserve API quota allowances during rapid iteration.
 
 ### 4. Release & Deployment Pipeline

@@ -1,7 +1,7 @@
-# LLM-Augmented Unleaded Gas Price Prediction Model (`midgley` v0.8.2 / v0.8.2-dev)
+# LLM-Augmented Unleaded Gas Price Prediction Model (`midgley` v0.8.6 / v0.8.6-dev)
 
-[![Release: v0.8.2](https://img.shields.io/badge/Release-v0.8.2-orange.svg)](https://github.com/KoshiirRa/midgley/releases/tag/v0.8.2)
-[![Development: v0.8.2-dev](https://img.shields.io/badge/Dev-v0.8.2--dev-blue.svg)](https://github.com/KoshiirRa/midgley/tree/dev)
+[![Release: v0.8.2](https://img.shields.io/badge/Release-v0.8.6-orange.svg)](https://github.com/KoshiirRa/midgley/releases/tag/v0.8.6)
+[![Development: v0.8.2-dev](https://img.shields.io/badge/Dev-v0.8.6--dev-blue.svg)](https://github.com/KoshiirRa/midgley/tree/dev)
 [![GHCR Docker](https://img.shields.io/badge/GHCR-midgley%3Aself--hosted-blue.svg?logo=docker)](https://github.com/KoshiirRa/midgley/pkgs/container/midgley)
 [![Daily Gas Price LLM Forecasting & Public Dashboard](https://github.com/KoshiirRa/midgley/actions/workflows/gas_price_forecast.yml/badge.svg?branch=main)](https://github.com/KoshiirRa/midgley/actions/workflows/gas_price_forecast.yml)
 [![Weekly Model Review](https://github.com/KoshiirRa/midgley/actions/workflows/weekly_model_review.yml/badge.svg?branch=main)](https://github.com/KoshiirRa/midgley/actions/workflows/weekly_model_review.yml)
@@ -15,22 +15,35 @@
 An **LLM Multi-Agent Time-Series Forecasting Framework** that integrates qualitative real-world news feeds, **NOAA Weather Models**, **Global Maritime & Inland Waterway Chokepoints (Hormuz/Suez/Rivers/Waterborne Terminals)**, **Agent-Reach Multi-Protocol Reachability Adapters**, **AIHawk Self-Healing State Tax Portals**, **Alternative Physical Feeds (Cboe OVX & Baker Hughes Rigs)**, **Vectorize Hindsight Episodic Memory Synchronization**, and **Tulsa Regional Refining Dynamics** with quantitative commodity futures (`RB=F`, `CL=F`, `BZ=F`) to predict wholesale and retail unleaded gasoline prices.
 
 <!-- START_LIVE_FORECAST -->
-### 📢 Live 5-Day Price Forecasts (Updated: 2026-10-02 07:09 UTC)
+### 📢 Live Price Forecasts & Real-Time Analytics Portal
 
-| Region / Market | Current Price | 5-Day Forecast | Projected Direction | Target Date | Model Version |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **National Wholesale (RBOB)** | `$3.403`/gal | **`$3.426`/gal** | **UP 📈** | `2026-10-08` | `v1.6-Ipatieff-National-Ridge` |
-| **Tulsa, OK Metro Retail** | `$4.042`/gal | **`$4.024`/gal** | **DOWN 📉** | `2026-10-08` | `v1.6-Ipatieff-Tulsa-Ridge` |
-| **Newark, DE Metro Retail** | `$4.288`/gal | **`$4.316`/gal** | **UP 📈** | `2026-10-08` | `v1.6-Ipatieff-Newark-Ridge` |
-| **Cincinnati, OH Retail** | `$4.173`/gal | **`$4.200`/gal** | **UP 📈** | `2026-10-08` | `v1.6-Ipatieff-CincinnatiOH-Ridge` |
-| **Northern Kentucky Retail** | `$4.277`/gal | **`$4.305`/gal** | **UP 📈** | `2026-10-08` | `v1.6-Ipatieff-CincinnatiKY-Ridge` |
-| **Greenville, NC Metro Retail** | `$4.071`/gal | **`$4.093`/gal** | **UP 📈** | `2026-10-08` | `v1.6-Ipatieff-Greenville-Ridge` |
-| **Charlotte, NC Metro Retail** | `$4.105`/gal | **`$4.130`/gal** | **UP 📈** | `2026-10-08` | `v1.6-Ipatieff-Charlotte-Ridge` |
-| **Port St. Lucie, FL Waterborne** | `$4.199`/gal | **`$4.215`/gal** | **UP 📈** | `2026-10-08` | `v1.6-Ipatieff-PortStLucie-Ridge` |
-| **Oakland, CA Metro Retail** | `$6.464`/gal | **`$6.507`/gal** | **UP 📈** | `2026-10-08` | `v1.6-Ipatieff-Oakland-Ridge` |
-| **SF Bay Area 9-County Avg** | `$6.599`/gal | **`$6.642`/gal** | **UP 📈** | `2026-10-08` | `v1.6-Ipatieff-BayArea-Ridge` |
+Midgley continuously generates rolling 1-day to 5-day out-of-time price forecasts across **18 Regional Metro Calibration Hubs** and national wholesale RBOB futures (`RB=F`).
 
-*🌐 View Interactive Web Dashboard & Public Visual Analytics at [koshiirra.github.io/midgley](https://koshiirra.github.io/midgley/)*
+👉 **[Access the Live Interactive Dashboard & Visual Analytics (koshiirra.github.io/midgley)](https://koshiirra.github.io/midgley/)**
+
+| PADD Region | Calibration Hub | Primary Refining / Ingestion Infrastructure | Model Pipeline |
+| :--- | :--- | :--- | :--- |
+| **National** | Wholesale RBOB (`RB=F`) | NYMEX / CME Futures & 3-2-1 Crack Spreads | `v1.6-Ipatieff-National-Ridge` |
+| **PADD 1A** | Boston & New England, MA | Irving Oil Saint John & Waterborne Imports | `v1.6-Ipatieff-Boston-Ridge` |
+| **PADD 1B** | New York Harbor & NY State, NY | Phillips 66 Bayway & Buckeye Pipeline | `v1.6-Ipatieff-NewYork-Ridge` |
+| **PADD 1B** | Newark & Northern NJ, DE | PBF Delaware City & C&D Canal Lightering | `v1.6-Ipatieff-Newark-Ridge` |
+| **PADD 1C** | Charlotte & Carolinas Hub, NC/SC | Colonial Pipeline Paw Creek & Selma/Apex | `v1.6-Ipatieff-Charlotte-Ridge` |
+| **PADD 1C** | Port St. Lucie & South FL, FL | Port Everglades & Port Canaveral Waterborne | `v1.6-Ipatieff-PortStLucie-Ridge` |
+| **PADD 2** | Greater Chicago, IL/IN | BP Whiting & CITGO Lemont (Edgeworth Cycles) | `v1.6-Ipatieff-Chicago-Ridge` |
+| **PADD 2** | Cincinnati Tri-State, OH/KY | Marathon Catlettsburg & Ohio River Barges | `v1.6-Ipatieff-CincinnatiOH-Ridge` |
+| **PADD 2** | Tulsa Metro, OK | HF Sinclair Tulsa & Cushing Delivery Hub | `v1.6-Ipatieff-Tulsa-Ridge` |
+| **PADD 3** | Houston Metro & USGC, TX | ExxonMobil Baytown & Motiva Port Arthur | `v1.6-Ipatieff-Houston-Ridge` |
+| **PADD 4** | Denver & Rocky Mountain, CO | Suncor Commerce City & High-Altitude RVP | `v1.6-Ipatieff-Denver-Ridge` |
+| **PADD 5** | SF Bay Area 9-County, CA | Chevron Richmond & CaRFG Clean Fuel Wedge | `v1.6-Ipatieff-BayArea-Ridge` |
+| **PADD 5** | Los Angeles Basin, CA | Marathon Carson/Wilmington & San Pedro Bay | `v1.6-Ipatieff-LosAngeles-Ridge` |
+| **PADD 5B** | Seattle-Tacoma & Puget Sound, WA | bp Cherry Point & Olympic Pipeline | `v1.6-Ipatieff-Seattle-Ridge` |
+| **PADD 5C** | Phoenix & Desert Southwest, AZ | Kinder Morgan SFPP West/East Pipeline Headers | `v1.6-Ipatieff-Phoenix-Ridge` |
+| **PADD 5D** | Anchorage & Southcentral AK, AK | Marathon Kenai & Cook Inlet Marine Barges | `v1.6-Ipatieff-Anchorage-Ridge` |
+| **PADD 5D** | Honolulu & Oahu Island, HI | Par Hawaii Kapolei & Inter-Island Ocean Barges | `v1.6-Ipatieff-Honolulu-Ridge` |
+| **PADD 6** | San Juan & U.S. Caribbean, PR | DACO Regulated Margins & USGC Jones Act Tankers | `v1.6-Ipatieff-SanJuan-Ridge` |
+| **PADD 7** | Hagåtña & Apra Harbor, Guam | Asia-Pacific Product Tankers (MOPS 92 Singapore) | `v1.6-Ipatieff-Guam-Ridge` |
+
+*🌐 Live actuals, directional confidence intervals, and MLOps scoreboards are updated dynamically on GitHub Pages.*
 <!-- END_LIVE_FORECAST -->
 
 ---
@@ -86,7 +99,7 @@ flowchart TD
     end
 
     subgraph EXTRACTOR["1. Event, Weather & Physical Extraction Agent"]
-        E1["Google Gemini 2.5 Flash / Domain NLP Lexicon"]
+        E1["Google Gemini 3.8 Flash / Domain NLP Lexicon"]
         E2["intraday_event_monitor.py, finlight_feed.py & firecrawl_scraper.py"]
         E3["noaa_weather.py (Token-Efficient Ingestion & SPC Mapping)"]
         E4["pasa_research_agent.py (PaSa Crawler-Selector Multi-Hop Loop)"]
@@ -184,7 +197,7 @@ Our empirical econometric analysis of executive social media posts (Twitter/X an
 8. **Alternative Physical Data & Key Movers (`src/alternative_data_feeds.py` & `src/key_movers_feed.py`):** Features Cboe Crude Volatility (`^OVX`), Baker Hughes Active Drilling Rig Counts, and statements from Saudi Energy Minister Prince Abdulaziz & Fed Chair Powell.
 9. **MLOps Prediction Tracker, Ground-Truth Backfilling & Cloud DB Sync (`src/prediction_logger.py`, Issue #82):** Logs 5-day out-of-time forecasts to `data/prediction_history.csv`, backfills actual historical market prices from `yfinance` as target dates arrive, automatically backfills test split history for newly added regions (`backfill_new_region_history`), and synchronizes forecast records to cloud relational stores (Turso Edge SQLite, Cloudflare D1 Edge Workers, Neon Postgres) via REST API endpoints (`POST /api/v1/forecast/cloud-sync` & `GET /api/v1/forecast/cloud-status`) with 100% local CSV offline fallback.
 10. **Fireworks Tech Graph Automated Architecture Diagram Generator (`src/fireworks_tech_graph.py`, Issue #191):** Synthesizes self-contained, validated SVG vector diagrams outputting to `docs/assets/multi_agent_architecture.svg` and `docs/assets/regional_metro_architecture.svg` visualizing the 8-stage multi-agent execution pipeline and 6 regional metro calibration hubs, with visual embeds in `AGENTS.md` and the public web app landing page (`docs/index.html`).
-11. **Weekly Model Performance Review & Issue Self-Review Engine (`src/weekly_issue_reporter.py` & `.github/workflows/weekly_model_review.yml`):** Evaluates rolling MAE/RMSE/Hit Rate metrics across all active regions and performs an automated self-review of all open GitHub repository issues using Gemini 2.5 Flash to identify and rank the issue providing the highest potential modeling improvement.
+11. **Weekly Model Performance Review & Issue Self-Review Engine (`src/weekly_issue_reporter.py` & `.github/workflows/weekly_model_review.yml`):** Evaluates rolling MAE/RMSE/Hit Rate metrics across all active regions and performs an automated self-review of all open GitHub repository issues using Gemini 3.8 Flash to identify and rank the issue providing the highest potential modeling improvement.
 12. **Local Dev Environment, Web Server & Systemd Timers (`dev-vm` Port 8080 & 8000):** Serves live dashboard analytics from the permanent `dev` branch on `dev-vm`, with systemd user timers (`midgley-daily-forecast.timer` and `midgley-weekly-review.timer`) running daily forecasts and weekly issue audits 24/7.
 13. **Automated Nightly Dev Releases (`.github/workflows/nightly_dev_release.yml`):** Automatically builds, tags (`dev-YYYY-MM-DD`), and documents GitHub pre-releases tracking whatever is on the `dev` branch every night at 3:00 AM Central Time (08:00 UTC).
 14. **3-Tier Multi-Tier Cache Gateway & Quota Sync (`src/lookup_cache.py`):** High-availability cascading cache (Turso Edge SQLite -> Cloudflare D1 Worker -> Local SQLite `data/lookup_cache.sqlite`) with SHA-256 headline deduplication ($0 token cost on repeated headlines) and cross-runner API quota ledger sync (`quota:finlight:current`).
@@ -274,7 +287,7 @@ Key guide coverage includes:
 
 | Region / Target | Ground Truth Basis | Model Algorithm | MAE ($/gal) | RMSE ($/gal) | MAPE (%) | Directional Hit Rate | 95% CI Coverage |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **National Wholesale (RBOB)** | NYMEX `RB=F` Settlement | Ridge (α=10.0) + Gemini 2.5 Flash | **$0.1069** | **$0.1490** | **4.76%** | **60.79%** (+4.40% boost) | **92.4%** |
+| **National Wholesale (RBOB)** | NYMEX `RB=F` Settlement | Ridge (α=10.0) + Gemini 3.8 Flash | **$0.1069** | **$0.1490** | **4.76%** | **60.79%** (+4.40% boost) | **92.4%** |
 | **Tulsa, OK Metro Retail** | EIA PADD 2 & GasBuddy | Ridge (α=10.0) + Localized NOAA | **$0.1331** | **$0.1880** | **4.83%** | **58.15%** | **91.8%** |
 | **Newark, DE Metro Retail** | EIA PADD 1B & Delmarva | Ridge (α=10.0) + Delaware Logistics | **$0.1285** | **$0.1764** | **4.52%** | **59.30%** | **93.1%** |
 | **Cincinnati, OH Metro Retail** | EIA PADD 2 & USACE Locks | Ridge (α=10.0) + River Tow Dynamics | **$0.1340** | **$0.1820** | **4.78%** | **58.70%** | **91.5%** |
@@ -288,9 +301,9 @@ Key guide coverage includes:
 ## 🤖 AI Use & Assistance Disclosure
 
 In commitment to transparency, engineering integrity, and clear attribution:
-* **Code Authoring & Development:** Assisted by **Google Gemini** (Gemini 3.7 Flash / Gemini 2.5 Flash / Gemini Pro via Antigravity Agentic Assistant).
+* **Code Authoring & Development:** Assisted by **Google Gemini** (Gemini 3.7 Flash / Gemini 3.8 Flash / Gemini Pro via Antigravity Agentic Assistant).
 * **Code Review & Quality Assurance:** Multi-pass pull request reviews and architectural audits utilizing **Anthropic Claude** (Claude Opus 5.5 / Claude 3.7 Sonnet) and **OpenAI ChatGPT** (ChatGPT 6 Astra / GPT-4o / o-series).
-* **Runtime Pipeline & In-Engine Event Extraction:** Live unstructured event extraction, NOAA alert parsing, and weekly issue triage powered strictly by **Google Gemini** (`gemini-2.5-flash` / `gemini-1.5-flash`) with deterministic rule lexicons for fail-safe offline execution.
+* **Runtime Pipeline & In-Engine Event Extraction:** Live unstructured event extraction, NOAA alert parsing, and weekly issue triage powered strictly by **Google Gemini** (`gemini-3.8-flash` / `gemini-1.5-flash`) with deterministic rule lexicons for fail-safe offline execution.
 * **Quantitative Commodity Estimator:** Price forecasts are generated by regularized statistical models (**Standardized Ridge Regression** $\alpha=10.0$ and **XGBoost Regressors**) on numerical feature matrices, not generative text models.
 
 👉 **Read the complete policy: [`AI_DISCLOSURE.md`](AI_DISCLOSURE.md)**

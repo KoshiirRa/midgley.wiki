@@ -36,6 +36,17 @@ Midgley combines unstructured real-time news streams, terminal weather feeds, in
 
 ---
 
+
+---
+
+## 2.2b Enverus Daily Rig Count & Basin Telemetry (src/enverus_rig_feed.py, Issues #533, #640)
+* **Module:** `src/enverus_rig_feed.py` & `workers/enverus_scraper.ts`
+* **Edge Scraper:** Cloudflare Browser Rendering API (`MYBROWSER` binding) accessing `https://www.enverus.com/dailyrigcount/` via edge Markdown conversion with 12-hour edge caching.
+* **REST Failover:** Direct fallback to Drillinginfo API endpoints (`app.drillinginfo.com/drcservice/api/*`).
+* **Bitemporal Tracking:** Persists release dates and publication timestamps to `data/enverus_rig_vintages.json`.
+* **Basin Metrics Ingested:** Permian, Gulf Coast, Eagle Ford, Bakken, Williston, Appalachia, and Total US Daily Rig Counts.
+* **Feature Injection:** `enverus_permian_rigs` and `enverus_gulf_coast_rigs` in the quantitative feature matrix replacing stale weekly multipliers.
+
 ## 3. Incoming Intraday Webhook Gateway & Payload Transformers (Issue #78)
 * **Module:** `src/api_server.py` (`POST /api/v1/events/webhook`) & `src/intraday_event_monitor.py`
 * **Purpose:** Enables external automation platforms (Zapier, IFTTT, TradingView, Google Alerts) to push real-time event alerts directly into Midgley.
@@ -212,7 +223,7 @@ ightarrow$ `Newark_DE` PADD 1B) and applying state fuel excise tax burdens.
 * **Module:** `src/tokentab_accounting.py`
 * **Purpose:** Itemized local cost auditing and token accounting for LLM extraction and news feed calls.
 * **Rate Cards (USD per 1M Tokens):**
-  - **Gemini 2.5 Flash:** $0.075 input / $0.300 output
+  - **Gemini 3.8 Flash:** $0.075 input / $0.300 output
   - **OpenAI GPT-4o-mini:** $0.150 input / $0.600 output
   - **Anthropic Claude-3.5-Haiku:** $0.800 input / $4.000 output
   - **Finlight REST API:** $0.000 (Free Tier call tracking)
@@ -229,7 +240,7 @@ ightarrow$ `Newark_DE` PADD 1B) and applying state fuel excise tax burdens.
 * **Function:** Restricts REST API endpoints (`/api/v1/prices/*`, `/api/v1/forecast/*`, `/api/v1/combined`, `/api/v1/forecast/simulate`, `/api/v1/graph/ingest`, `/api/v1/connectors/headline-arena/submit`) and remote MCP transport (`/mcp/sse`, `/mcp/messages`) to authenticated users with salted PBKDF2 SHA-256 token hashing and 30 RPM sliding-window rate limiting.
 * **Unified Master & Provisioned Key Auth (Issue #437):** Unifies environment master key `MIDGLEY_API_KEY` with SQLite provisioned keys (`data/security.db`) across all request paths (`X-API-Key`, `Authorization: Bearer`, and query param `?api_key=`), with non-blocking async offloading (`verify_key_async`, `check_rate_limit_async` via `asyncio.to_thread`) to prevent blocking the ASGI event loop.
 * **Key Access Tiers:**
-  - 👑 **`privileged` tier:** Unlocks full multi-agent LLM inference (Google Gemini 2.5 Flash event analysis, MiroFish multi-agent cohort simulation, custom headline counterfactual shock simulation, graph ingestion, and headline arena submission).
+  - 👑 **`privileged` tier:** Unlocks full multi-agent LLM inference (Google Gemini 3.8 Flash event analysis, MiroFish multi-agent cohort simulation, custom headline counterfactual shock simulation, graph ingestion, and headline arena submission).
   - 🛡️ **`basic` tier:** Automatically routes event scoring to zero-cost fallback providers (Tier 3 Rule-Based Lexicon, SPC weather mapping, cached news vectors, standard linear Ridge baseline). Unprivileged calls to privileged endpoints return `HTTP 403 Forbidden`.
 * **MCP HTTP Transport Security & Session Binding (Issue #431):**
   - Secures remote SSE transport (`GET /mcp/sse`, `POST /mcp/messages`) with API key authentication, rate limiting, and session context binding (`active_mcp_sessions`).
@@ -485,7 +496,7 @@ Midgley integrates the **U.S. Census Bureau API** (`api.census.gov`) to ingest d
 * **Module:** `src/cospot_spectral_engine.py`
 * **Primary Role:** Computes Discrete Fourier Transform (DFT) orthogonal basis decomposition and Discrete Wavelet Transform (DWT) 2-level Haar filtering over lookback price returns.
 * **Features Ingested:** `cospot_dft_dominant_period`, `cospot_dft_low_freq_energy_ratio`, `cospot_dft_spectral_entropy`, `cospot_dwt_detail_energy_ratio`, `cospot_dwt_detail_shock_mag`, `cospot_dwt_approx_momentum`.
-* **Prompt Enrichment:** Injects structured `[MARKET FREQUENCY & SPECTRAL REGIME]` blocks into Gemini 2.5 Flash prompts (`src/event_analyzer.py`) to eliminate LLM numerical blindness.
+* **Prompt Enrichment:** Injects structured `[MARKET FREQUENCY & SPECTRAL REGIME]` blocks into Gemini 3.8 Flash prompts (`src/event_analyzer.py`) to eliminate LLM numerical blindness.
 * **Online Projection Head:** Implements `CoSPOTOnlineAdapter` with geometric loss decay ($\delta=0.90$) to adapt linear weights to non-stationary market regimes without retraining.
 
 ---
@@ -1020,3 +1031,17 @@ ight)^2
 eturn: Percentage return {t+h} = (P_{t+h} - P_t) / P_t$.
   - persistence_residual: Residual relative to naive persistence $\epsilon_{t+h} = P_{t+h} - P_t^{	ext{persistence}}$.
 - **Reconstruction & Stability**: Reconstructs forecast prices $\hat{P}_{t+h}$ with robust clipping bounds ($[\.50, \.00]/	ext{gal}$) to eliminate unbounded variance during market regime shifts.
+
+---
+
+## 22. Discord Bot Gateway, Slash Commands & Edge Subscriptions (Issue #235)
+* **Module:** `src/discord_notifier.py`, `workers/intraday_monitor_worker.ts` & `src/zip_geocoding.py`
+* **Slash Commands Supported (`/midgley`):**
+  - `/midgley forecast <locale>`: Retrieves instantaneous 5-day price predictions for any of the 18 calibration hubs or geocoded 5-digit ZIP codes.
+  - `/midgley subscribe <zip_code>`: Subscribes a Discord channel or user Direct Message channel to daily morning price updates and high-severity anomaly alerts.
+  - `/midgley unsubscribe <zip_code>`: Deactivates an active ZIP subscription.
+  - `/midgley alerts`: Lists registered alert thresholds and active subscriptions.
+  - `/midgley status`: Returns system status, model engine version (Gemini 3.8 Flash), and data feed freshness.
+* **Edge Interaction Webhook Route:** `POST /discord/interactions` hosted on Cloudflare Workers with cryptographic **Ed25519 signature verification** (`X-Signature-Ed25519` and `X-Signature-Timestamp` via `tweetnacl`).
+* **Multi-Subscriber SQLite Registry:** `data/subscribers.sqlite` storing channel IDs, user IDs, 5-digit zero-padded ZIP targets, and notification preference flags.
+* **CARTO Basemap Demand Telemetry:** Unmapped out-of-metro subscriber lookups are aggregated into `data/unmapped_zip_telemetry.json` and rendered as Leaflet interactive demand heatmaps on `docs/telemetry.html`.

@@ -124,7 +124,7 @@ flowchart TD
 4. **`Agent_Macro` (Macro Strategist & Geopolitical Energy Analyst):** Focuses on Cboe OVX tail volatility, OPEC+ quotas, trade tariffs, and broader macroeconomic sentiment.
 
 ### Zero-Cost & Token-Efficiency Directives:
-* **Single-Round Structured Prompt Consensus:** Prompts all 4 personas in a single JSON payload from Gemini 2.5 Flash (`COHORT_SIMULATION_PROMPT`) to prevent chat token loops.
+* **Single-Round Structured Prompt Consensus:** Prompts all 4 personas in a single JSON payload from Gemini 3.8 Flash (`COHORT_SIMULATION_PROMPT`) to prevent chat token loops.
 * **Tier 3 Deterministic Elasticity Matrix Fallback:** 100% offline rule-based matrix covering 6 shock archetypes (refinery outage, pipeline disruption, meteorological, hydrological, geopolitical, regulatory spec) ensuring zero downtime and $0 API spend.
 * **Behavioral Divergence Index ($\sigma$):** Quantifies market sentiment dispersion and uncertainty across personas.
 * **Decision Graph Generation:** Automatically exports clean Mermaid flowchart markup (`flowchart TD`) and JSON causal graphs.

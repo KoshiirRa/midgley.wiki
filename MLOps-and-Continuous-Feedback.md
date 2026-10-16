@@ -57,14 +57,14 @@ Midgley maintains persistent prediction tracking and automated model performance
 ## 3. GitHub Issue Self-Review & Issue Reporter
 * **Module:** `src/weekly_issue_reporter.py`
 * **Automated Self-Review:** Fetches all open GitHub issues on `KoshiirRa/midgley` via GitHub REST API / `gh` CLI.
-* **LLM Impact Evaluation:** Evaluates each issue's potential modeling impact using Gemini 2.5 Flash (with domain-specific fallback), ranks issues, and selects the top issue expected to yield the largest accuracy improvement.
+* **LLM Impact Evaluation:** Evaluates each issue's potential modeling impact using Gemini 3.8 Flash (with domain-specific fallback), ranks issues, and selects the top issue expected to yield the largest accuracy improvement.
 
 ---
 
 ## 4. Automated Developer Catalog Monitor
 * **Module:** `src/catalog_monitor.py` | **State Ledger:** `data/catalog_monitors_state.json`
 * **Catalog Indexes Monitored:** Tracks 10 major public developer lists (`public-apis`, `free-for-dev`, `freestuff.dev`, `free-for-life`, `awesome`, `awesome-selfhosted`, `awesome-quant`, `awesome-python`, `awesome-nodejs`, `api-mega-list`).
-* **Automated Feature Requests:** Evaluates newly added catalog tools with Gemini 2.5 Flash and automatically files GitHub Feature Request issues for tools scoring $\ge 7.0/10.0$.
+* **Automated Feature Requests:** Evaluates newly added catalog tools with Gemini 3.8 Flash and automatically files GitHub Feature Request issues for tools scoring $\ge 7.0/10.0$.
 
 ---
 
